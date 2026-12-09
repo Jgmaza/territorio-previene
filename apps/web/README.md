@@ -18,7 +18,7 @@ Abre http://localhost:3000
 Estáticos en `public/data/`:
 
 - `zonas_amenaza.geojson` (sample)
-- `riesgo_inmuebles.csv` / `plan_zonas.csv` (bootstrap MVP; @Drave18 puede reemplazar)
+- `riesgo_inmuebles.csv` / `plan_zonas.csv` (generados por `packages/risk-engine/score.py`)
 
 Copia espejo en `../../data/derived/`.
 
