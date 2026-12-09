@@ -4,7 +4,8 @@ Hackatón **Tether Caribe Hack 2026** × **Territorios Inteligentes** — preven
 
 **MVP L1 (ahora):** PWA única con (1) carga/limpieza de datos, (2) mapa de polígonos con info útil, (3) recomendaciones QVAC por actor (prevención / campo / familias→canales), (4) job periódico de consulta + **recálculo/reentrenamiento** del modelo.
 
-Spec: [`docs/MVP_L1.md`](docs/MVP_L1.md) · Plan integral: [`docs/PLAN_INTEGRAL.md`](docs/PLAN_INTEGRAL.md)
+Spec: [`docs/MVP_L1.md`](docs/MVP_L1.md) · Plan integral: [`docs/PLAN_INTEGRAL.md`](docs/PLAN_INTEGRAL.md)  
+Lineamientos: [`docs/LINEAMIENTOS_TERRITORIO_PREVIENE.md`](docs/LINEAMIENTOS_TERRITORIO_PREVIENE.md) · [`docs/LINEAMIENTOS_QVAC.md`](docs/LINEAMIENTOS_QVAC.md) · índice [`docs/README.md`](docs/README.md)
 
 ## Equipo
 

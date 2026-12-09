@@ -18,7 +18,11 @@
 
 ## Promesa cerrada para el pitch (usar esta)
 
-**En 5 minutos mostramos un plan de prevención interoperable:** el mapa prioriza zonas, QVAC le dice a gestión **qué prevenir**, a campo **qué actuar**, y a familias **a qué canales oficiales conectarse** — y el mismo pipeline puede **recalcularse/reentrenarse** cuando entre data real, camino a un modelo institucional de prevención.
+**Gancho (lo que les gusta oír):** prevenir sale mejor que pagar el desastre — familias afectadas, costo de reubicar/mitigar e impacto social-ambiental son el **costo de oportunidad** de no actuar.
+
+**Demo:** plan interoperable en el mapa: prioriza zonas, muestra familias vulnerables + medida + costo estimado; QVAC le dice a gestión **qué prevenir**, a campo **qué actuar**, y a familias **a qué canales conectarse**.
+
+**Cierre:** el pipeline limpia → score explicable → plan → IA interpretativa vs señales frescas (lluvia/alertas); con data real (POT, IDEAM, IGAC, …) se recalcula/reentrena hacia un **modelo institucional** de prevención (2027: menos crisis, menos déficit).
 
 ## Qué NO decir en el pitch
 
