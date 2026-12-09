@@ -53,7 +53,7 @@ $$
 | $E_i$ | Exposición: cuántas personas y bienes hay en el lugar | 0.5–1 | `num_personas` |
 | $R_i$ | Riesgo | 0–100 | |
 
-En las fórmulas, $\operatorname{sat}(x) = \min(1, \max(0, x))$ recorta un valor al intervalo $[0, 1]$, y $\mathbf{1}[\cdot]$ vale 1 si la condición se cumple y 0 si no.
+En las fórmulas, $\mathrm{sat}(x) = \min(1, \max(0, x))$ recorta un valor al intervalo $[0, 1]$, y $\mathbf{1}[\cdot]$ vale 1 si la condición se cumple y 0 si no.
 
 ## 3. Por qué esta forma funcional
 
@@ -109,7 +109,7 @@ Material, estado, informalidad, eventos y falta de visita describen una misma co
 |---|---|---|
 | Categórica ordinal | Escala de experto de 0 a 1, del valor más favorable al menos favorable | Material: bloque/concreto 0.35, madera 0.85 |
 | Continua | Lineal entre 0 y un tope cercano al percentil 90 del sample; por encima del tope se recorta | Distancia al cauce: tope en 200 m (p90 = 201 m) |
-| Conteo | Dividido por un tope y recortado | Eventos previos: $\operatorname{sat}(k/3)$ |
+| Conteo | Dividido por un tope y recortado | Eventos previos: $\mathrm{sat}(k/3)$ |
 | Binaria | 0 o 1 | Ocupación informal |
 
 Los topes en el percentil 90 evitan que unos pocos valores extremos aplasten la escala del resto.
@@ -135,15 +135,15 @@ Aquí $n(\ell_i)$ es el valor del nivel de amenaza del polígono y $m_i \in [0.8
 Los modificadores son lineales y se recortan en el tope:
 
 $$
-m^{\text{inundación}}_i = 0.8 + 0.4 \cdot \left( 1 - \operatorname{sat}\left( \frac{d^{\text{cauce}}_i}{200} \right) \right)
+m^{\text{inundación}}_i = 0.8 + 0.4 \cdot \left( 1 - \mathrm{sat}\left( \frac{d^{\text{cauce}}_i}{200} \right) \right)
 $$
 
 $$
-m^{\text{deslizamiento}}_i = \left( 0.8 + 0.4 \cdot \operatorname{sat}\left( \frac{p_i}{40} \right) \right) \cdot 0.85^{\mathbf{1}[\text{muro}_i]}
+m^{\text{deslizamiento}}_i = \left( 0.8 + 0.4 \cdot \mathrm{sat}\left( \frac{p_i}{40} \right) \right) \cdot 0.85^{\mathbf{1}[\text{muro}_i]}
 $$
 
 $$
-m^{\text{incendio}}_i = 0.8 + 0.4 \cdot \left( 1 - \operatorname{sat}\left( \frac{d^{\text{veg}}_i}{200} \right) \right)
+m^{\text{incendio}}_i = 0.8 + 0.4 \cdot \left( 1 - \mathrm{sat}\left( \frac{d^{\text{veg}}_i}{200} \right) \right)
 $$
 
 En estas fórmulas, $d^{\text{cauce}}_i$ es la distancia al cauce en metros, $p_i$ la pendiente del terreno en porcentaje y $d^{\text{veg}}_i$ la distancia a la cobertura vegetal en metros.
@@ -163,7 +163,7 @@ En estas fórmulas, $d^{\text{cauce}}_i$ es la distancia al cauce en metros, $p_
 ### 4.2 Vulnerabilidad física $V^{F}_i$
 
 $$
-V^{F}_i = 0.30 \cdot \mu_i + 0.30 \cdot \varepsilon_i + 0.15 \cdot \mathbf{1}[\text{informal}_i] + 0.15 \cdot \operatorname{sat}\left( \frac{k_i}{3} \right) + 0.10 \cdot \mathbf{1}[\text{nueva sin visita}_i]
+V^{F}_i = 0.30 \cdot \mu_i + 0.30 \cdot \varepsilon_i + 0.15 \cdot \mathbf{1}[\text{informal}_i] + 0.15 \cdot \mathrm{sat}\left( \frac{k_i}{3} \right) + 0.10 \cdot \mathbf{1}[\text{nueva sin visita}_i]
 $$
 
 | Variable | Peso | Escala | Justificación |
@@ -179,7 +179,7 @@ Material y estado pesan juntos el 60 % porque describen la construcción en sí 
 ### 4.3 Vulnerabilidad social $V^{S}_i$
 
 $$
-V^{S}_i = 0.35 \cdot \bar{s}_i + 0.15 \cdot \bar{t}_i + 0.50 \cdot \operatorname{sat}\left( \frac{\rho_i}{0.5} \right)
+V^{S}_i = 0.35 \cdot \bar{s}_i + 0.15 \cdot \bar{t}_i + 0.50 \cdot \mathrm{sat}\left( \frac{\rho_i}{0.5} \right)
 \qquad \text{con} \qquad
 \rho_i = \frac{\text{menores 5}_i + \text{adultos mayores}_i + \text{discapacidad}_i}{P_i}
 $$
@@ -195,7 +195,7 @@ $$
 ### 4.4 Exposición $E_i$
 
 $$
-E_i = 0.5 + 0.5 \cdot \operatorname{sat}\left( \frac{\ln(1 + P_i)}{\ln 11} \right)
+E_i = 0.5 + 0.5 \cdot \mathrm{sat}\left( \frac{\ln(1 + P_i)}{\ln 11} \right)
 $$
 
 | Personas $P_i$ | 0 | 1 | 2 | 3 | 4 | 6 | 8 | 10 o más |
@@ -297,7 +297,7 @@ V^{F} = 0.30 \cdot 1.0 + 0.30 \cdot 1.0 + 0.15 \cdot 0 + 0.15 \cdot \frac{2}{3} 
 $$
 
 $$
-V^{S} = 0.35 \cdot 1.0 + 0.15 \cdot 1.0 + 0.50 \cdot \operatorname{sat}\left( \frac{3/5}{0.5} \right) = 0.35 + 0.15 + 0.50 = 1.00
+V^{S} = 0.35 \cdot 1.0 + 0.15 \cdot 1.0 + 0.50 \cdot \mathrm{sat}\left( \frac{3/5}{0.5} \right) = 0.35 + 0.15 + 0.50 = 1.00
 $$
 
 **Exposición y riesgo:**
@@ -420,7 +420,7 @@ Ningún peso individual decide el resultado: fuera de $w_F$, ningún cambio muev
 Como $\ln R_i = \ln 100 + \ln A_i + \ln V_i + \ln E_i$, la varianza del logaritmo del riesgo se reparte exactamente entre los tres factores:
 
 $$
-\operatorname{Var}(\ln R) = \operatorname{Cov}(\ln A, \ln R) + \operatorname{Cov}(\ln V, \ln R) + \operatorname{Cov}(\ln E, \ln R)
+\mathrm{Var}(\ln R) = \mathrm{Cov}(\ln A, \ln R) + \mathrm{Cov}(\ln V, \ln R) + \mathrm{Cov}(\ln E, \ln R)
 $$
 
 | Factor | Parte de la varianza de $\ln R$ |
