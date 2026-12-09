@@ -95,7 +95,9 @@ Se recalcula el puntaje con la medida aplicada, como sugiere el reto:
 - **Reubicar** → exposición cero (puntaje 0).
 - Vigilar y comunicar no cambian el puntaje.
 
-`meta_reduccion_criticos`, `meta_reduccion_personas` y `meta_reduccion_vulnerables` cuentan lo que sale de crítico; `reduccion_riesgo_pct` es la caída del riesgo total de la zona.
+`meta_reduccion_criticos`, `meta_reduccion_personas` y `meta_reduccion_vulnerables` cuentan lo que sale de crítico. `inmuebles_bajan_nivel` y `personas_bajan_nivel` cuentan todo lo que baja al menos un nivel, incluidos los altos que pasan a medio. `reduccion_riesgo_pct` es la caída del riesgo total de la zona.
+
+`personas_reubicar`, `personas_mitigar`, `personas_vigilar` y `personas_comunicar` dicen a cuántas personas cubre cada medida. La `medida` de la zona es la más intensa que necesita, no la que recibe cada inmueble: en ZI-01 ("reubicar") se reubican 3 inmuebles con 19 personas y se mitigan 31 con 207.
 
 ### Costos (`costos_referencia.csv`, ficticios)
 
@@ -118,7 +120,7 @@ Las obras colectivas (muro por metro, canalización, cortafuego por hectárea) n
 | Vulnerables en crítico | 102 menores de 5 · 62 adultos mayores · 9 con discapacidad |
 | Medidas por inmueble | reubicar 10 · mitigar 207 · vigilar 285 · comunicar 408 |
 | Medidas por zona | reubicar 5 · mitigar 7 · vigilar 2 |
-| Meta | los 64 críticos (443 personas) salen de crítico: 54 pasan a alto, 10 se reubican |
+| Meta | los 64 críticos (443 personas; 102 menores de 5, 62 adultos mayores y 9 con discapacidad) salen de crítico: 54 pasan a alto y 10 se reubican. En total bajan de nivel 135 inmuebles y 778 personas, contando 71 altos que pasan a medio |
 | Costo del plan | $7,2 mil millones (reubicar + mitigar + visitas) frente a $29,3 mil millones del escenario de no actuar |
 
 ## 6. Validación
