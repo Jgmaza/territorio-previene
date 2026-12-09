@@ -61,7 +61,7 @@ Amenazas del dominio (contexto, no nodos de ingesta viva): deslizamiento · inun
 ## Front (sin cambio)
 
 - **Admin:** mapa, riesgos, costos → PDF  
-- **Funcionario:** asistencia + QVAC SDK/Fabric  
+- **Funcionario:** asistencia + QVAC Fabric (score+worker) / SDK (voz, visor, poca red)  
 - **Familias:** consulta + push → PDF  
 
 ## Issues
