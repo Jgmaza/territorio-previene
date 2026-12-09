@@ -20,7 +20,7 @@
 | inmuebles.csv | 915 | 910 |
 | hogares.csv | 1220 | 1220 |
 | zonas_amenaza.geojson | 35 features | 35 features (14 zonas) |
-| eventos_historicos.csv | 140 | 140 |
+| eventos_historicos.csv | 140 | 139 (eliminados por fecha posterior al 2026-12-09: EVT-0133) |
 | estaciones_lluvia.csv | 4 | 4 (+ `estaciones_zonas.csv`, 14 pares estación–zona) |
 | lluvia_horaria_sep2026.csv | 2880 | 2880 |
 | costos_referencia.csv | 8 | 8 |
@@ -33,7 +33,6 @@ El README del sample (`data/raw/sample_datos_reto_prevencion/README.md`) no las 
 |---|---|---|
 | Último evento del inmueble anterior a su año de construcción | 85 (28 construidos en 2026) | `inmuebles.evento_antes_construccion` |
 | Última visita técnica anterior al año de construcción | 27 | `inmuebles.visita_antes_construccion` |
-| Evento con fecha posterior a la fecha de corte (2026-12-09) | 1 (EVT-0133) | `eventos_historicos.fecha_futura` |
 | Evento fuera del polígono de su `id_zona` | 23 | `eventos_historicos.fuera_de_zona` |
 
 Además, `inmuebles.eventos_previos` / `fecha_ultimo_evento` y `eventos_historicos.csv` no salen de la misma fuente: en varias zonas el último evento de un inmueble es más reciente que el último evento registrado para la zona. No combinarlos como si fueran el mismo conteo.
@@ -46,7 +45,7 @@ Además, `inmuebles.eventos_previos` / `fecha_ultimo_evento` y `eventos_historic
 - Hogares huérfanos: 0
 - Totales de inmuebles vs suma de hogares (hogares, personas, menores, mayores, discapacidad): 0 inconsistencias (23 inmuebles con `num_hogares = 0` son coherentes)
 - GeoJSON: cada feature tiene `id_zona` + `elemento`; zonas = Polygon cerrado, cauces = LineString; todos los `id_zona` de inmuebles tienen polígono
-- Eventos: `id_evento` único, coordenadas en bbox (0 invertidas), `id_zona` existentes; impacto incoherente (destruidas > afectadas o heridas > afectadas): 0
+- Eventos: ninguna fecha posterior al 2026-12-09; `id_evento` único, coordenadas en bbox (0 invertidas), `id_zona` existentes; impacto incoherente (destruidas > afectadas o heridas > afectadas): 0
 - Estaciones: en bbox, zonas cubiertas existentes; zonas sin estación: ninguna
 - Lluvia: 2026-09-01 00:00 a 2026-09-30 23:00, sin negativos ni vacíos, 0 duplicados, 0 horas faltantes; máximo 47.0 mm/h
 - Costos: todos positivos
@@ -72,7 +71,7 @@ Además, `inmuebles.eventos_previos` / `fecha_ultimo_evento` y `eventos_historic
 ## Columnas nuevas
 
 - `inmuebles.csv`: `coord_corregida`, `estado_estructural_faltante`, `material_faltante`, `nunca_visitado`, `construccion_nueva`, `nueva_sin_visita`, `evento_antes_construccion`, `visita_antes_construccion` (booleanas).
-- `eventos_historicos.csv`: `fecha_futura`, `fuera_de_zona` (booleanas).
+- `eventos_historicos.csv`: `fuera_de_zona` (booleana).
 - `estaciones_zonas.csv` (nuevo): una fila por estación–zona con el `umbral_lluvia_mm_h` de la zona (vacío en zonas de incendio). Sirve para la alerta de lluvia.
 
 ## Notas
