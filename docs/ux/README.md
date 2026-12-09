@@ -1,6 +1,8 @@
-# UX
+# UX — diseño y flujos de interacción (MVP L1)
 
-**Owner:** @turriago
+**Owner:** @turriago · Issue [#23](https://github.com/Jgmaza/territorio-previene/issues/23) · Plan: `docs/PLANES/turriago.md`
+
+Este documento describe **quién usa cada interfaz, qué información ve y cómo interactúa**. La información técnica (datos, modelo, integración) vive en los issues de datos y de la PWA.
 
 ## Flujo MVP (producto)
 
@@ -9,10 +11,89 @@
 
 Transcripción + skill: [`../FLUJO_MVP.md`](../FLUJO_MVP.md) · [`.cursor/skills/territorio-mvp-flow`](../../.cursor/skills/territorio-mvp-flow/SKILL.md).
 
-## Entregables `.pen`
+## Entregables `.pen` (3 actores, 3 interfaces)
 
-- Admin: mapa, riesgos, costos, export PDF
-- Funcionario: asistencia + panel QVAC (SDK/Fabric)
-- Familias: consulta riesgos + noti/push + PDF ficha
+| Actor | Interfaz | Archivo | Viewport |
+|-------|----------|---------|----------|
+| **Equipo de prevención de riesgo** (centro de mando y planeación) | Escritorio / web | [`L1_mapa_prevencion.pen`](L1_mapa_prevencion.pen) | 1280×800 (+ detalle móvil 390×844) |
+| **Funcionario de campo** (inspección móvil ágil) | Móvil PWA | [`L2_campo_pwa.pen`](L2_campo_pwa.pen) | 390×844 (2 pantallas) |
+| **Familias en zonas de riesgo** (portal ciudadano de autoprotección) | Móvil PWA | [`L3_familias_pwa.pen`](L3_familias_pwa.pen) | 390×844 |
 
-Coloca aquí exports `.pen` y specs de color/breakpoints.
+> Las tres interfaces comparten paleta, tipografía y color por nivel, pero muestran información distinta según el rol. Capa 2 (app nativa) queda fuera de MVP L1.
+
+## Lenguaje visual compartido
+
+### Color por nivel de riesgo
+
+| Nivel | Hex | Uso |
+|-------|-----|-----|
+| Crítico | `#DC2626` | Punto en mapa, badge, alerta |
+| Alto | `#F97316` | Punto en mapa, badge |
+| Medio | `#FACC15` | Punto en mapa, badge, aviso de visita |
+| Bajo | `#22C55E` | Punto en mapa, checks completados |
+
+### Tipo de amenaza (zonas)
+
+| Tipo | Hex | Relleno | Notas |
+|------|-----|---------|-------|
+| Inundación | `#3B82F6` | 28% amenaza alta / 14% media | Zonas ZI-xx |
+| Deslizamiento | `#A855F7` | 28% / 14% | Zonas ZD-xx |
+| Incendio forestal | `#14B8A6` | 28% / 14% | Zonas ZF-xx |
+| Cauces | `#0EA5E9` | Línea punteada | Referencia hidrológica |
+
+### Base visual
+
+- Fondo `#0F1115`, paneles `#181B22`, barra inferior `#13161C`.
+- Texto principal `#F4F4F5`, secundario `#A1A1AA`, acento `#3B82F6`.
+- Tipografía Inter. Diseño **mobile-first** para campo y familias.
+
+---
+
+## Flujos de interacción por actor
+
+### 1. Equipo de prevención de riesgo (escritorio)
+
+**Objetivo:** priorizar dónde prevenir y ver qué plan aplicar por zona.
+
+1. **Entra al centro de mando** y ve el mapa con las zonas de amenaza y los puntos de inmuebles coloreados por nivel.
+2. **Filtra** por tipo de amenaza (inundación, deslizamiento, incendio), por nivel (crítico, alto, medio, bajo) o por estado de visita.
+3. **Selecciona una zona** (polígono). El panel lateral muestra su índice, la amenaza física, la vulnerabilidad estructural y social, y cuántos inmuebles no tienen visita técnica.
+4. **Abre el detalle de un inmueble** (punto) para ver dirección, estado estructural, eventos previos y personas del hogar (agregadas).
+5. **Revisa el plan de la zona** (medida y orden), que se alimenta de `plan_zonas` cuando esté publicado.
+
+**Pantallas:** `L1_mapa_prevencion.pen` (escritorio y detalle).
+
+### 2. Funcionario de campo (móvil PWA)
+
+**Objetivo:** hacer la visita técnica rápido y dejar un registro útil sin datos personales.
+
+1. **Abre la app en el celular** y ve el mapa con su zona y los predios pendientes de visita (etiqueta de "sin visita técnica").
+2. **Toca un predio** y lee la tarjeta: dirección, nivel de riesgo, motivo principal y medida de la zona.
+3. **Lee la recomendación QVAC** ("qué actuar"): tres o cuatro acciones concretas para la visita.
+4. **Abre el checklist** y marca cada punto (estado estructural, drenaje o cauce, socialización de la medida, evidencia).
+5. **Escribe una observación** breve y **guarda la visita**. El reporte no incluye nombres ni teléfonos.
+
+**Pantallas:** `L2_campo_pwa.pen` (mapa de visita y checklist/reporte).
+
+### 3. Familias en zonas de riesgo (móvil PWA)
+
+**Objetivo:** entender el riesgo de su casa o barrio, saber qué hacer y a qué canal oficial acudir.
+
+1. **Abre el portal** y busca su barrio o código de inmueble. No necesita registrarse.
+2. **Ve la alerta** en lenguaje simple: nivel de riesgo, tipo de amenaza y qué significa para su zona.
+3. **Lee tres acciones de preparación** (mochila con documentos, ruta segura, drenajes despejados).
+4. **Toca un canal oficial** (Línea 123 / NUSE, Defensa Civil o Bomberos, Alcaldía / OGRD, puntos de encuentro) para llamar o abrir la información.
+5. **Instala la PWA** desde la barra inferior para tenerla a mano.
+
+**Pantallas:** `L3_familias_pwa.pen`.
+
+**Privacidad:** la consulta es anónima. No se muestran datos de vecinos ni composición nominal de hogares (Ley 1581).
+
+---
+
+## Notas de datos (para referencia)
+
+- El nivel mostrado en los diseños es ilustrativo. El valor oficial sale de `data/derived/riesgo_inmuebles.csv` (issue #20).
+- Los polígonos y flags de visita (`nunca_visitado`, `nueva_sin_visita`) provienen de `data/clean/`.
+- Los canales de la vista de familias siguen `prompts/familia_canales.md`.
+- Roles PWA en código: Monitoreo / Campo / Familias (`apps/web/lib/roles.ts`); QVAC = Fabric interpreta score + worker (`docs/QVAC_TOPOLOGY.md`).
