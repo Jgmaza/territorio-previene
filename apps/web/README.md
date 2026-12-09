@@ -24,7 +24,9 @@ Copia espejo en `../../data/derived/`.
 
 ## QVAC
 
-`POST /api/qvac` con `{ "actor": "prevencion"|"campo"|"familias", "context": {...} }`.
+Roles UI: `monitoreo` | `campo` | `ciudadania` (`lib/roles.ts`). Gate al entrar; Familias no ve puntos/costos.
+
+`POST /api/qvac` con `{ "actor": "prevencion"|"campo"|"familias", "context": {...} }` (mapeo desde el rol).
 
 - Con `QVAC_API_TOKEN` → Fabric
 - Si falla → fallback local (la demo no se cae)
