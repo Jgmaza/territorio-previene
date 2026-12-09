@@ -4,7 +4,7 @@
 
 ## Regla
 
-Toda IA = **QVAC**. Tú decides si va **local (SDK)**, **server Fabric** o **P2P**.
+Toda IA = **QVAC**. Decisión: **Fabric + API key** (interpretativo: score + worker). SDK = campo/familias (voz/visor/offline). Ver `docs/QVAC_TOPOLOGY.md`.
 
 ## MVP L1 — qué entregas
 
