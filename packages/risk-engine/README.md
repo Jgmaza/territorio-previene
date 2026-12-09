@@ -3,7 +3,7 @@
 Limpieza, score de riesgo y plan por zona.
 
 **Owner oficial:** @Drave18  
-**Bootstrap MVP:** `scripts/bootstrap_derived.py` (fórmula stub para desbloquear la PWA)
+**Modelo:** suma ponderada explicable `ponderado-v1` — [`docs/MODELO_RIESGO.md`](../../docs/MODELO_RIESGO.md)
 
 Salidas en `data/clean` y `data/derived` (ver `data/raw/sample_datos_reto_prevencion/README.md` y `docs/CAPAS_DATOS.md`).
 
@@ -23,23 +23,24 @@ python packages/risk-engine/clean_sample.py --raw <dir> --out <dir>
 - Reutilizable desde el job de ingesta: `from clean_sample import clean_sample; clean_sample(raw_dir, out_dir)`.
 - Solo depende de pandas + stdlib. Rerun sobre el mismo raw produce la misma salida.
 
-## Bootstrap de derived (stub para la PWA)
+## Puntaje y plan (`score.py`)
 
 ```bash
-# desde la raíz del monorepo
-python3 packages/risk-engine/scripts/bootstrap_derived.py
+python packages/risk-engine/clean_sample.py   # raw -> data/clean/
+python packages/risk-engine/score.py          # data/clean -> data/derived/ + apps/web/public/data/
+python packages/risk-engine/score.py --clean <dir> --out <dir> [--out <dir> ...]
 ```
 
-Escribe:
+- `Riesgo = 100 · Amenaza × (0.5 · Vul_física + 0.5 · Vul_social) × Exposición`, cada componente en 0–1. Pesos, cortes y reglas: [`docs/MODELO_RIESGO.md`](../../docs/MODELO_RIESGO.md).
+- Escribe `riesgo_inmuebles.csv` (puntaje, nivel, rank, `factores_top`, medida por inmueble), `plan_zonas.csv` (medida, orden, meta de reducción, costos) y `score_meta.json` (`model_version`, pesos, indicadores).
+- La meta de reducción se calcula recalculando el puntaje con cada medida aplicada (mejoramiento estructural o reubicación).
+- Valida con asserts (puntaje 0–100, componentes 0–1, rank 1..n, toda zona con plan, ninguna medida sube el puntaje). Exit code 1 si algo no cuadra.
+- Rescore desde el cron: `from score import score; score(clean_dir, out_dirs)`. Mismo `data/clean` => misma salida.
 
-- `data/derived/riesgo_inmuebles.csv`
-- `data/derived/plan_zonas.csv`
-- `apps/web/public/data/` (copia para la PWA)
-
-Reemplazar con el motor oficial cuando esté listo; mantener los mismos nombres de columnas.
+```bash
+python packages/risk-engine/scripts/validar_score.py   # dirección de variables + sensibilidad ±20 % de pesos
+```
 
 ## Pendiente
 
-- Score de riesgo oficial → `data/derived/riesgo_inmuebles.csv`
-- Plan por zona oficial → `data/derived/plan_zonas.csv`
-- `rescore` / `retrain` para el cron
+- Contrato JSON de contexto para QVAC (con @danelmott)
