@@ -1,0 +1,45 @@
+# Docs — Territorio Previene
+
+Índice de documentación del hackatón **Tether Caribe Hack 2026** × **Territorios Inteligentes**.
+
+## Lineamientos oficiales (Markdown)
+
+| Doc | Contenido |
+|-----|-----------|
+| [`LINEAMIENTOS_TERRITORIO_PREVIENE.md`](LINEAMIENTOS_TERRITORIO_PREVIENE.md) | Reto Prevención del Riesgo: alcance, entregables, evaluación, sample y privacidad |
+| [`LINEAMIENTOS_QVAC.md`](LINEAMIENTOS_QVAC.md) | Challenge QVAC by Tether: IA local, Fabric/SDK, criterios y premios |
+
+Fuentes binarias (referencia): `.docx` y `.pdf` en esta carpeta.
+
+## Producto y plan
+
+| Doc | Contenido |
+|-----|-----------|
+| [`RETO.md`](RETO.md) | Reto combinado (Territorio Previene + QVAC) |
+| [`MVP_L1.md`](MVP_L1.md) | Alcance del MVP L1 |
+| [`FLUJO_MVP.md`](FLUJO_MVP.md) | Flujo end-to-end + gap |
+| [`GUION_DEMO.md`](GUION_DEMO.md) | Guion pitch 5 min amarrado a la PWA |
+| [`PLAN_INTEGRAL.md`](PLAN_INTEGRAL.md) | Plan integral del producto |
+| [`PITCH_PROMESA.md`](PITCH_PROMESA.md) | Promesa del pitch 5 min |
+| [`QVAC_TOPOLOGY.md`](QVAC_TOPOLOGY.md) | Topología QVAC (local / Fabric / P2P) |
+| [`INTEGRACION.md`](INTEGRACION.md) | Documento de integración (entregable ≤3 páginas) |
+
+## Datos
+
+| Doc | Contenido |
+|-----|-----------|
+| [`SAMPLE.md`](SAMPLE.md) | Cómo usar el sample |
+| [`CAPAS_DATOS.md`](CAPAS_DATOS.md) | Capas de datos |
+| [`DATOS_ONLINE_API.md`](DATOS_ONLINE_API.md) | APIs online P0–P3 |
+| [`INVESTIGACION_DATOS.md`](INVESTIGACION_DATOS.md) | Investigación de datos |
+| [`VALIDACION_GESTORES.md`](VALIDACION_GESTORES.md) | Hallazgos con gestores |
+| [`MODELO_RIESGO.md`](MODELO_RIESGO.md) | Modelo de riesgo: variables, pesos, niveles, plan por zona y costos |
+| [`JUSTIFICACION_MODELO_RIESGO.md`](JUSTIFICACION_MODELO_RIESGO.md) | Justificación técnica de la fórmula ponderada, con ecuaciones y validación |
+
+## Equipo
+
+| Doc | Contenido |
+|-----|-----------|
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | Flujo Git / PRs |
+| [`PLANES/`](PLANES/) | Planes por persona |
+| [`ux/README.md`](ux/README.md) | UX |

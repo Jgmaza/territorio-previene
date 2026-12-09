@@ -1,3 +1,5 @@
+> Inventario limpio de APIs (P0/P1/P2/P3): ver [`DATOS_ONLINE_API.md`](DATOS_ONLINE_API.md).
+
 # Investigación — datos más allá del sample
 
 Owner: **@danelmott** (actualizar con hallazgos).  

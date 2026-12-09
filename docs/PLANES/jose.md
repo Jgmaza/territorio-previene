@@ -4,14 +4,14 @@
 
 ## Regla
 
-Toda IA = **QVAC**. Tú decides si va **local (SDK)**, **server Fabric** o **P2P**.
+Toda IA = **QVAC**. Decisión: **Fabric + API key** (interpretativo: score + worker). SDK = campo/familias (voz/visor/offline). Ver `docs/QVAC_TOPOLOGY.md`.
 
 ## MVP L1 — qué entregas
 
 1. **Decisión documentada** de topología QVAC (`docs/QVAC_TOPOLOGY.md`) + token/acceso del evento
 2. **Descubrir datos que importan** (sample + reales) y contrastarlos con **gestores de riesgo**
 3. Scaffold Next.js PWA + Leaflet (polígonos + puntos)
-4. Roles / modos: prevención, campo, familias
+4. Roles: **Monitoreo** (agencia/admin), **Campo** (funcionario), **Familias** (persona natural) — gate PWA + permisos (#40)
 5. Wiring al cliente QVAC (implementación de prompts/API puede ir con @danelmott bajo tu decisión de topología)
 6. Mantener `PLAN_INTEGRAL.md` + `MVP_L1.md`
 7. Git: `main` protegida, PRs a `dev`

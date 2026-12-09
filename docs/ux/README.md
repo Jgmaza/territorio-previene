@@ -4,6 +4,13 @@
 
 Este documento describe **quién usa cada interfaz, qué información ve y cómo interactúa**. La información técnica (datos, modelo, integración) vive en los issues de datos y de la PWA.
 
+## Flujo MVP (producto)
+
+1. Foto cuaderno (origen): ![cuaderno](flujo-mvp-jose.jpg)
+2. Diagrama limpio generado: ![diagrama](flujo-mvp-territorio-previene.jpg)
+
+Transcripción + skill: [`../FLUJO_MVP.md`](../FLUJO_MVP.md) · [`.cursor/skills/territorio-mvp-flow`](../../.cursor/skills/territorio-mvp-flow/SKILL.md).
+
 ## Entregables `.pen` (3 actores, 3 interfaces)
 
 | Actor | Interfaz | Archivo | Viewport |
@@ -89,3 +96,4 @@ Este documento describe **quién usa cada interfaz, qué información ve y cómo
 - El nivel mostrado en los diseños es ilustrativo. El valor oficial sale de `data/derived/riesgo_inmuebles.csv` (issue #20).
 - Los polígonos y flags de visita (`nunca_visitado`, `nueva_sin_visita`) provienen de `data/clean/`.
 - Los canales de la vista de familias siguen `prompts/familia_canales.md`.
+- Roles PWA en código: Monitoreo / Campo / Familias (`apps/web/lib/roles.ts`); QVAC = Fabric interpreta score + worker (`docs/QVAC_TOPOLOGY.md`).

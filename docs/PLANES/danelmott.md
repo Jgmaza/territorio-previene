@@ -9,14 +9,14 @@ Toda IA = **QVAC**. Cero APIs cloud de inferencia. No eliges la topología: la i
 
 ## MVP L1 — qué entregas
 
-1. Cliente QVAC según topología decidida (`QvacClient` + env)
-2. Tres modos de recomendación:
+1. Cliente QVAC **Fabric** (`QvacClient` + API key del evento; ver `docs/QVAC_TOPOLOGY.md`)
+2. Capa **interpretativa**: score/plan derived + señal del worker → recomendaciones ×3
    - Gestión: qué **prevenir** (`prompts/chat_mapa.md`)
    - Campo: qué **actuar** (`prompts/campo_intervencion.md`)
    - Familias: **alerta + canales** (`prompts/familia_canales.md`)
-3. Job cron técnico (ingest → clean → rescore) según fuentes priorizadas por José + tu research de APIs
-4. Research técnica de APIs (límites, CRS, endpoints) — issues #15, #18
-5. Apoyo a Drave en QA y contrato de contexto JSON
+3. Job cron técnico (ingest → clean → rescore) → alimenta el mismo contexto QVAC (P0 IDEAM)
+4. Research APIs (#15, #18) y canales (#16)
+5. **SDK (campo/familias):** speech-to-text, visor/multimodal, offline — roadmap #22/#38; no hay “contrato JSON” con Drave
 
 ## No es tuyo (owner José)
 

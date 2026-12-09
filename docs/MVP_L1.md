@@ -14,7 +14,9 @@ La topología se decide en el equipo (owner **@Jgmaza**):
 | Server Fabric | Endpoint del evento / servidor QVAC controlado |
 | P2P | Inferencia delegada entre peers (p. ej. Holesail / Fabric P2P) |
 
-Hasta fijar topología, el código de cliente QVAC no asume una sola vía: abstracción `QvacClient` + env.
+**Decisión:** Fabric + API key del evento (`docs/QVAC_TOPOLOGY.md`).  
+QVAC **interpreta** `score/plan` (derived) + datos del **worker**; no inventa el ranking.  
+SDK (speech, visor, poca conexión) = campo/familias en #22/#38, no bloquea L0 datos.
 
 **También owner @Jgmaza:** descubrir **qué datos importan** de verdad y **validar con gestores de riesgo** (mentoría / entidad). Eso alimenta el modelo, el mapa y el cron.
 
@@ -30,11 +32,13 @@ Hasta fijar topología, el código de cliente QVAC no asume una sola vía: abstr
 
 ### Recomendaciones IA por actor (mismo motor, distinto prompt/contexto)
 
-| Actor | Qué debe “escuchar” la entidad | Salida QVAC |
-|-------|--------------------------------|-------------|
-| Gestión de riesgo | Prevención priorizada | Qué **prevenir**, en qué zona, por qué (amarrado al plan) |
-| Campo | Acción operativa | Qué **actuar** ante problemas concretos en visita |
-| Familias | Canales y preparación | **Alertar** + recomendar **a qué canales conectarse** (Defensa Civil, línea distrital, WhatsApp institucional, etc.) |
+Entrada común L1: **puntaje ponderado + plan** + (cuando exista) **payload del cron**. Sin esquema JSON formal entre risk-engine y QVAC.
+
+| Actor | Canal | Salida QVAC |
+|-------|-------|-------------|
+| Gestión (monitoreo) | Fabric chat | Qué **prevenir**, zona, por qué (score + plan) |
+| Campo | Fabric + **SDK** (voz/visor/offline) | Qué **actuar** en la visita |
+| Familias | Fabric + **SDK** (voz / poca red) | **Alertar** + **canales** oficiales |
 
 ## Fuera de MVP L1 (Capa 2+)
 

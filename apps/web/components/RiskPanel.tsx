@@ -1,0 +1,172 @@
+"use client";
+
+import { useState } from "react";
+import type { SelectionContext } from "@/lib/types";
+import { formatCop, levelLabel } from "@/lib/format";
+import { ROLES, type AppRole } from "@/lib/roles";
+
+export function RiskPanel({
+  role,
+  selection,
+}: {
+  role: AppRole;
+  selection: SelectionContext | null;
+}) {
+  const def = ROLES[role];
+  const [advice, setAdvice] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  const plan = selection?.plan;
+  const inm = selection?.inmueble;
+
+  async function askQvac() {
+    if (!selection) return;
+    setLoading(true);
+    setError("");
+    setAdvice("");
+    try {
+      const res = await fetch("/api/qvac", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          actor: def.qvacActor,
+          context: {
+            role: def.id,
+            who: def.who,
+            id_zona: selection.id_zona,
+            id_inmueble: def.canSeeInmuebles ? selection.id_inmueble : undefined,
+            plan: plan
+              ? {
+                  ...plan,
+                  // ciudadanía: sin costos operativos detallados
+                  ...(def.canSeeCosts
+                    ? {}
+                    : {
+                        costo_mitigar_cop: undefined,
+                        costo_reubicar_cop: undefined,
+                        costo_oportunidad_estimado_cop: undefined,
+                      }),
+                }
+              : undefined,
+            inmueble: def.canSeeInmuebles ? inm : undefined,
+          },
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Error QVAC");
+      setAdvice(data.message || "");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Error al consultar QVAC");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <aside className="flex h-full flex-col gap-3 overflow-auto border-l border-stone-200 bg-white p-4 text-stone-900">
+      <div>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-teal-800">
+          {def.label}
+        </p>
+        <h2 className="mt-1 font-serif text-xl leading-tight text-stone-900">
+          {selection
+            ? selection.kind === "zona" || !def.canSeeInmuebles
+              ? `Zona ${selection.id_zona}`
+              : `Inmueble ${selection.id_inmueble}`
+            : "Selecciona en el mapa"}
+        </h2>
+        <p className="mt-1 text-xs text-stone-500">{def.who}</p>
+      </div>
+
+      {!selection && (
+        <p className="text-sm text-stone-600">{def.mission}. Elige un polígono en el mapa.</p>
+      )}
+
+      {plan && (
+        <div className="space-y-2 rounded-lg border border-stone-200 bg-stone-50 p-3 text-sm">
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-stone-500">
+            {role === "ciudadania" ? "Tu zona" : "Resumen de zona"}
+          </p>
+          <div>
+            <span className="text-stone-500">Riesgo / hogares</span>
+            <p className="font-medium">
+              Promedio {plan.puntaje_promedio}
+              {def.canSeeVulnerableDetail
+                ? ` · ${plan.n_criticos} críticos · ${plan.n_hogares} hogares · ${plan.n_personas} personas`
+                : ` · zona con ${plan.n_hogares} hogares expuestos`}
+            </p>
+          </div>
+          <div>
+            <span className="text-stone-500">
+              {role === "ciudadania" ? "Qué está haciendo la autoridad" : "Medida + orden"}
+            </span>
+            <p className="font-medium capitalize">
+              {role === "ciudadania"
+                ? plan.medida
+                : `#${plan.orden} · ${plan.medida}`}{" "}
+              · {plan.tipo_amenaza.replace("_", " ")}
+            </p>
+          </div>
+          {def.canSeeCosts && (
+            <div>
+              <span className="text-stone-500">Costo de oportunidad</span>
+              <p className="font-medium">
+                Estimado {formatCop(plan.costo_oportunidad_estimado_cop)}
+              </p>
+              <p className="text-xs text-stone-500">
+                Mitigar {formatCop(plan.costo_mitigar_cop)} · Reubicar{" "}
+                {formatCop(plan.costo_reubicar_cop)}
+              </p>
+            </div>
+          )}
+          {def.canSeeCosts && plan.meta_reduccion_criticos > 0 && (
+            <p className="text-xs text-teal-800">
+              Meta: {plan.meta_reduccion_criticos} críticos bajarían de nivel si se
+              ejecuta el plan.
+            </p>
+          )}
+        </div>
+      )}
+
+      {inm && def.canSeeInmuebles && (
+        <div className="rounded-lg border border-stone-200 p-3 text-sm">
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-stone-500">
+            Inmueble
+          </p>
+          <p className="font-medium">
+            {levelLabel(inm.nivel)} · {inm.puntaje} pts · rank #{inm.rank}
+          </p>
+          <p className="text-stone-600">
+            {inm.barrio} · {inm.localidad}
+          </p>
+          {def.canSeeVulnerableDetail && (
+            <>
+              <p className="text-xs text-stone-500">
+                Vulnerables: {inm.menores_5} menores · {inm.adultos_mayores} mayores ·{" "}
+                {inm.personas_discapacidad} discapacidad
+              </p>
+              <p className="text-xs text-stone-500">Factores: {inm.factores_top}</p>
+            </>
+          )}
+        </div>
+      )}
+
+      <button
+        type="button"
+        disabled={!selection || loading}
+        onClick={askQvac}
+        className="rounded-lg bg-teal-800 px-3 py-2.5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:bg-stone-300"
+      >
+        {loading ? "Consultando QVAC…" : def.qvacCta}
+      </button>
+
+      {error && <p className="text-sm text-red-700">{error}</p>}
+      {advice && (
+        <div className="rounded-lg border border-teal-200 bg-teal-50 p-3 text-sm whitespace-pre-wrap text-stone-800">
+          {advice}
+        </div>
+      )}
+    </aside>
+  );
+}
