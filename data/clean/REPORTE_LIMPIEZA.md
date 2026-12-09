@@ -2,7 +2,7 @@
 
 > Generado por `packages/risk-engine/clean_sample.py`. No editar a mano.
 
-## Errores intencionales tratados (docs/SAMPLE.md)
+## Errores intencionales tratados (según `data/raw/sample_datos_reto_prevencion/README.md`)
 
 | Error | Esperado | Encontrado | Tratamiento |
 |---|---|---|---|
@@ -27,7 +27,7 @@
 
 ## Inconsistencias no declaradas en el sample (se marcan, no se corrigen)
 
-El README del sample no las lista como errores intencionales. Se conservan los valores originales y se agregan flags para que el modelo y el mapa decidan cómo usarlas.
+El README del sample (`data/raw/sample_datos_reto_prevencion/README.md`) no las lista como errores intencionales. Se conservan los valores originales y se agregan flags para que el modelo y el mapa decidan cómo usarlas.
 
 | Hallazgo | Cantidad | Flag |
 |---|---|---|
