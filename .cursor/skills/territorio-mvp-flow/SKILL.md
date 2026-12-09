@@ -3,8 +3,8 @@ name: territorio-mvp-flow
 description: >-
   Canonical MVP architecture for Territorio Previene (Tether Caribe Hack).
   Use when updating flow docs, GitHub issues, PWA roles, QVAC wiring, worker/cron,
-  or when the user mentions flujo MVP, diagrama de cuaderno, admin/funcionario/familias,
-  or the hand-drawn MVP photo.
+  live entity APIs, or when the user mentions flujo MVP, diagrama de cuaderno,
+  admin/funcionario/familias, or the hand-drawn MVP photo.
 ---
 
 # Territorio Previene — flujo MVP canónico
@@ -14,41 +14,41 @@ description: >-
 1. Foto cuaderno: `docs/ux/flujo-mvp-jose.jpg`
 2. Diagrama generado: `docs/ux/flujo-mvp-territorio-previene.jpg`
 3. Transcripción: `docs/FLUJO_MVP.md`
+4. APIs: `docs/DATOS_ONLINE_API.md`
 
-## Arquitectura (no inventar otra)
+## Lectura correcta del cuaderno
+
+- Círculos vacíos **«Entidad»** = **fuentes de datos en vivo** (investigación API), **no** los nombres de amenaza.
+- deslizamiento / inundación / cobertura vegetal = **contexto de amenaza** (para qué sirve la señal).
+- Esas entidades vivas entran **solo** por **Worker/cron → back**.
+- Sample → limpieza/entrenamiento → QVAC es el camino batch/interpretativo.
+
+## Arquitectura
 
 ```
-Sample → limpieza/entrenamiento ─┐
-Entidades (deslizamiento|inundación|cobertura vegetal) ─┬→ QVAC (Modelo LLM) → back → Front
-                                                         └→ Worker/cron ─────────────→┘
-Front roles:
-  Admin → mapa, riesgos, costos, PDF
-  Funcionario → asistencia, QVAC SDK/Fabric
-  Familias → consulta riesgos, noti/push, PDF
-Back: auth roles app web
+Sample → limpieza/entrenamiento → QVAC (LLM) → back → Front (3 roles)
+
+Entradas VIVAS (solo si necesitan refresh casi tiempo real)
+  → hoy: IDEAM lluvia
+  → Worker/cron → back
+
+NO van al worker vivo: GIS/POT/catastro/INVEMAR (estáticos), UNGRD (batch/pitch),
+canales humanos (Bomberos/Cruz Roja) = QVAC familias / PDF
 ```
 
-## Reglas de producto
+## Reglas
 
-- Toda IA = **QVAC** (Fabric en MVP; SDK on-device = funcionario / capa 2).
-- Score/plan = fórmula explicable (Drave); QVAC **interpreta**, no inventa ranking.
-- Cron P0: IDEAM + UNGRD (`docs/DATOS_ONLINE_API.md`).
-- PWA primero; app nativa después.
-
-## Cuando el usuario traiga una foto nueva de flujo
-
-1. Copiar a `docs/ux/`
-2. Regenerar diagrama limpio (GenerateImage con la foto como reference)
-3. Actualizar `docs/FLUJO_MVP.md`
-4. Comentar/retitular/crear issues alineadas a cajas del dibujo
-5. PR a `dev`
+- Toda IA = **QVAC**.
+- Score/plan = fórmula explicable (Drave); QVAC interpreta.
+- Worker: **mínimo necesario en vivo** — ver tabla en `FLUJO_MVP.md`.
+- PWA primero.
 
 ## Dueños
 
 | Caja | Owner |
 |------|-------|
-| Limpieza / entrenamiento score | @Drave18 |
+| Limpieza / score | @Drave18 |
 | QVAC LLM | @danelmott |
-| Worker/cron | @danelmott |
-| Front PWA / auth / PDF | @Jgmaza |
-| UX .pen 3 roles | @turriago |
+| Worker/cron (fuentes vivas) | @danelmott |
+| Front / auth / PDF | @Jgmaza |
+| UX 3 roles | @turriago |
