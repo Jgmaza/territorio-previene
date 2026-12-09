@@ -1,11 +1,18 @@
-# UX — handoff
+# UX
 
 **Owner:** @turriago
 
-Coloca aquí:
+## Flujo MVP (producto)
 
-- Enlaces o exports de los `.pen` (L1 mapa prevención, L2 campo, L3 familias)
-- Spec de color por nivel de riesgo
-- Breakpoints y notas de componentes
+1. Foto cuaderno (origen): ![cuaderno](flujo-mvp-jose.jpg)
+2. Diagrama limpio generado: ![diagrama](flujo-mvp-territorio-previene.jpg)
 
-Hasta que existan archivos, este README es el punto de entrada para issues `ux`.
+Transcripción + skill: [`../FLUJO_MVP.md`](../FLUJO_MVP.md) · [`.cursor/skills/territorio-mvp-flow`](../../.cursor/skills/territorio-mvp-flow/SKILL.md).
+
+## Entregables `.pen`
+
+- Admin: mapa, riesgos, costos, export PDF
+- Funcionario: asistencia + panel QVAC (SDK/Fabric)
+- Familias: consulta riesgos + noti/push + PDF ficha
+
+Coloca aquí exports `.pen` y specs de color/breakpoints.

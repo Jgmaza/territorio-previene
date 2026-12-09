@@ -1,10 +1,11 @@
 # risk-engine
 
-Package para limpieza, score de riesgo y plan por zona.
+Limpieza, score de riesgo y plan por zona.
 
-**Owner:** @drave18  
-**QA / contrato QVAC:** @danelmott
+**Owner oficial:** @Drave18  
+**Bootstrap MVP:** `scripts/bootstrap_derived.py` (fórmula stub para desbloquear la PWA)
 
+<<<<<<< HEAD
 Salidas en `data/clean` y `data/derived` (ver `data/raw/sample_datos_reto_prevencion/README.md` y `docs/CAPAS_DATOS.md`).
 
 ## Limpieza del sample (`clean_sample.py`)
@@ -28,3 +29,17 @@ python packages/risk-engine/clean_sample.py --raw <dir> --out <dir>
 - Score de riesgo → `data/derived/riesgo_inmuebles.csv`
 - Plan por zona → `data/derived/plan_zonas.csv`
 - `rescore` / `retrain` para el cron
+=======
+```bash
+# desde la raíz del monorepo
+python3 packages/risk-engine/scripts/bootstrap_derived.py
+```
+
+Escribe:
+
+- `data/derived/riesgo_inmuebles.csv`
+- `data/derived/plan_zonas.csv`
+- `apps/web/public/data/` (copia para la PWA)
+
+Reemplazar con el motor oficial cuando esté listo; mantener los mismos nombres de columnas.
+>>>>>>> origin/dev
