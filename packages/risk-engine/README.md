@@ -15,9 +15,10 @@ python packages/risk-engine/clean_sample.py            # raw -> data/clean/
 python packages/risk-engine/clean_sample.py --raw <dir> --out <dir>
 ```
 
-- Lee `data/raw/sample_datos_reto_prevencion/` (inmutable) y escribe `data/clean/inmuebles.csv`, `hogares.csv`, `zonas_amenaza.geojson` y `REPORTE_LIMPIEZA.md`.
+- Lee `data/raw/sample_datos_reto_prevencion/` (inmutable) y escribe en `data/clean/` los 7 archivos del sample (`inmuebles`, `hogares`, `zonas_amenaza.geojson`, `eventos_historicos`, `estaciones_lluvia`, `lluvia_horaria_sep2026`, `costos_referencia`), más `estaciones_zonas.csv` (estación–zona–umbral, para la alerta de lluvia) y `REPORTE_LIMPIEZA.md`.
 - Trata los errores intencionales de `docs/SAMPLE.md`: duplicados, lat/lon invertidas, barrios en MAYÚSCULAS, vacíos en `estado_estructural` / `material_predominante` (→ `"Sin dato"` + flag) y construcciones 2026 (flags `construccion_nueva`, `nueva_sin_visita`).
-- Valida con asserts (ids únicos, bbox, FK hogares, totales inmueble = suma hogares, GeoJSON). Exit code 1 si algo no cuadra.
+- Marca con flags, sin corregir, inconsistencias que el sample no declara: `evento_antes_construccion`, `visita_antes_construccion` (inmuebles) y `fecha_futura`, `fuera_de_zona` (eventos). `--fecha-corte AAAA-MM-DD` fija la fecha de referencia (default: hoy).
+- Valida con asserts (ids únicos, bbox, FK hogares, totales inmueble = suma hogares, GeoJSON, zonas y estaciones existentes, lluvia sin negativos/vacíos/huecos, costos positivos). Exit code 1 si algo no cuadra.
 - Reutilizable desde el job de ingesta: `from clean_sample import clean_sample; clean_sample(raw_dir, out_dir)`.
 - Solo depende de pandas + stdlib. Rerun sobre el mismo raw produce la misma salida.
 

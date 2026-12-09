@@ -142,8 +142,18 @@ def clean_inmuebles(raw: pd.DataFrame, rep: dict) -> pd.DataFrame:
     rep["construcciones_2026"] = int(df["construccion_nueva"].sum())
     rep["construcciones_2026_sin_visita"] = int(df["nueva_sin_visita"].sum())
 
+    # 7. Inconsistencias temporales (no declaradas en el sample): se marcan, no se corrigen
+    anio = df["anio_construccion_aprox"]
+    df["evento_antes_construccion"] = (df["fecha_ultimo_evento"].dt.year < anio).fillna(False)
+    df["visita_antes_construccion"] = (df["fecha_ultima_visita"].dt.year < anio).fillna(False)
+    rep["evento_antes_construccion"] = int(df["evento_antes_construccion"].sum())
+    rep["evento_antes_construccion_2026"] = int(
+        (df["evento_antes_construccion"] & df["construccion_nueva"]).sum())
+    rep["visita_antes_construccion"] = int(df["visita_antes_construccion"].sum())
+
     for col in ["coord_corregida", "estado_estructural_faltante", "material_faltante",
-                "nunca_visitado", "construccion_nueva", "nueva_sin_visita"]:
+                "nunca_visitado", "construccion_nueva", "nueva_sin_visita",
+                "evento_antes_construccion", "visita_antes_construccion"]:
         df[col] = df[col].astype(bool)
     return df
 
@@ -212,6 +222,89 @@ def clean_zonas(gj: dict, inm: pd.DataFrame, rep: dict) -> dict:
     return gj
 
 
+# ----------------------------------------------------------------- tablas complementarias
+def _zone_polys(gj: dict) -> dict[str, list]:
+    polys: dict[str, list] = {}
+    for f in gj["features"]:
+        if f["geometry"]["type"] == "Polygon":
+            polys.setdefault(f["properties"]["id_zona"], []).append(f["geometry"]["coordinates"])
+    return polys
+
+
+def _split_list(s: pd.Series) -> pd.Series:
+    return s.str.split(",").map(lambda xs: [x.strip() for x in xs if x.strip()])
+
+
+def clean_eventos(raw: pd.DataFrame, gj: dict, fecha_corte: pd.Timestamp, rep: dict) -> pd.DataFrame:
+    df = _strip_text(raw)
+    rep["eventos_filas_raw"] = len(df)
+    rep["eventos_duplicados"] = int(df.duplicated().sum())
+    df = df.drop_duplicates().reset_index(drop=True)
+    df["fecha"] = pd.to_datetime(df["fecha"], format="%Y-%m-%d", errors="raise")
+    for col in ["viviendas_afectadas", "viviendas_destruidas", "personas_afectadas", "personas_heridas"]:
+        df[col] = pd.to_numeric(df[col], errors="raise").astype("Int64")
+    df["lluvia_mm_24h"] = pd.to_numeric(df["lluvia_mm_24h"], errors="raise")
+
+    swapped = ~_in_bbox(df["latitud"], df["longitud"]) & _in_bbox(df["longitud"], df["latitud"])
+    df.loc[swapped, ["latitud", "longitud"]] = df.loc[swapped, ["longitud", "latitud"]].to_numpy()
+    rep["eventos_coords_invertidas"] = int(swapped.sum())
+
+    polys = _zone_polys(gj)
+    rep["eventos_zona_inexistente"] = sorted(set(df["id_zona"]) - set(polys))
+    df["fecha_futura"] = df["fecha"] > fecha_corte
+    df["fuera_de_zona"] = [
+        not any(_point_in_polygon(r.longitud, r.latitud, p) for p in polys.get(r.id_zona, []))
+        for r in df.itertuples()
+    ]
+    rep["eventos_fecha_futura"] = df.loc[df["fecha_futura"], "id_evento"].tolist()
+    rep["eventos_fuera_de_zona"] = int(df["fuera_de_zona"].sum())
+    rep["eventos_impacto_incoherente"] = int(
+        ((df["viviendas_destruidas"] > df["viviendas_afectadas"])
+         | (df["personas_heridas"] > df["personas_afectadas"])).sum())
+    for col in ["fecha_futura", "fuera_de_zona"]:
+        df[col] = df[col].astype(bool)
+    return df.sort_values(["fecha", "id_evento"]).reset_index(drop=True)
+
+
+def clean_estaciones(raw: pd.DataFrame, gj: dict, rep: dict) -> tuple[pd.DataFrame, pd.DataFrame]:
+    df = _strip_text(raw)
+    rep["estaciones_filas"] = len(df)
+    rep["estaciones_fuera_bbox"] = int((~_in_bbox(df["latitud"], df["longitud"])).sum())
+    zonas = (df.assign(id_zona=_split_list(df["zonas_cubiertas"]))[["id_estacion", "id_zona"]]
+             .explode("id_zona").reset_index(drop=True))
+    all_zones = {f["properties"]["id_zona"] for f in gj["features"]}
+    rep["estaciones_zona_inexistente"] = sorted(set(zonas["id_zona"]) - all_zones)
+    rep["zonas_sin_estacion"] = sorted(all_zones - set(zonas["id_zona"]))
+    umbral = {f["properties"]["id_zona"]: f["properties"].get("umbral_lluvia_mm_h") for f in gj["features"]}
+    zonas["umbral_lluvia_mm_h"] = zonas["id_zona"].map(umbral).astype("Float64").astype("Int64")
+    return df, zonas
+
+
+def clean_lluvia(raw: pd.DataFrame, est: pd.DataFrame, rep: dict) -> pd.DataFrame:
+    df = _strip_text(raw)
+    rep["lluvia_filas_raw"] = len(df)
+    df["fecha_hora"] = pd.to_datetime(df["fecha_hora"], format="%Y-%m-%d %H:%M", errors="raise")
+    df["lluvia_mm"] = pd.to_numeric(df["lluvia_mm"], errors="raise")
+    rep["lluvia_duplicados"] = int(df.duplicated(["id_estacion", "fecha_hora"]).sum())
+    df = df.drop_duplicates(["id_estacion", "fecha_hora"]).sort_values(["id_estacion", "fecha_hora"])
+    rep["lluvia_estacion_inexistente"] = sorted(set(df["id_estacion"]) - set(est["id_estacion"]))
+    rep["lluvia_negativa"] = int((df["lluvia_mm"] < 0).sum())
+    rep["lluvia_vacios"] = int(df["lluvia_mm"].isna().sum())
+    span = pd.date_range(df["fecha_hora"].min(), df["fecha_hora"].max(), freq="h")
+    rep["lluvia_horas_faltantes"] = int(len(span) * df["id_estacion"].nunique() - len(df))
+    rep["lluvia_rango"] = f"{df['fecha_hora'].min():%Y-%m-%d %H:%M} a {df['fecha_hora'].max():%Y-%m-%d %H:%M}"
+    rep["lluvia_max_mm_h"] = float(df["lluvia_mm"].max())
+    return df.reset_index(drop=True)
+
+
+def clean_costos(raw: pd.DataFrame, rep: dict) -> pd.DataFrame:
+    df = _strip_text(raw)
+    df["costo_referencia_cop"] = pd.to_numeric(df["costo_referencia_cop"], errors="raise").astype("Int64")
+    rep["costos_filas"] = len(df)
+    rep["costos_no_positivos"] = int((df["costo_referencia_cop"] <= 0).sum())
+    return df
+
+
 # ----------------------------------------------------------------- validación
 def validate(inm: pd.DataFrame, hog: pd.DataFrame, rep: dict) -> None:
     assert inm["id_inmueble"].is_unique, "id_inmueble no es único"
@@ -232,6 +325,19 @@ def validate(inm: pd.DataFrame, hog: pd.DataFrame, rep: dict) -> None:
     rep["inconsistencias_inmueble_vs_hogares"] = mism
     rep["inmuebles_sin_hogares"] = int((inm["num_hogares"] == 0).sum())
     assert not any(mism.values()), f"totales inmueble vs hogares no cuadran: {mism}"
+
+
+def validate_complementarias(ev: pd.DataFrame, est: pd.DataFrame, llu: pd.DataFrame,
+                             cos: pd.DataFrame, rep: dict) -> None:
+    assert ev["id_evento"].is_unique, "id_evento no es único"
+    assert _in_bbox(ev["latitud"], ev["longitud"]).all(), "eventos fuera del bbox"
+    assert not rep["eventos_zona_inexistente"], f"eventos con id_zona inexistente: {rep['eventos_zona_inexistente']}"
+    assert est["id_estacion"].is_unique, "id_estacion no es único"
+    assert rep["estaciones_fuera_bbox"] == 0, "estaciones fuera del bbox"
+    assert not rep["estaciones_zona_inexistente"], f"estaciones con zona inexistente: {rep['estaciones_zona_inexistente']}"
+    assert not rep["lluvia_estacion_inexistente"], f"lluvia de estación inexistente: {rep['lluvia_estacion_inexistente']}"
+    assert rep["lluvia_negativa"] == 0 and rep["lluvia_vacios"] == 0, "lluvia negativa o vacía"
+    assert rep["costos_no_positivos"] == 0 and cos["costo_referencia_cop"].notna().all(), "costos inválidos"
 
 
 # ----------------------------------------------------------------- reporte
@@ -261,6 +367,28 @@ def write_report(rep: dict, inm: pd.DataFrame, hog: pd.DataFrame, path: Path) ->
         f"| inmuebles.csv | {rep['inmuebles_filas_raw']} | {len(inm)} |",
         f"| hogares.csv | {rep['hogares_filas_raw']} | {len(hog)} |",
         f"| zonas_amenaza.geojson | {rep['zonas_features']} features | {rep['zonas_features']} features ({rep['zonas_ids']} zonas) |",
+        f"| eventos_historicos.csv | {rep['eventos_filas_raw']} | {rep['eventos_filas_raw'] - rep['eventos_duplicados']} |",
+        f"| estaciones_lluvia.csv | {rep['estaciones_filas']} | {rep['estaciones_filas']} (+ `estaciones_zonas.csv`, {rep['estaciones_zonas_filas']} pares estación–zona) |",
+        f"| lluvia_horaria_sep2026.csv | {rep['lluvia_filas_raw']} | {rep['lluvia_filas_raw'] - rep['lluvia_duplicados']} |",
+        f"| costos_referencia.csv | {rep['costos_filas']} | {rep['costos_filas']} |",
+        "",
+        "## Inconsistencias no declaradas en el sample (se marcan, no se corrigen)",
+        "",
+        "El README del sample no las lista como errores intencionales. Se conservan los valores originales "
+        "y se agregan flags para que el modelo y el mapa decidan cómo usarlas.",
+        "",
+        "| Hallazgo | Cantidad | Flag |",
+        "|---|---|---|",
+        f"| Último evento del inmueble anterior a su año de construcción | {rep['evento_antes_construccion']} "
+        f"({rep['evento_antes_construccion_2026']} construidos en 2026) | `inmuebles.evento_antes_construccion` |",
+        f"| Última visita técnica anterior al año de construcción | {rep['visita_antes_construccion']} | `inmuebles.visita_antes_construccion` |",
+        f"| Evento con fecha posterior a la fecha de corte ({rep['fecha_corte']}) | {len(rep['eventos_fecha_futura'])} "
+        f"({', '.join(rep['eventos_fecha_futura']) or '—'}) | `eventos_historicos.fecha_futura` |",
+        f"| Evento fuera del polígono de su `id_zona` | {rep['eventos_fuera_de_zona']} | `eventos_historicos.fuera_de_zona` |",
+        "",
+        "Además, `inmuebles.eventos_previos` / `fecha_ultimo_evento` y `eventos_historicos.csv` no salen de la "
+        "misma fuente: en varias zonas el último evento de un inmueble es más reciente que el último evento "
+        "registrado para la zona. No combinarlos como si fueran el mismo conteo.",
         "",
         "## Validaciones (todas pasan o el script falla)",
         "",
@@ -274,6 +402,12 @@ def write_report(rep: dict, inm: pd.DataFrame, hog: pd.DataFrame, path: Path) ->
         f"({rep['inmuebles_sin_hogares']} inmuebles con `num_hogares = 0` son coherentes)",
         "- GeoJSON: cada feature tiene `id_zona` + `elemento`; zonas = Polygon cerrado, cauces = LineString; "
         "todos los `id_zona` de inmuebles tienen polígono",
+        f"- Eventos: `id_evento` único, coordenadas en bbox ({rep['eventos_coords_invertidas']} invertidas), "
+        f"`id_zona` existentes; impacto incoherente (destruidas > afectadas o heridas > afectadas): {rep['eventos_impacto_incoherente']}",
+        f"- Estaciones: en bbox, zonas cubiertas existentes; zonas sin estación: {rep['zonas_sin_estacion'] or 'ninguna'}",
+        f"- Lluvia: {rep['lluvia_rango']}, sin negativos ni vacíos, {rep['lluvia_duplicados']} duplicados, "
+        f"{rep['lluvia_horas_faltantes']} horas faltantes; máximo {rep['lluvia_max_mm_h']} mm/h",
+        "- Costos: todos positivos",
         "",
         "## Chequeo espacial (informativo)",
         "",
@@ -301,26 +435,34 @@ def write_report(rep: dict, inm: pd.DataFrame, hog: pd.DataFrame, path: Path) ->
         lines.append(f"| `{col}` | {n} | {why.get(col, '—')} |")
     lines += [
         "",
-        "## Columnas nuevas en inmuebles.csv",
+        "## Columnas nuevas",
         "",
-        "`coord_corregida`, `estado_estructural_faltante`, `material_faltante`, "
-        "`nunca_visitado`, `construccion_nueva`, `nueva_sin_visita` (booleanas).",
+        "- `inmuebles.csv`: `coord_corregida`, `estado_estructural_faltante`, `material_faltante`, "
+        "`nunca_visitado`, `construccion_nueva`, `nueva_sin_visita`, `evento_antes_construccion`, "
+        "`visita_antes_construccion` (booleanas).",
+        "- `eventos_historicos.csv`: `fecha_futura`, `fuera_de_zona` (booleanas).",
+        "- `estaciones_zonas.csv` (nuevo): una fila por estación–zona con el `umbral_lluvia_mm_h` de la zona "
+        "(vacío en zonas de incendio). Sirve para la alerta de lluvia.",
         "",
         "## Notas",
         "",
         "- `codigo_predial` se trata como texto (como número pierde dígitos).",
         "- Enteros y booleanos con vacíos usan tipos nullable; en el CSV el vacío queda como celda vacía.",
-        "- `data/raw/` es inmutable: rerun = misma salida.",
+        "- `data/raw/` es inmutable: rerun con la misma fecha de corte = misma salida.",
+        "- Ubicaciones, barrios y localidades son sintéticos por diseño (README del sample): no se corrigen "
+        "contra la cartografía real de Barranquilla.",
         "",
     ]
     path.write_text("\n".join(lines), encoding="utf-8", newline="\n")
 
 
 # ----------------------------------------------------------------- pipeline
-def clean_sample(raw_dir: Path = DEFAULT_RAW, out_dir: Path = DEFAULT_OUT) -> dict:
+def clean_sample(raw_dir: Path = DEFAULT_RAW, out_dir: Path = DEFAULT_OUT,
+                 fecha_corte: str | None = None) -> dict:
     raw_dir, out_dir = Path(raw_dir), Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
-    rep: dict = {}
+    corte = pd.Timestamp(fecha_corte) if fecha_corte else pd.Timestamp.today().normalize()
+    rep: dict = {"fecha_corte": f"{corte:%Y-%m-%d}"}
 
     inm_raw = pd.read_csv(raw_dir / "inmuebles.csv", encoding="utf-8",
                           dtype={"codigo_predial": str})
@@ -333,9 +475,21 @@ def clean_sample(raw_dir: Path = DEFAULT_RAW, out_dir: Path = DEFAULT_OUT) -> di
     gj = clean_zonas(gj, inm, rep)
     validate(inm, hog, rep)
 
+    ev = clean_eventos(pd.read_csv(raw_dir / "eventos_historicos.csv", encoding="utf-8"), gj, corte, rep)
+    est, est_z = clean_estaciones(pd.read_csv(raw_dir / "estaciones_lluvia.csv", encoding="utf-8"), gj, rep)
+    rep["estaciones_zonas_filas"] = len(est_z)
+    llu = clean_lluvia(pd.read_csv(raw_dir / "lluvia_horaria_sep2026.csv", encoding="utf-8"), est, rep)
+    cos = clean_costos(pd.read_csv(raw_dir / "costos_referencia.csv", encoding="utf-8"), rep)
+    validate_complementarias(ev, est, llu, cos, rep)
+
     csv_kw = dict(index=False, encoding="utf-8", lineterminator="\n", date_format="%Y-%m-%d")
     inm.to_csv(out_dir / "inmuebles.csv", **csv_kw)
     hog.to_csv(out_dir / "hogares.csv", **csv_kw)
+    ev.to_csv(out_dir / "eventos_historicos.csv", **csv_kw)
+    est.to_csv(out_dir / "estaciones_lluvia.csv", **csv_kw)
+    est_z.to_csv(out_dir / "estaciones_zonas.csv", **csv_kw)
+    llu.to_csv(out_dir / "lluvia_horaria_sep2026.csv", **{**csv_kw, "date_format": "%Y-%m-%d %H:%M"})
+    cos.to_csv(out_dir / "costos_referencia.csv", **csv_kw)
     (out_dir / "zonas_amenaza.geojson").write_text(
         json.dumps(gj, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n"
     )
@@ -348,9 +502,11 @@ def main(argv: list[str] | None = None) -> int:
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--raw", type=Path, default=DEFAULT_RAW, help="carpeta con los datos crudos")
     ap.add_argument("--out", type=Path, default=DEFAULT_OUT, help="carpeta de salida (data/clean)")
+    ap.add_argument("--fecha-corte", default=None,
+                    help="AAAA-MM-DD; eventos posteriores se marcan fecha_futura (default: hoy)")
     args = ap.parse_args(argv)
     try:
-        rep = clean_sample(args.raw, args.out)
+        rep = clean_sample(args.raw, args.out, args.fecha_corte)
     except (AssertionError, ValueError) as exc:
         print(f"ERROR de validación: {exc}", file=sys.stderr)
         return 1
@@ -362,6 +518,9 @@ def main(argv: list[str] | None = None) -> int:
           f" | nuevas 2026: {rep['construcciones_2026']} ({rep['construcciones_2026_sin_visita']} sin visita)")
     print(f"  dentro de su zona: {rep['inmuebles_dentro_de_su_zona']} | corregidos dentro: "
           f"{rep['corregidos_dentro_de_su_zona']}/{len(rep['coords_invertidas_ids'])}")
+    print(f"  flags fechas: evento antes de construir {rep['evento_antes_construccion']}, visita antes "
+          f"{rep['visita_antes_construccion']} | eventos futuros (corte {rep['fecha_corte']}): "
+          f"{rep['eventos_fecha_futura']} | eventos fuera de zona {rep['eventos_fuera_de_zona']}")
     return 0
 
 
