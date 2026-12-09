@@ -2,6 +2,22 @@
 
 Este es el **MVP que el equipo construye primero**. La capa 2 (app nativa) queda fuera hasta que L1 esté demoable.
 
+## Regla general — IA
+
+**Toda inferencia de IA es QVAC.** Prohibido OpenAI, Anthropic, OpenRouter u otras nubes de inferencia.
+
+La topología se decide en el equipo (owner **@Jgmaza**):
+
+| Opción | Descripción |
+|--------|-------------|
+| Local (SDK) | Inferencia en el dispositivo / máquina del equipo |
+| Server Fabric | Endpoint del evento / servidor QVAC controlado |
+| P2P | Inferencia delegada entre peers (p. ej. Holesail / Fabric P2P) |
+
+Hasta fijar topología, el código de cliente QVAC no asume una sola vía: abstracción `QvacClient` + env.
+
+**También owner @Jgmaza:** descubrir **qué datos importan** de verdad y **validar con gestores de riesgo** (mentoría / entidad). Eso alimenta el modelo, el mapa y el cron.
+
 ## Qué debe lograr el MVP L1
 
 | Bloque | Resultado observable |
@@ -98,10 +114,10 @@ Eso es el corazón del **plan integral**: prevención continua = dato fresco + m
 
 | Persona | Aporte a L1 |
 |---------|-------------|
+| @Jgmaza | Topología QVAC; datos que importan + consulta gestores de riesgo; PWA; plan integral |
 | @Drave18 | Limpieza, modelo, plan, API de rescore/retrain |
-| @danelmott | QVAC×3 actores, investigación de qué consultar en el cron, diseño del job |
+| @danelmott | Implementar QVAC×3 (según topología); cron técnico; research APIs |
 | @turriago | UX PWA mapa + 3 modos de UI |
-| @Jgmaza | PWA shell, mapa, wiring, plan integral estatal, git/PRs |
 
 ## Git
 

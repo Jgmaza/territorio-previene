@@ -10,10 +10,12 @@ Spec: [`docs/MVP_L1.md`](docs/MVP_L1.md) · Plan integral: [`docs/PLAN_INTEGRAL.
 
 | GitHub | Rol en MVP L1 |
 |--------|----------------|
-| [@Jgmaza](https://github.com/Jgmaza) | PWA, mapa, wiring, plan integral, repo/PRs |
+| [@Jgmaza](https://github.com/Jgmaza) | PWA, **topología QVAC** (local/Fabric/P2P), **datos que importan** + gestores de riesgo, plan integral |
 | [@Drave18](https://github.com/Drave18) | Limpieza, modelo, plan zona, pipeline rescore/retrain |
-| [@danelmott](https://github.com/danelmott) | QVAC×3 actores, investigación cron/fuentes, job de ingesta |
+| [@danelmott](https://github.com/danelmott) | Implementar QVAC×3 según topología decidida, cron técnico, research APIs |
 | [@turriago](https://github.com/turriago) | UX `.pen` PWA (mapa + 3 modos) |
+
+**IA:** solo QVAC — ver [`docs/QVAC_TOPOLOGY.md`](docs/QVAC_TOPOLOGY.md).
 
 Planes: [`docs/PLANES/`](docs/PLANES/) · Cómo contribuir: [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md)
 
@@ -45,4 +47,5 @@ Salidas esperadas:
 
 ## QVAC
 
-100% local/Fabric. Tres prompts: prevención, campo, familias/canales (`prompts/`). Owner: **@danelmott**.
+Regla: **solo QVAC** (local SDK, Fabric server o P2P — lo decide **@Jgmaza**).  
+Implementación×3 actores: **@danelmott**. Prompts en `prompts/`.
