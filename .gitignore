@@ -1,0 +1,33 @@
+# deps
+node_modules/
+.pnpm-store/
+__pycache__/
+.venv/
+venv/
+*.pyc
+
+# env / secrets
+.env
+.env.*
+!.env.example
+
+# build
+dist/
+build/
+.next/
+out/
+*.egg-info/
+
+# OS / IDE
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# notebooks
+.ipynb_checkpoints/
+
+# local extracts / caches
+*.kmz
+tmp/
+.cache/
