@@ -1,6 +1,8 @@
 # deps
 node_modules/
 .pnpm-store/
+apps/web/.next/
+apps/web/out/
 __pycache__/
 .venv/
 venv/
