@@ -1,7 +1,12 @@
 # Flujo MVP L1 (diseño José)
 
-**Fuente canónica:** foto de cuaderno [`ux/flujo-mvp-jose.jpg`](ux/flujo-mvp-jose.jpg) (2026-12-09).  
+**Foto cuaderno:** [`ux/flujo-mvp-jose.jpg`](ux/flujo-mvp-jose.jpg)  
+**Diagrama limpio (generado):** [`ux/flujo-mvp-territorio-previene.jpg`](ux/flujo-mvp-territorio-previene.jpg)  
+**Skill del agente:** [`.cursor/skills/territorio-mvp-flow/SKILL.md`](../.cursor/skills/territorio-mvp-flow/SKILL.md)
+
 Specs: [`MVP_L1.md`](MVP_L1.md) · APIs: [`DATOS_ONLINE_API.md`](DATOS_ONLINE_API.md)
+
+![Flujo MVP Territorio Previene](ux/flujo-mvp-territorio-previene.jpg)
 
 ## Diagrama (transcripción del diseño)
 

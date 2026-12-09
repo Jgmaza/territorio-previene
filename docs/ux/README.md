@@ -4,11 +4,10 @@
 
 ## Flujo MVP (producto)
 
-Foto canónica del flujo dibujado por José:
+1. Foto cuaderno (origen): ![cuaderno](flujo-mvp-jose.jpg)
+2. Diagrama limpio generado: ![diagrama](flujo-mvp-territorio-previene.jpg)
 
-![Flujo MVP](flujo-mvp-jose.jpg)
-
-Transcripción técnica: [`../FLUJO_MVP.md`](../FLUJO_MVP.md).
+Transcripción + skill: [`../FLUJO_MVP.md`](../FLUJO_MVP.md) · [`.cursor/skills/territorio-mvp-flow`](../../.cursor/skills/territorio-mvp-flow/SKILL.md).
 
 ## Entregables `.pen`
 
