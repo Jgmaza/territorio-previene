@@ -5,7 +5,6 @@ Limpieza, score de riesgo y plan por zona.
 **Owner oficial:** @Drave18  
 **Bootstrap MVP:** `scripts/bootstrap_derived.py` (fórmula stub para desbloquear la PWA)
 
-<<<<<<< HEAD
 Salidas en `data/clean` y `data/derived` (ver `data/raw/sample_datos_reto_prevencion/README.md` y `docs/CAPAS_DATOS.md`).
 
 ## Limpieza del sample (`clean_sample.py`)
@@ -24,12 +23,8 @@ python packages/risk-engine/clean_sample.py --raw <dir> --out <dir>
 - Reutilizable desde el job de ingesta: `from clean_sample import clean_sample; clean_sample(raw_dir, out_dir)`.
 - Solo depende de pandas + stdlib. Rerun sobre el mismo raw produce la misma salida.
 
-## Pendiente
+## Bootstrap de derived (stub para la PWA)
 
-- Score de riesgo → `data/derived/riesgo_inmuebles.csv`
-- Plan por zona → `data/derived/plan_zonas.csv`
-- `rescore` / `retrain` para el cron
-=======
 ```bash
 # desde la raíz del monorepo
 python3 packages/risk-engine/scripts/bootstrap_derived.py
@@ -42,4 +37,9 @@ Escribe:
 - `apps/web/public/data/` (copia para la PWA)
 
 Reemplazar con el motor oficial cuando esté listo; mantener los mismos nombres de columnas.
->>>>>>> origin/dev
+
+## Pendiente
+
+- Score de riesgo oficial → `data/derived/riesgo_inmuebles.csv`
+- Plan por zona oficial → `data/derived/plan_zonas.csv`
+- `rescore` / `retrain` para el cron
