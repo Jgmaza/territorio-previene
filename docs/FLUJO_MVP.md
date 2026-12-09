@@ -1,88 +1,75 @@
-# Flujo MVP L1 (diseño José)
+# Flujo MVP L1 (diseño José — corregido)
 
 **Foto cuaderno:** [`ux/flujo-mvp-jose.jpg`](ux/flujo-mvp-jose.jpg)  
-**Diagrama limpio (generado):** [`ux/flujo-mvp-territorio-previene.jpg`](ux/flujo-mvp-territorio-previene.jpg)  
-**Skill del agente:** [`.cursor/skills/territorio-mvp-flow/SKILL.md`](../.cursor/skills/territorio-mvp-flow/SKILL.md)
-
-Specs: [`MVP_L1.md`](MVP_L1.md) · APIs: [`DATOS_ONLINE_API.md`](DATOS_ONLINE_API.md)
+**Diagrama limpio:** [`ux/flujo-mvp-territorio-previene.jpg`](ux/flujo-mvp-territorio-previene.jpg)  
+**Skill:** [`.cursor/skills/territorio-mvp-flow/SKILL.md`](../.cursor/skills/territorio-mvp-flow/SKILL.md)  
+**APIs:** [`DATOS_ONLINE_API.md`](DATOS_ONLINE_API.md)
 
 ![Flujo MVP Territorio Previene](ux/flujo-mvp-territorio-previene.jpg)
 
-## Diagrama (transcripción del diseño)
+## Corrección de lectura
+
+En el cuaderno, los círculos vacíos **«Entidad»** no son los tipos de amenaza.
+
+| En el dibujo | Significa |
+|--------------|-----------|
+| Círculos **Entidad** (vacíos) | **Fuentes de datos en vivo** (investigación API) que el **worker/cron** consulta porque **sí necesitan actualizarse en tiempo casi real** |
+| Notas deslizamiento / inundación / cobertura vegetal | **Contexto de amenaza** del reto (para qué sirve la señal), no el nombre de la fuente |
+| Sample → limpieza / entrenamiento → QVAC | Pipeline offline/batch del score + LLM interpretativo |
+| Worker/cron → back | **Única vía de entradas vivas** al sistema |
+
+## Qué entra al worker (solo lo vivo)
+
+Regla: **si no hace falta refrescar seguido, no va al cron.**
+
+| Fuente | ¿Worker vivo? | Por qué | Amenaza que informa |
+|--------|---------------|---------|---------------------|
+| **IDEAM precipitación** (`s54a-sgyg`) | **Sí — P0** | mm cada ~10 min; umbral zona | Inundación + deslizamiento |
+| UNGRD `4fd8-ptcr` | No (batch diario / pitch) | Histórico familias/costos; no streaming | Contexto post-evento / costo oportunidad |
+| GIS amenazas BQ / POT / catastro | No | Capas **estáticas**; cache/overlay mapa | Máscara espacial |
+| INVEMAR manglares | No | Capa estática cobertura | Contexto cobertura vegetal |
+| Bomberos / Cruz Roja / C5-like | No | Sin API viva; canales QVAC familias | Respuesta humana |
+
+**MVP worker = IDEAM (y más adelante solo otras señales verdaderamente vivas).**  
+El resto alimenta sample/entrenamiento, mapa o pitch — no el cron en vivo.
+
+## Diagrama lógico
 
 ```mermaid
 flowchart LR
-  subgraph amenazas [Amenazas_entidades]
-    e1[Entidad_deslizamiento]
-    e2[Entidad_inundacion]
-    e3[Entidad_cobertura_vegetal]
-  end
   sample[Sample]
-  cleanTrain[Limpieza_y_entrenamiento]
-  qvac[QVAC_Modelo_LLM]
+  clean[Limpieza_entrenamiento]
+  qvac[QVAC_LLM]
+  ideam[IDEAM_lluvia_vivo]
   cron[Worker_cron]
   back[Back_auth_roles]
   front[Front_PWA]
-  admin[Admin_mapa_riesgos_costos_PDF]
-  func[Funcionario_asistencia_QVAC_SDK]
-  fam[Familias_consulta_push_PDF]
+  admin[Admin]
+  func[Funcionario]
+  fam[Familias]
 
-  sample --> cleanTrain --> qvac
-  e1 --> qvac
-  e2 --> qvac
-  e3 --> qvac
-  e1 --> cron
-  e2 --> cron
-  e3 --> cron
-  cron --> back
-  qvac --> back
+  sample --> clean --> qvac --> back
+  ideam -->|"solo señales que cambian en vivo"| cron --> back
   back --> front
   front --> admin
   front --> func
   front --> fam
 ```
 
-## Lectura del flujo
+Amenazas del dominio (contexto, no nodos de ingesta viva): deslizamiento · inundación · cobertura vegetal.
 
-1. **Entrada:** sample del reto + datos de entidades por amenaza (deslizamiento, inundación, cobertura vegetal).
-2. **Limpieza + entrenamiento** del score/plan; **QVAC** es el **modelo LLM interpretativo** (no sustituye la fórmula explicable).
-3. **Worker/cron** consulta entidades en el tiempo y alimenta el **back**.
-4. **Back** concentra auth/roles y sirve al **front** (PWA / app web).
-5. **Front por rol:**
-   - **Admin (gestión de riesgo):** mapa, riesgos, costos → export **PDF**
-   - **Funcionario:** asistencia en terreno + **QVAC por SDK** (modo campo)
-   - **Familias:** consulta de riesgos + **noti/push** → **PDF** ficha
+## Front (sin cambio)
 
-## Mapa a issues
+- **Admin:** mapa, riesgos, costos → PDF  
+- **Funcionario:** asistencia + QVAC SDK/Fabric  
+- **Familias:** consulta + push → PDF  
 
-| Pieza del dibujo | Issue(s) |
-|------------------|----------|
-| Sample → limpieza | #19 Drave |
-| Entrenamiento / score / plan / rescore | #17 #20 Drave |
-| Entidades por amenaza + qué consultar | #15 #18 Danel, #29 José |
-| Worker/cron → back | #21 Danel |
-| QVAC Modelo LLM | #22 Danel (Fabric hoy; SDK campo en roadmap del dibujo) |
-| Front PWA + roles | #24 José |
-| UX mapa / 3 roles | #23 Turriago |
-| Admin mapa/riesgos/costos/PDF | #24 + nueva #37 |
-| Funcionario asistencia + QVAC SDK | #22 + nueva #38 |
-| Familias consulta + push + PDF | #16 + nueva #39 |
-| Auth roles app web | nueva #40 |
-| Docs plan integral amarrado al flujo | #25 |
+## Issues
 
-## Gap vs código actual (`apps/web`)
-
-| Ya hay | Falta para igualar el dibujo |
-|--------|------------------------------|
-| Mapa + modos prevención/campo/familias | Auth roles reales |
-| Panel costos en plan zona | PDF admin / PDF familia |
-| `/api/qvac` Fabric + fallback | QVAC SDK on-device para funcionario |
-| Bootstrap derived | Cron entidades → back |
-| | Push notifications familias |
-
-## Cron (sin cambio de prioridad P0)
-
-```text
-cada 30–60 min: IDEAM / señales por amenaza → back
-cada 24 h: UNGRD familias/costos → KPIs admin
-```
+| Pieza | Issue |
+|-------|-------|
+| Fuentes vivas del worker | #15 (acotar a tiempo real) |
+| Worker/cron → back | #21 |
+| Sample limpieza / score | #19 #20 |
+| QVAC LLM | #22 #38 |
+| Front / roles / PDF / push | #24 #37 #39 #40 |

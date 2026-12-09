@@ -28,7 +28,11 @@ Leyenda de viabilidad:
 | **P2** | IGAC catastro nacional | Predios donde IGAC es gestor | FeatureServer / GDB — pesado para 2 días |
 | **P3** | Bomberos drones, Cruz Roja, C5-like, ANLA, Restitución, DIMAR, Corpomag | Canales / protocolos / pitch | Sin API útil ahora |
 
-**Regla:** el MVP **debe** funcionar solo con sample. IDEAM + UNGRD son el primer cron real. GIS BQ/INVEMAR = demo “modo oficial” si el endpoint responde desde la máquina del equipo.
+**Regla:** el MVP **debe** funcionar solo con sample.
+
+**Worker/cron en vivo (círculos «Entidad» del dibujo José):** solo fuentes que **necesitan actualizarse en tiempo casi real**. Hoy eso es **IDEAM lluvia**.  
+
+UNGRD = batch/pitch (familias/costos), no streaming. GIS BQ / INVEMAR / POT / catastro = **capas estáticas** (cache/overlay), **no** entradas del worker vivo.
 
 ---
 
