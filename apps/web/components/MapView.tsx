@@ -13,6 +13,7 @@ import L from "leaflet";
 import type { Layer, PathOptions } from "leaflet";
 import type { Feature, FeatureCollection, Geometry } from "geojson";
 import "leaflet/dist/leaflet.css";
+import { ROLES, type AppRole } from "@/lib/roles";
 import type { PlanZona, RiesgoInmueble, SelectionContext } from "@/lib/types";
 import { formatCop, levelColor, levelLabel } from "@/lib/format";
 
@@ -39,27 +40,30 @@ function zonaStyle(feature?: Feature): PathOptions {
 }
 
 export function MapView({
+  role,
   geojson,
   inmuebles,
   planByZona,
   onSelect,
 }: {
+  role: AppRole;
   geojson: FeatureCollection;
   inmuebles: RiesgoInmueble[];
   planByZona: Record<string, PlanZona>;
   onSelect: (ctx: SelectionContext) => void;
 }) {
-  const points = useMemo(
-    () =>
-      inmuebles.filter(
-        (i) =>
-          Number.isFinite(i.latitud) &&
-          Number.isFinite(i.longitud) &&
-          i.latitud > 0 &&
-          i.longitud < 0,
-      ),
-    [inmuebles],
-  );
+  const def = ROLES[role];
+
+  const points = useMemo(() => {
+    if (!def.canSeeInmuebles) return [];
+    return inmuebles.filter(
+      (i) =>
+        Number.isFinite(i.latitud) &&
+        Number.isFinite(i.longitud) &&
+        i.latitud > 0 &&
+        i.longitud < 0,
+    );
+  }, [inmuebles, def.canSeeInmuebles]);
 
   function onEachZona(feature: Feature<Geometry, Record<string, unknown>>, layer: Layer) {
     const id = String(feature.properties?.id_zona || "");
@@ -68,9 +72,17 @@ export function MapView({
     layer.on("click", () => {
       onSelect({ kind: "zona", id_zona: id, plan });
     });
-    const html = plan
-      ? `<strong>${nombre}</strong><br/>Riesgo avg ${plan.puntaje_promedio} · ${plan.n_criticos} críticos · ${plan.n_hogares} hogares<br/>Medida #${plan.orden}: <em>${plan.medida}</em><br/>Costo opp. ${formatCop(plan.costo_oportunidad_estimado_cop)}`
-      : `<strong>${nombre}</strong>`;
+
+    let html = `<strong>${nombre}</strong>`;
+    if (plan) {
+      if (role === "ciudadania") {
+        html += `<br/>Riesgo promedio ${plan.puntaje_promedio}<br/>Medida en curso: <em>${plan.medida}</em><br/>${plan.n_hogares} hogares en la zona`;
+      } else if (def.canSeeCosts) {
+        html += `<br/>Riesgo avg ${plan.puntaje_promedio} · ${plan.n_criticos} críticos · ${plan.n_hogares} hogares<br/>Medida #${plan.orden}: <em>${plan.medida}</em><br/>Costo opp. ${formatCop(plan.costo_oportunidad_estimado_cop)}`;
+      } else {
+        html += `<br/>Riesgo avg ${plan.puntaje_promedio} · ${plan.n_criticos} críticos · ${plan.n_hogares} hogares<br/>Medida #${plan.orden}: <em>${plan.medida}</em>`;
+      }
+    }
     layer.bindPopup(html);
   }
 
@@ -87,7 +99,7 @@ export function MapView({
       />
       <FitBounds geojson={geojson} />
       <GeoJSON
-        key="zonas"
+        key={`zonas-${role}`}
         data={geojson}
         style={zonaStyle}
         onEachFeature={onEachZona}
@@ -126,8 +138,12 @@ export function MapView({
                 <>
                   <br />
                   Plan: {plan.medida} (#{plan.orden})
-                  <br />
-                  Costo opp. {formatCop(plan.costo_oportunidad_estimado_cop)}
+                  {def.canSeeCosts && (
+                    <>
+                      <br />
+                      Costo opp. {formatCop(plan.costo_oportunidad_estimado_cop)}
+                    </>
+                  )}
                 </>
               )}
             </Popup>

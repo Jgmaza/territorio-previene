@@ -1,40 +1,44 @@
 "use client";
 
-import type { ActorMode } from "@/lib/types";
+import { ROLE_ORDER, ROLES, type AppRole } from "@/lib/roles";
 
-const MODES: { id: ActorMode; label: string; hint: string }[] = [
-  { id: "prevencion", label: "Prevención", hint: "Qué prevenir" },
-  { id: "campo", label: "Campo", hint: "Qué actuar" },
-  { id: "familias", label: "Familias", hint: "Canales" },
-];
-
+/** Selector de rol (agencia monitoreo / campo / familias). */
 export function ModeSwitcher({
-  mode,
+  role,
   onChange,
 }: {
-  mode: ActorMode;
-  onChange: (m: ActorMode) => void;
+  role: AppRole;
+  onChange: (r: AppRole) => void;
 }) {
   return (
-    <div className="flex gap-1 rounded-lg bg-stone-100 p-1" role="tablist">
-      {MODES.map((m) => {
-        const active = mode === m.id;
+    <div className="flex gap-1 rounded-lg bg-stone-100/15 p-1" role="tablist">
+      {ROLE_ORDER.map((id) => {
+        const r = ROLES[id];
+        const active = role === id;
         return (
           <button
-            key={m.id}
+            key={id}
             type="button"
             role="tab"
             aria-selected={active}
-            onClick={() => onChange(m.id)}
+            onClick={() => onChange(id)}
             className={`flex-1 rounded-md px-2 py-2 text-left transition ${
               active
-                ? "bg-teal-800 text-white shadow-sm"
-                : "text-stone-700 hover:bg-stone-200"
+                ? "bg-white text-teal-900 shadow-sm"
+                : "text-teal-50/90 hover:bg-white/10"
             }`}
           >
-            <div className="text-xs font-semibold tracking-wide">{m.label}</div>
-            <div className={`text-[10px] ${active ? "text-teal-100" : "text-stone-500"}`}>
-              {m.hint}
+            <div className="text-xs font-semibold tracking-wide">{r.label}</div>
+            <div
+              className={`text-[10px] leading-snug ${
+                active ? "text-teal-700" : "text-teal-100/70"
+              }`}
+            >
+              {id === "monitoreo"
+                ? "Agencia"
+                : id === "campo"
+                  ? "Funcionario"
+                  : "Ciudadanía"}
             </div>
           </button>
         );

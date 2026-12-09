@@ -1,3 +1,4 @@
+/** @deprecated Usar AppRole en UI; QvacActor en /api/qvac */
 export type ActorMode = "prevencion" | "campo" | "familias";
 
 export type RiskLevel = "critico" | "alto" | "medio" | "bajo";
