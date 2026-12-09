@@ -1,7 +1,7 @@
 # Modelo de riesgo — `ponderado-v1`
 
 Suma ponderada explicable, como pide el reto (Ley 1523: riesgo = amenaza × exposición × vulnerabilidad).
-Código: [`packages/risk-engine/score.py`](../packages/risk-engine/score.py). Validación: [`packages/risk-engine/scripts/validar_score.py`](../packages/risk-engine/scripts/validar_score.py).
+Código: [`packages/risk-engine/score.py`](../packages/risk-engine/score.py). Validación: [`packages/risk-engine/scripts/validar_score.py`](../packages/risk-engine/scripts/validar_score.py). Justificación técnica detallada, con las fórmulas: [`JUSTIFICACION_MODELO_RIESGO.md`](JUSTIFICACION_MODELO_RIESGO.md).
 
 ```text
 Riesgo = 100 · Amenaza × (0.5 · Vul_física + 0.5 · Vul_social) × Exposición
@@ -54,9 +54,9 @@ La población vulnerable pesa la mitad porque es lo que el reto y el jurado prio
 | Nivel | Puntaje | Lectura |
 |---|---|---|
 | Crítico | ≥ 55 | Amenaza alta a unos 70 m del cauce (≈0.88), vulnerabilidad alta (≈0.75) y un hogar típico de 4 personas (≈0.84): 0.88 × 0.75 × 0.84 ≈ 0.55 |
-| Alto | 40–55 | Dos de los tres factores altos |
-| Medio | 25–40 | Un factor alto o todos medios |
-| Bajo | < 25 | Resto |
+| Alto | 40–55 | Amenaza alta con vulnerabilidad media (0.88 × 0.55 × 0.84 ≈ 0.41), o amenaza media pegada a la fuente con vulnerabilidad alta |
+| Medio | 25–40 | Amenaza media con vulnerabilidad media y un hogar típico (0.54 × 0.55 × 0.84 ≈ 0.25) |
+| Bajo | < 25 | Amenaza baja, o amenaza media con vulnerabilidad baja |
 
 ## 3. Explicación por inmueble (`factores_top`)
 
@@ -136,7 +136,7 @@ Las obras colectivas (muro por metro, canalización, cortafuego por hectárea) n
 | Críticos | 15 | 64 |
 | Mediana de personas en críticos | 12 | 6 |
 | Menores 5 / mayores / discapacidad en crítico | 23 / 25 / 2 | 102 / 62 / 9 |
-| AUC del puntaje frente a eventos previos | 0.611 | 0.672 (solo `nivel_amenaza`: 0.657) |
+| AUC del puntaje frente a eventos previos | 0.611 | 0.672 (0.622 sin `eventos_previos` como entrada; solo `nivel_amenaza`: 0.657). No es la meta del modelo: ver la justificación, sección 8.5 |
 | Variables del sample usadas | 6 | 16 (más `tipo_amenaza`) |
 
 ## 7. Por qué suma ponderada y no ML
