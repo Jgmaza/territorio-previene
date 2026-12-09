@@ -1,18 +1,19 @@
-# Soluciones de datos por capa (L0–L5)
+# Soluciones de datos por capa
 
-Owner de propuestas y QA: **@danelmott** (con **@drave18** en L0).  
-Este documento responde: *“muéstrame qué se puede hacer en cada capa a nivel de datos”*.
+Owner de propuestas y QA: **@danelmott** (con **@Drave18** en limpieza/modelo).  
+Spec de producto: [`MVP_L1.md`](MVP_L1.md).
 
-## Vista rápida
+## Vista rápida (alineada al MVP L1)
 
-| Capa | Pregunta de datos | Artefacto principal | ¿Bloquea MVP? |
-|------|-------------------|---------------------|---------------|
-| L0 | ¿Datos confiables + score + plan? | `clean/` + `riesgo_inmuebles` + `plan_zonas` | **Sí** |
-| L1 | ¿El mapa puede pintar y filtrar? | GeoJSON + CSV con `nivel`/`puntaje` | Sí (consume L0) |
-| L2 | ¿La IA de campo tiene contexto? | `ficha_campo` / context JSON + prompts | Nice→must producto |
-| L3 | ¿Familia ve sin filtrar PII? | Agregados públicos + ficha mínima | Nice |
-| L4 | ¿Bonus medibles? | Lluvia, costos, flags 2026 | Stretch |
-| L5 | ¿Escala a Barranquilla real? | Overlays GIS oficiales | Pitch / post-hack |
+| Bloque MVP | Pregunta de datos | Artefacto | ¿Bloquea? |
+|------------|-------------------|-----------|-----------|
+| Carga/limpieza | ¿Datos confiables? | `data/clean/` | **Sí** |
+| Modelo + plan | ¿Score y qué hacer por zona? | `riesgo_inmuebles` + `plan_zonas` | **Sí** |
+| Mapa polígonos | ¿Info valiosa en popup? | GeoJSON + derived join | **Sí** |
+| QVAC×3 | ¿Contexto por actor? | JSON ficha + prompts | **Sí** |
+| Cron + rescore | ¿Qué consultar cada X tiempo? | Job + `model_version` | **Sí** (aunque dry-run) |
+| Capa 2 nativa | Offline / sync | Más adelante | No L1 |
+| Escala GIS real | Overlays oficiales | Investigación | Pitch |
 
 ---
 
@@ -104,8 +105,19 @@ docs/MODELO_RIESGO.md
 
 ---
 
-## L5 — Datos oficiales (investigación → pitch)
+## Cron / job de consulta (bloque MVP L1)
 
-Ver [`INVESTIGACION_DATOS.md`](INVESTIGACION_DATOS.md) y [`PLAN_INTEGRAL.md`](PLAN_INTEGRAL.md).
+Preferencia de producto: **cron** (GitHub Actions, Vercel Cron, o script programado), no worker 24/7, salvo que la investigación demuestre lo contrario.
 
-Regla del hackathon: el prototipo evaluable corre con el **sample**. Lo oficial se cita y, si hay tiempo, se muestra como overlay opcional “modo Barranquilla real”.
+**Preguntas que debe responder @danelmott (+ apoyo Drave) en issues:**
+
+1. ¿Qué fuentes consultar cada N minutos/horas? (lluvia IDEAM, umbrales, capas amenaza BQ, alertas UNGRD…)
+2. ¿Rate limits / paginación / CRS?
+3. ¿El job solo **recalcula** fórmula o también **reentrena** un modelo ML?
+4. ¿Dónde escribe? `data/raw/ingest/…` → pipeline → `data/derived` con `model_version`
+
+Ver [`MVP_L1.md`](MVP_L1.md) y [`INVESTIGACION_DATOS.md`](INVESTIGACION_DATOS.md).
+
+## Escala — Datos oficiales (investigación → pitch)
+
+Regla del hackathon: el prototipo evaluable corre con el **sample**. Lo oficial se cita y fundamenta el cron; overlay “Barranquilla real” si hay tiempo.

@@ -1,38 +1,22 @@
-# Plan individual — @danelmott
+# Plan individual — @danelmott (MVP L1)
 
-**Rol:** **QVAC** + soluciones de datos por capa + investigación de datos abiertos  
-**Pair data:** @drave18
+**Rol:** **QVAC×3 actores** + investigación de fuentes/cron + diseño del job de ingesta
 
-## Objetivo
+## MVP L1 — qué entregas
 
-1. Toda la inferencia de IA del producto vía **QVAC** (Fabric/SDK), sin APIs cloud.  
-2. Dejar claro qué se puede hacer **a nivel de datos en cada capa**.  
-3. Documentar el puente a datos oficiales de Barranquilla.
+1. Cliente QVAC (Fabric/SDK) server-side
+2. Tres modos de recomendación:
+   - Gestión: qué **prevenir** (`prompts/chat_mapa.md`)
+   - Campo: qué **actuar** (`prompts/campo_intervencion.md`)
+   - Familias: **alerta + canales** (`prompts/familia_canales.md`)
+3. Investigación: **qué datos valen la pena consultar cada X tiempo** (IDEAM, GIS BQ, alertas) → fundamentar el cron
+4. Diseño del job (preferimos **cron** sobre worker largo salvo evidencia)
+5. Apoyo a Drave en QA de datos y contrato de contexto
 
-## Tareas QVAC (prioridad)
+## Issues de investigación (prioridad)
 
-1. Cliente server-side al endpoint Fabric del evento (token en `.env`, nunca en frontend)
-2. Prompts versionados en `prompts/`:
-   - `chat_mapa.md` — gestión de riesgo: qué prevenir / qué hacer según selección del mapa
-   - `campo_intervencion.md` — funcionario en visita
-   - (opcional) `familia_explicacion.md` — lenguaje claro
-3. Tool-calling: filtrar zona, listar críticos, leer medida del plan (el ranking lo da el CSV de drave, no el LLM)
-4. Integración con hooks/API que consuma `apps/web`
+Fundar el MVP en lo real: frecuencias, APIs, límites, CRS, privacidad. Comentar hallazgos en las issues.
 
-## Tareas datos / investigación
+## Git
 
-1. Completar y mantener [`CAPAS_DATOS.md`](../CAPAS_DATOS.md)
-2. Avanzar checklist de [`INVESTIGACION_DATOS.md`](../INVESTIGACION_DATOS.md) (GIS amenazas, catastro, IDEAM, CRS)
-3. QA de limpieza con drave (tests de los errores intencionales)
-4. Aportar al [`PLAN_INTEGRAL.md`](../PLAN_INTEGRAL.md) / [`INTEGRACION.md`](../INTEGRACION.md)
-
-## Definition of done
-
-- [ ] Demo de chat o ficha campo respondiendo con contexto real del derived
-- [ ] Cero llamadas a OpenAI/Anthropic/OpenRouter
-- [ ] Investigación con al menos una capa oficial BQ consultada y citada
-- [ ] Prompts en repo
-
-## Issues
-
-Labels `qvac`, `data`, `docs` asignadas a ti.
+Branch `qvac/*` o `docs/*` → **PR a `dev`**. Spec: `docs/MVP_L1.md`

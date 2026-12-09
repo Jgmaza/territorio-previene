@@ -1,27 +1,15 @@
-# Plan individual — @Jgmaza
+# Plan individual — @Jgmaza (MVP L1)
 
-**Rol:** Producto, monorepo, web/PWA, plan integral estatal  
-**Coords:** drave (datos), danel (QVAC), turriago (UX)
+**Rol:** PWA shell, mapa, wiring QVAC, plan integral, git
 
-## Objetivo
+## MVP L1 — qué entregas
 
-Mantener el producto integral: las tres apps leen el mismo plan; el repo permite trabajo en paralelo; el documento estatal está listo para el entregable y el pitch.
+1. Scaffold Next.js PWA + Leaflet (polígonos + puntos)
+2. Roles / modos: prevención, campo, familias
+3. Consumir `data/derived` + hooks QVAC de Danel
+4. Mantener `PLAN_INTEGRAL.md` + `MVP_L1.md`
+5. Proteger `main`, PRs solo a `dev`, issues de investigación alineadas al MVP
 
-## Tareas
+## Git
 
-1. Bootstrap repo GitHub, invites, issues, labels
-2. Scaffold `apps/web` (Next.js + PWA + Leaflet) cuando toque implementar
-3. Consumir `data/derived` (scores, plan, geo)
-4. Roles `funcionario` / `consulta_publica`
-5. Integrar endpoints/hooks que Danel exponga para QVAC
-6. Mantener [`PLAN_INTEGRAL.md`](../PLAN_INTEGRAL.md) y [`INTEGRACION.md`](../INTEGRACION.md)
-7. Ir cerrando con el equipo **qué cubre cada MVP** (L0→L4)
-8. Outline de pitch + checklist de entregables
-
-## Definition of done (hack)
-
-- [ ] URL o instrucciones locales del prototipo
-- [ ] Mapa + plan visibles con datos derived
-- [ ] Al menos un flujo QVAC en demo
-- [ ] Doc integración listo
-- [ ] Pitch ensayable en 5 minutos
+Branch `feat/*` → **PR a `dev`**. Release: PR `dev` → `main`.

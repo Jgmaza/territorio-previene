@@ -1,10 +1,12 @@
 # Plan integral — Territorio Previene
 
-Documento vivo del producto: cómo las apps (web prevención, PWA campo, PWA familias) se amarran a un **plan de acción de prevención** y a las **conexiones estatales** necesarias para que una entidad pública lo opere después del hackathon.
+Documento vivo del producto: cómo la **PWA multi-rol**, el **pipeline de datos** y las **conexiones estatales** forman un sistema de prevención continua (dato fresco → modelo actualizable → plan → recomendaciones por actor).
 
 **Owner:** José (@Jgmaza)  
-**Inputs data/QVAC:** @drave18, @danelmott  
-**UX:** @turriago
+**Inputs data/QVAC:** @Drave18, @danelmott  
+**UX:** @turriago  
+
+**MVP ejecutable ahora:** [`MVP_L1.md`](MVP_L1.md) (PWA). Capa 2 = app nativa (después).
 
 ---
 
@@ -16,26 +18,33 @@ Una sola plataforma que responde, en minutos:
 2. **Qué medida** aplicar por zona (mitigar / reubicar / vigilar / comunicar)
 3. **En qué orden** intervenir
 4. **Cuánto bajaría** el riesgo si se ejecuta el plan
-5. **Cómo** lo ejecuta campo y **cómo** lo entiende la familia
+5. **Cómo** lo ejecuta campo y **cómo** se alerta a la familia (canales que las entidades quieren promover)
 
-QVAC (IA local) traduce el plan y el score a lenguaje operativo; **no** inventa el ranking.
+QVAC (IA local) traduce el plan y el score; **no** inventa el ranking.  
+El plan integral se sostiene porque el **modelo se puede recalcular/reentrenar** cuando llegan datos nuevos (sample hoy, fuentes reales vía cron mañana).
 
 ---
 
-## 2. Arquitectura de producto (3 apps, 1 núcleo)
+## 2. Arquitectura (1 PWA, 1 núcleo, ingesta periódica)
 
 ```mermaid
 flowchart TB
+  subgraph ingest [Ingesta]
+    sample[Sample_ETL]
+    cron[Cron_fuentes_abiertas]
+  end
   subgraph nucleo [Nucleo]
     clean[Data_clean]
     risk[Risk_engine]
+    retrain[Rescore_o_retrain]
     plan[Plan_por_zona]
-    qvac[QVAC_local]
+    qvac[QVAC_por_actor]
   end
-  subgraph apps [Aplicaciones]
-    web[Web_Prevencion]
-    campo[PWA_Campo]
-    fam[PWA_Familias]
+  subgraph pwa [PWA_unica]
+    map[Mapa_poligonos]
+    riskUI[Modo_prevencion]
+    fieldUI[Modo_campo]
+    famUI[Modo_familias]
   end
   subgraph estado [Conexiones_estatales]
     cat[Catastro_IGAC_BQ]
@@ -43,33 +52,35 @@ flowchart TB
     sis[SISBEN_DNP]
     ung[UNGRD_SIRE]
     ideam[IDEAM_lluvia]
-    alert[Canales_alerta]
+    alert[Canales_alerta_oficiales]
   end
+  sample --> clean
+  cron --> clean
   clean --> risk --> plan
-  plan --> web
-  plan --> campo
-  plan --> fam
-  risk --> web
-  risk --> campo
-  risk --> fam
-  qvac --> campo
-  qvac --> web
-  qvac --> fam
-  cat -.-> clean
-  pot -.-> plan
+  cron --> retrain --> risk
+  plan --> map
+  risk --> map
+  map --> riskUI
+  map --> fieldUI
+  map --> famUI
+  qvac --> riskUI
+  qvac --> fieldUI
+  qvac --> famUI
+  cat -.-> cron
+  pot -.-> cron
+  ideam -.-> cron
+  ung -.-> cron
   sis -.-> risk
-  ung -.-> risk
-  ideam -.-> plan
-  alert -.-> fam
+  alert --> famUI
 ```
 
-| Superficie | Usuario | Función en el plan integral |
-|------------|---------|------------------------------|
-| Web prevención | Equipo gestión del riesgo | Priorizar zonas, aprobar plan, ver metas e indicadores |
-| PWA campo | Funcionario | Ejecutar visitas según orden; asistente QVAC “qué mirar / cómo atender” |
-| PWA familias | Ciudadanía | Consultar nivel, entender por qué, qué hacer; (bonus) alertas con habeas data |
+| Superficie (PWA) | Usuario | Función |
+|------------------|---------|---------|
+| Modo prevención | Gestión del riesgo | Mapa, plan, qué **prevenir** (QVAC) |
+| Modo campo | Funcionario | Ficha + qué **actuar** (QVAC) |
+| Modo familias | Ciudadanía | Alerta + **canales** a los que conectarse (QVAC) |
 
-Todas leen el mismo `plan_zonas` + `riesgo_inmuebles`. Una decisión en web se refleja en campo y en la ficha familiar.
+Capa 2 (post-MVP): app nativa offline-first para campo.
 
 ---
 
@@ -98,18 +109,23 @@ Medidas del enunciado y efecto típico en el modelo:
 
 ---
 
-## 4. Capas de entrega (MVP 2 días → escala)
+## 4. Capas de entrega
 
-| Capa | Apps | Datos | Estado / conexiones |
-|------|------|-------|---------------------|
-| L0 | — | Sample limpio + score + plan | Contrato listo para APIs institucionales |
-| L1 | Web | Derived | Mock roles funcionario |
-| L2 | PWA campo | Fichas + QVAC | Checklist alineado a visita técnica municipal |
-| L3 | PWA familias | Agregados + ficha | Cumple minimización Ley 1581 |
-| L4 | Bonus | Lluvia, costos | IDEAM / costos de referencia municipales |
-| L5 | Nativa + overlays | GIS BQ real | Catastro, POT, SISBÉN, UNGRD |
+| Capa | Qué | Notas |
+|------|-----|-------|
+| **MVP L1** | PWA: limpieza + mapa polígonos + QVAC×3 actores + cron/rescore | Ver [`MVP_L1.md`](MVP_L1.md) |
+| **L2 producto** | App nativa | Después de L1 demoable |
+| **Escala** | Overlays GIS reales, SISBÉN agregado, UNGRD | Pitch + post-hack |
 
 Detalle de artefactos: [`CAPAS_DATOS.md`](CAPAS_DATOS.md).
+
+### 4.1 Loop de prevención continua (plan integral)
+
+```text
+Cron/job consulta fuentes → raw → limpieza → rescore/retrain → plan_zonas → PWA + QVAC
+```
+
+Sin este loop, el mapa es estático. Con él, la entidad puede **incorporar datos reales** y volver a publicar el plan sin reescribir la app.
 
 ---
 
