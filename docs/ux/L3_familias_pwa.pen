@@ -41,7 +41,7 @@
           "name": "Sub",
           "x": 20,
           "y": 36,
-          "content": "Consulta pública · Familias (sin PII)",
+          "content": "Consulta pública · Tu zona, sin registro",
           "fontFamily": "Inter",
           "fontSize": 12,
           "fontWeight": "normal",
@@ -60,50 +60,15 @@
         },
         {
           "type": "text",
-          "id": "t0065",
-          "name": "TabPrev",
-          "x": 36,
+          "id": "bar01",
+          "name": "Contexto de consulta",
+          "x": 34,
           "y": 89,
-          "content": "Prevención",
+          "content": "Tu zona · sin iniciar sesión",
           "fontFamily": "Inter",
           "fontSize": 13,
           "fontWeight": "normal",
           "fill": "#A1A1AA"
-        },
-        {
-          "type": "text",
-          "id": "t0066",
-          "name": "TabCampo",
-          "x": 162,
-          "y": 89,
-          "content": "Campo",
-          "fontFamily": "Inter",
-          "fontSize": 13,
-          "fontWeight": "normal",
-          "fill": "#A1A1AA"
-        },
-        {
-          "type": "rectangle",
-          "id": "r0067",
-          "name": "TabFamBg",
-          "x": 258,
-          "y": 80,
-          "width": 112,
-          "height": 32,
-          "cornerRadius": 10,
-          "fill": "#3B82F6"
-        },
-        {
-          "type": "text",
-          "id": "t0068",
-          "name": "TabFam",
-          "x": 288,
-          "y": 89,
-          "content": "Familias",
-          "fontFamily": "Inter",
-          "fontSize": 13,
-          "fontWeight": "600",
-          "fill": "#FFFFFF"
         },
         {
           "type": "rectangle",
@@ -148,7 +113,7 @@
           "width": 146,
           "height": 26,
           "cornerRadius": 13,
-          "fill": "#DC2626"
+          "fill": "#F97316"
         },
         {
           "type": "text",
@@ -156,11 +121,11 @@
           "name": "AlertBadgeTxt",
           "x": 48,
           "y": 210,
-          "content": "ALERTA · Riesgo Alto",
+          "content": "ALERTA · Riesgo alto",
           "fontFamily": "Inter",
           "fontSize": 12,
           "fontWeight": "600",
-          "fill": "#FFFFFF"
+          "fill": "#111111"
         },
         {
           "type": "text",
@@ -168,7 +133,7 @@
           "name": "AlertZone",
           "x": 34,
           "y": 240,
-          "content": "La Esperanza · Zona ZI-01 (Inundación)",
+          "content": "La Esperanza · Riesgo por inundación",
           "fontFamily": "Inter",
           "fontSize": 15,
           "fontWeight": "600",
@@ -180,7 +145,7 @@
           "name": "AlertBody1",
           "x": 34,
           "y": 268,
-          "content": "Tu zona presenta amenaza por desbordamiento",
+          "content": "Tu zona está en riesgo alto por posibles inundaciones.",
           "fontFamily": "Inter",
           "fontSize": 13,
           "fontWeight": "normal",
@@ -192,7 +157,7 @@
           "name": "AlertBody2",
           "x": 34,
           "y": 288,
-          "content": "de cauce cuando la lluvia supera 25 mm/h.",
+          "content": "Si llueve fuerte, el cauce cercano puede desbordarse.",
           "fontFamily": "Inter",
           "fontSize": 13,
           "fontWeight": "normal",
@@ -204,7 +169,7 @@
           "name": "AlertBody3",
           "x": 34,
           "y": 316,
-          "content": "Medida oficial: Mitigación prioritaria (plan zona)",
+          "content": "Medida de tu zona: pendiente de confirmación oficial",
           "fontFamily": "Inter",
           "fontSize": 12,
           "fontWeight": "600",
@@ -277,9 +242,9 @@
           "y": 494,
           "content": "Consulta anónima · No mostramos datos de vecinos",
           "fontFamily": "Inter",
-          "fontSize": 11,
+          "fontSize": 12,
           "fontWeight": "normal",
-          "fill": "#71717A"
+          "fill": "#8B8B96"
         },
         {
           "type": "rectangle",
@@ -317,6 +282,18 @@
         },
         {
           "type": "text",
+          "id": "chv01",
+          "name": "Chevron canal 1",
+          "x": 330,
+          "y": 594,
+          "content": "›",
+          "fontFamily": "Inter",
+          "fontSize": 18,
+          "fontWeight": "400",
+          "fill": "#93C5FD"
+        },
+        {
+          "type": "text",
           "id": "t0087",
           "name": "Ch1t",
           "x": 48,
@@ -340,6 +317,18 @@
         },
         {
           "type": "text",
+          "id": "chv02",
+          "name": "Chevron canal 2",
+          "x": 330,
+          "y": 642,
+          "content": "›",
+          "fontFamily": "Inter",
+          "fontSize": 18,
+          "fontWeight": "400",
+          "fill": "#93C5FD"
+        },
+        {
+          "type": "text",
           "id": "t0089",
           "name": "Ch2t",
           "x": 48,
@@ -360,6 +349,18 @@
           "height": 40,
           "cornerRadius": 10,
           "fill": "#0F1115"
+        },
+        {
+          "type": "text",
+          "id": "chv03",
+          "name": "Chevron canal 3",
+          "x": 330,
+          "y": 690,
+          "content": "›",
+          "fontFamily": "Inter",
+          "fontSize": 18,
+          "fontWeight": "400",
+          "fill": "#93C5FD"
         },
         {
           "type": "text",

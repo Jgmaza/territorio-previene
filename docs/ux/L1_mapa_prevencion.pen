@@ -66,7 +66,7 @@
           "width": 80,
           "height": 32,
           "cornerRadius": 16,
-          "fill": "#3B82F6"
+          "fill": "#2563EB"
         },
         {
           "type": "text",
@@ -764,7 +764,7 @@
           "width": 260,
           "height": 40,
           "cornerRadius": 10,
-          "fill": "#3B82F6"
+          "fill": "#2563EB"
         },
         {
           "type": "text",
@@ -1000,7 +1000,7 @@
           "width": 342,
           "height": 52,
           "cornerRadius": 12,
-          "fill": "#3B82F6"
+          "fill": "#2563EB"
         },
         {
           "type": "text",

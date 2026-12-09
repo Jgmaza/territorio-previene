@@ -73,60 +73,13 @@
         {
           "type": "rectangle",
           "id": "r0007",
-          "name": "TabsBg",
+          "name": "BarraEstado",
           "x": 16,
           "y": 76,
           "width": 358,
           "height": 40,
           "cornerRadius": 12,
           "fill": "#181B22"
-        },
-        {
-          "type": "text",
-          "id": "t0008",
-          "name": "TabPrev",
-          "x": 36,
-          "y": 89,
-          "content": "Prevención",
-          "fontFamily": "Inter",
-          "fontSize": 13,
-          "fontWeight": "normal",
-          "fill": "#A1A1AA"
-        },
-        {
-          "type": "rectangle",
-          "id": "r0009",
-          "name": "TabCampoBg",
-          "x": 136,
-          "y": 80,
-          "width": 116,
-          "height": 32,
-          "cornerRadius": 10,
-          "fill": "#3B82F6"
-        },
-        {
-          "type": "text",
-          "id": "t0010",
-          "name": "TabCampo",
-          "x": 171,
-          "y": 89,
-          "content": "Campo",
-          "fontFamily": "Inter",
-          "fontSize": 13,
-          "fontWeight": "600",
-          "fill": "#FFFFFF"
-        },
-        {
-          "type": "text",
-          "id": "t0011",
-          "name": "TabFam",
-          "x": 292,
-          "y": 89,
-          "content": "Familias",
-          "fontFamily": "Inter",
-          "fontSize": 13,
-          "fontWeight": "normal",
-          "fill": "#A1A1AA"
         },
         {
           "type": "rectangle",
@@ -309,6 +262,18 @@
         },
         {
           "type": "text",
+          "id": "sync1",
+          "name": "Estado sincronización",
+          "x": 34,
+          "y": 89,
+          "content": "● En línea · Visitas sincronizadas hoy",
+          "fontFamily": "Inter",
+          "fontSize": 13,
+          "fontWeight": "600",
+          "fill": "#22C55E"
+        },
+        {
+          "type": "text",
           "id": "t0028",
           "name": "Q1",
           "x": 34,
@@ -364,7 +329,7 @@
           "width": 322,
           "height": 44,
           "cornerRadius": 12,
-          "fill": "#3B82F6"
+          "fill": "#2563EB"
         },
         {
           "type": "text",
@@ -523,7 +488,7 @@
           "name": "C1t",
           "x": 50,
           "y": 154,
-          "content": "[x] Estado estructural verificado (Malo)",
+          "content": "✔  Estado estructural verificado (Malo)",
           "fontFamily": "Inter",
           "fontSize": 13,
           "fontWeight": "normal",
@@ -546,7 +511,7 @@
           "name": "C2t",
           "x": 50,
           "y": 216,
-          "content": "[x] Distancia a cauce / drenaje revisada",
+          "content": "✔  Distancia a cauce / drenaje revisada",
           "fontFamily": "Inter",
           "fontSize": 13,
           "fontWeight": "normal",
@@ -569,7 +534,7 @@
           "name": "C3t",
           "x": 50,
           "y": 278,
-          "content": "[ ] Socializar medida de zona con hogar",
+          "content": "○  Socializar medida de zona con hogar",
           "fontFamily": "Inter",
           "fontSize": 13,
           "fontWeight": "normal",
@@ -592,7 +557,7 @@
           "name": "C4t",
           "x": 50,
           "y": 340,
-          "content": "[ ] Adjuntar foto de evidencia (sin PII)",
+          "content": "○  Adjuntar foto de evidencia (sin PII)",
           "fontFamily": "Inter",
           "fontSize": 13,
           "fontWeight": "normal",
@@ -654,7 +619,7 @@
           "fontFamily": "Inter",
           "fontSize": 13,
           "fontWeight": "normal",
-          "fill": "#71717A"
+          "fill": "#8B8B96"
         },
         {
           "type": "rectangle",
