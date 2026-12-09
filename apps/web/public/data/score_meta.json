@@ -1,0 +1,56 @@
+{
+  "model_version": "ponderado-v1",
+  "formula": "100 · Amenaza × (W_FISICA · Vul_física + W_SOCIAL · Vul_social) × Exposición",
+  "pesos": {
+    "W_FISICA": 0.5,
+    "W_SOCIAL": 0.5,
+    "vul_fisica": {
+      "material": 0.3,
+      "estado": 0.3,
+      "informal": 0.15,
+      "eventos": 0.15,
+      "nueva_sin_visita": 0.1
+    },
+    "vul_social": {
+      "sisben": 0.35,
+      "sin_titulo": 0.15,
+      "vulnerables": 0.5
+    }
+  },
+  "cortes": {
+    "critico": 55.0,
+    "alto": 40.0,
+    "medio": 25.0,
+    "bajo": 0.0
+  },
+  "indicadores": {
+    "inmuebles_por_nivel": {
+      "critico": 64,
+      "alto": 153,
+      "medio": 280,
+      "bajo": 413
+    },
+    "personas_por_nivel": {
+      "critico": 443,
+      "alto": 825,
+      "medio": 1470,
+      "bajo": 1822
+    },
+    "criticos": {
+      "menores_5": 102,
+      "adultos_mayores": 62,
+      "personas_discapacidad": 9
+    },
+    "medidas_por_inmueble": {
+      "reubicar": 10,
+      "mitigar": 207,
+      "vigilar": 285,
+      "comunicar": 408
+    },
+    "meta_reduccion_criticos": 64,
+    "meta_reduccion_personas": 443,
+    "criticos_despues": 0,
+    "costo_plan_cop": 7245750000.0,
+    "costo_no_actuar_cop": 29295000000.0
+  }
+}

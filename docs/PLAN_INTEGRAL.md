@@ -20,7 +20,7 @@ Una sola plataforma que responde, en minutos:
 4. **Cuánto bajaría** el riesgo si se ejecuta el plan
 5. **Cómo** lo ejecuta campo y **cómo** se alerta a la familia (canales que las entidades quieren promover)
 
-QVAC (IA local) traduce el plan y el score; **no** inventa el ranking.  
+QVAC (Fabric hoy; SDK en campo/familias) **interpreta** el score del risk-engine + la señal del worker; **no** inventa el ranking ni exige un JSON-contrato aparte.  
 El plan integral se sostiene porque el **modelo se puede recalcular/reentrenar** cuando llegan datos nuevos (sample hoy, fuentes reales vía cron mañana).
 
 ---
