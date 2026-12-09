@@ -1,80 +1,48 @@
 # Territorio Previene
 
-Hackatón **Tether Caribe Hack 2026** × **Territorios Inteligentes** — prevención del riesgo en el territorio con IA local (QVAC).
+Hackatón **Tether Caribe Hack 2026** × **Territorios Inteligentes** — prevención del riesgo con IA local (**QVAC**).
 
-Producto único multi-rol: equipo de prevención, funcionarios de campo y familias. El score de riesgo es una **fórmula explicable**; QVAC asiste en lenguaje operativo (qué prevenir, qué hacer, en qué orden).
+**MVP L1 (ahora):** PWA única con (1) carga/limpieza de datos, (2) mapa de polígonos con info útil, (3) recomendaciones QVAC por actor (prevención / campo / familias→canales), (4) job periódico de consulta + **recálculo/reentrenamiento** del modelo.
+
+Spec: [`docs/MVP_L1.md`](docs/MVP_L1.md) · Plan integral: [`docs/PLAN_INTEGRAL.md`](docs/PLAN_INTEGRAL.md)
 
 ## Equipo
 
-| GitHub | Rol |
-|--------|-----|
-| [@Jgmaza](https://github.com/Jgmaza) | Producto, web/PWA, plan integral estatal, repo |
-| [@drave18](https://github.com/drave18) | Limpieza de datos, modelo de riesgo, plan por zona |
-| [@danelmott](https://github.com/danelmott) | QVAC, soluciones de datos por capa, investigación abiertos |
-| [@turriago](https://github.com/turriago) | UX en `.pen` (mapa por capas) |
+| GitHub | Rol en MVP L1 |
+|--------|----------------|
+| [@Jgmaza](https://github.com/Jgmaza) | PWA, mapa, wiring, plan integral, repo/PRs |
+| [@Drave18](https://github.com/Drave18) | Limpieza, modelo, plan zona, pipeline rescore/retrain |
+| [@danelmott](https://github.com/danelmott) | QVAC×3 actores, investigación cron/fuentes, job de ingesta |
+| [@turriago](https://github.com/turriago) | UX `.pen` PWA (mapa + 3 modos) |
 
-Planes individuales: [`docs/PLANES/`](docs/PLANES/).
+Planes: [`docs/PLANES/`](docs/PLANES/) · Cómo contribuir: [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md)
 
-## Capas MVP
+## Git (obligatorio)
 
-| Capa | Qué | Dueños |
-|------|-----|--------|
-| L0 | Datos limpios + score + plan por zona | drave18 (+ danelmott QA) |
-| L1 | Web mapa + plan para gestión de riesgo | José + turriago UX |
-| L2 | PWA campo + asistente QVAC | José UI + danelmott QVAC |
-| L3 | PWA consulta familias | José + turriago + QVAC textos |
-| L4 | Bonus (lluvia, costeo, notificaciones) | abierto |
-| L5 | Escala: app nativa + datos oficiales BQ | post-hack / pitch |
-
-Detalle de datos por capa: [`docs/CAPAS_DATOS.md`](docs/CAPAS_DATOS.md).  
-Plan integral y conexiones estatales: [`docs/PLAN_INTEGRAL.md`](docs/PLAN_INTEGRAL.md).
+- `main` **protegida** — solo PR
+- Features → branch → **PR a `dev`**
+- Release demo: PR `dev` → `main`
 
 ## Estructura
 
 ```text
-territorio-previene/
-  apps/web/           # Next.js + PWA (por implementar)
-  packages/risk-engine/
-  data/raw|clean|derived/
-  docs/               # reto, sample, capas, investigación, planes
-  prompts/            # prompts QVAC
+apps/web/              # PWA (Next.js) — por scaffold
+packages/risk-engine/  # limpieza + score + rescore
+data/raw|clean|derived/
+docs/                  # MVP, plan integral, investigación
+prompts/               # QVAC por actor
 ```
 
 ## Datos
 
-Sample sintético en `data/raw/sample_datos_reto_prevencion/`. Explicación: [`docs/SAMPLE.md`](docs/SAMPLE.md).
+Sample: `data/raw/sample_datos_reto_prevencion/` — [`docs/SAMPLE.md`](docs/SAMPLE.md)
 
-Artefactos que debe producir data:
+Salidas esperadas:
 
-- `data/clean/` — tablas limpias
+- `data/clean/`
 - `data/derived/riesgo_inmuebles.csv`
 - `data/derived/plan_zonas.csv`
 
 ## QVAC
 
-Inferencia **100% local / Fabric** — sin OpenAI/Anthropic. Owner: **danelmott**. Ver `prompts/` y issues etiquetadas `qvac`.
-
-## Git flow
-
-- `main` — demo estable
-- `dev` — integración
-- ramas: `data/*`, `ux/*`, `feat/*`, `docs/*`
-
-## Cómo empezar (cuando exista la app)
-
-```bash
-# data
-ls data/raw/sample_datos_reto_prevencion
-
-# web (pendiente scaffold)
-cd apps/web && pnpm i && pnpm dev
-```
-
-## Documentos clave
-
-- [`docs/RETO.md`](docs/RETO.md) — enunciado combinado
-- [`docs/SAMPLE.md`](docs/SAMPLE.md) — qué trae el sample
-- [`docs/CAPAS_DATOS.md`](docs/CAPAS_DATOS.md) — soluciones de datos por capa
-- [`docs/INVESTIGACION_DATOS.md`](docs/INVESTIGACION_DATOS.md) — GIS Barranquilla, IDEAM, catastro
-- [`docs/PLAN_INTEGRAL.md`](docs/PLAN_INTEGRAL.md) — arquitectura de producto + conexiones estatales
-- [`docs/INTEGRACION.md`](docs/INTEGRACION.md) — borrador entregable ≤3 páginas
+100% local/Fabric. Tres prompts: prevención, campo, familias/canales (`prompts/`). Owner: **@danelmott**.

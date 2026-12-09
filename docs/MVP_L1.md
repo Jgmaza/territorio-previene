@@ -1,0 +1,110 @@
+# MVP Capa 1 — Territorio Previene (PWA real)
+
+Este es el **MVP que el equipo construye primero**. La capa 2 (app nativa) queda fuera hasta que L1 esté demoable.
+
+## Qué debe lograr el MVP L1
+
+| Bloque | Resultado observable |
+|--------|----------------------|
+| **1. Carga y limpieza** | Sample (y luego datos reales) entra limpio a `data/clean` + `data/derived` |
+| **2. Mapa con polígonos** | Zonas de amenaza + inmuebles; cada polígono/punto muestra info valiosa (nivel, medida, vulnerables, justificación) |
+| **3. IA interoperable por actor** | Misma capa QVAC, **tres modos de recomendación** |
+| **4. PWA** | Una web instalable (no app store). Familias y campo no dependen de APK/IPA |
+| **5. Ingesta periódica + reentrenamiento** | Job (cron preferido) consulta fuentes; el modelo se puede **reentrenar/recalcular** con datos nuevos |
+
+### Recomendaciones IA por actor (mismo motor, distinto prompt/contexto)
+
+| Actor | Qué debe “escuchar” la entidad | Salida QVAC |
+|-------|--------------------------------|-------------|
+| Gestión de riesgo | Prevención priorizada | Qué **prevenir**, en qué zona, por qué (amarrado al plan) |
+| Campo | Acción operativa | Qué **actuar** ante problemas concretos en visita |
+| Familias | Canales y preparación | **Alertar** + recomendar **a qué canales conectarse** (Defensa Civil, línea distrital, WhatsApp institucional, etc.) |
+
+## Fuera de MVP L1 (Capa 2+)
+
+- App móvil nativa
+- Offline-first pesado en campo
+- Integración satelital/drones
+- Microdatos SISBÉN en producción
+
+## Arquitectura mínima del MVP
+
+```mermaid
+flowchart LR
+  subgraph ingest [Ingesta]
+    sample[Sample_o_ETL]
+    cron[Cron_consulta_fuentes]
+  end
+  subgraph core [Nucleo]
+    clean[Limpieza]
+    model[Modelo_riesgo]
+    plan[Plan_por_zona]
+    retrain[Recalc_o_retrain]
+  end
+  subgraph pwa [PWA_unica]
+    map[Mapa_poligonos]
+    riskUI[Vista_prevencion]
+    fieldUI[Vista_campo]
+    famUI[Vista_familias]
+    qvac[QVAC_por_actor]
+  end
+  sample --> clean
+  cron --> clean
+  clean --> model --> plan
+  cron --> retrain
+  retrain --> model
+  plan --> map
+  model --> map
+  map --> riskUI
+  map --> fieldUI
+  map --> famUI
+  plan --> qvac
+  model --> qvac
+  qvac --> riskUI
+  qvac --> fieldUI
+  qvac --> famUI
+```
+
+### Cron vs worker
+
+Para el MVP preferimos **cron / scheduled job** (Vercel cron, GitHub Actions, o script en servidor):
+
+- Consulta periódica de fuentes abiertas (lluvia, alertas, capas GIS si el API aguanta)
+- Escribe raw → dispara limpieza → **recalcula scores y plan** (y, si hay ML, reentrena)
+- Más simple de operar en entidad pública que un worker siempre encendido
+
+Un worker largo solo si la investigación (#issues) demuestra necesidad (streaming, colas). Decisión a validar con data/QVAC.
+
+### Reentrenamiento / recálculo
+
+Contrato del MVP:
+
+1. `packages/risk-engine` expone `fit_or_score(clean_path) → derived/`
+2. El job de ingesta **siempre** puede volver a correr el pipeline con datos nuevos (sample hoy, GIS/IDEAM mañana)
+3. Versionar artefactos: `data/derived/vYYYYMMDD/` o metadata `model_version` en CSV
+4. La PWA lee la versión “current” sin redeploy manual de pesos si se publica derived
+
+Eso es el corazón del **plan integral**: prevención continua = dato fresco + modelo actualizable + plan republished + IA por actor.
+
+## Definition of done — demo L1
+
+- [ ] Datos limpios cargados
+- [ ] Mapa PWA con polígonos y popups útiles
+- [ ] Tres recomendaciones IA demoables (riesgo / campo / familia-canales)
+- [ ] Un job documentado (aunque sea dry-run) que “consulta → limpia → rescore”
+- [ ] README: cómo correr PWA + cómo disparar el pipeline
+
+## Cómo aporta cada quien al MVP
+
+| Persona | Aporte a L1 |
+|---------|-------------|
+| @Drave18 | Limpieza, modelo, plan, API de rescore/retrain |
+| @danelmott | QVAC×3 actores, investigación de qué consultar en el cron, diseño del job |
+| @turriago | UX PWA mapa + 3 modos de UI |
+| @Jgmaza | PWA shell, mapa, wiring, plan integral estatal, git/PRs |
+
+## Git
+
+- `main` protegida (solo PR)
+- Trabajo → branch → **PR a `dev`**
+- Release a `main` cuando el MVP L1 esté estable para demo

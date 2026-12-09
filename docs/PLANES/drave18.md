@@ -1,28 +1,20 @@
-# Plan individual — @drave18
+# Plan individual — @Drave18 (MVP L1)
 
-**Rol:** Limpieza de datos + modelo de riesgo explicable + plan por zona  
-**Pair:** @danelmott (QA datos + contrato para QVAC)
+**Rol:** Limpieza + modelo + plan por zona + **pipeline de rescore/retrain**
 
-## Objetivo
+## MVP L1 — qué entregas
 
-Que el resto del equipo tenga, lo antes posible, artefactos en `data/clean` y `data/derived` para pintar el mapa y alimentar QVAC.
+1. Carga y limpieza del sample → `data/clean/`
+2. Score explicable + `riesgo_inmuebles.csv`
+3. `plan_zonas.csv` (medida, orden, meta)
+4. Función/script: `rescore` (y si aplica `retrain`) que el **cron** pueda llamar con datos nuevos
+5. Contrato JSON de contexto para QVAC (@danelmott)
 
-## Tareas
+## Investigación que te pedimos en issues
 
-1. **Limpieza reproducible** del sample (`data/raw/sample_datos_reto_prevencion/`)
-   - Duplicados, lat/lon invertidas, barrios MAYÚSCULAS, vacíos material/estado, flag 2026
-2. **Modelo de riesgo** fórmula ponderada → `docs/MODELO_RIESGO.md` + `data/derived/riesgo_inmuebles.csv`
-3. **Plan por zona** → `data/derived/plan_zonas.csv` (medida, orden, meta de reducción, justificación)
-4. Acordar con Danel el **JSON de contexto** por inmueble/zona para prompts QVAC
-5. (Opcional) Señal de frecuencia histórica con `eventos_historicos` sin reemplazar la fórmula
+- Qué features del sample (y de fuentes reales) deben entrar al modelo para que el rescore tenga sentido
+- Cómo versionar `model_version` / derived
 
-## Definition of done
+## Git
 
-- [ ] Scripts o notebook documentados en README del package
-- [ ] `riesgo_inmuebles.csv` con puntaje, nivel, rank, factores
-- [ ] `plan_zonas.csv` con meta de reducción recalculable
-- [ ] PR a `dev` con sample limpio
-
-## Issues
-
-Buscar labels `data` + `L0` asignadas a ti.
+Branch `data/*` → **PR a `dev`**. Spec: `docs/MVP_L1.md`
