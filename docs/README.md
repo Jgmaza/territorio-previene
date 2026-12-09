@@ -33,6 +33,8 @@ Fuentes binarias (referencia): `.docx` y `.pdf` en esta carpeta.
 | [`DATOS_ONLINE_API.md`](DATOS_ONLINE_API.md) | APIs online P0–P3 |
 | [`INVESTIGACION_DATOS.md`](INVESTIGACION_DATOS.md) | Investigación de datos |
 | [`VALIDACION_GESTORES.md`](VALIDACION_GESTORES.md) | Hallazgos con gestores |
+| [`MODELO_RIESGO.md`](MODELO_RIESGO.md) | Modelo de riesgo: variables, pesos, niveles, plan por zona y costos |
+| [`JUSTIFICACION_MODELO_RIESGO.md`](JUSTIFICACION_MODELO_RIESGO.md) | Justificación técnica de la fórmula ponderada, con ecuaciones y validación |
 
 ## Equipo
 
