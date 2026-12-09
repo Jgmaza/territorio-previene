@@ -11,7 +11,7 @@ Lee data/clean/ (salida de clean_sample.py) y escribe:
     data/derived/riesgo_inmuebles.csv   puntaje, nivel, rank, factores_top y medida por inmueble
     data/derived/plan_zonas.csv         medida, orden, meta de reducción y costos por zona
     data/derived/score_meta.json        model_version, pesos, cortes e indicadores globales
-    apps/web/public/data/               copia de los dos CSV para la PWA
+    apps/web/public/data/               copia de los tres archivos para la PWA
 
 Uso (desde la raíz del repo):
     python packages/risk-engine/score.py
@@ -379,13 +379,12 @@ def score(clean_dir: Path = DEFAULT_CLEAN, out_dirs: list[Path] | None = None) -
             "costo_no_actuar_cop": float(plan["costo_no_actuar_cop"].sum()),
         },
     }
+    meta = json.dumps(resumen, ensure_ascii=False, indent=2) + "\n"
     for dest in out_dirs:
         dest.mkdir(parents=True, exist_ok=True)
         riesgo.to_csv(dest / "riesgo_inmuebles.csv", index=False)
         plan.to_csv(dest / "plan_zonas.csv", index=False)
-    meta_dir = out_dirs[0]
-    (meta_dir / "score_meta.json").write_text(json.dumps(resumen, ensure_ascii=False, indent=2) + "\n",
-                                               encoding="utf-8")
+        (dest / "score_meta.json").write_text(meta, encoding="utf-8")
     return resumen
 
 
