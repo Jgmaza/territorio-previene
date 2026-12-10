@@ -96,7 +96,9 @@ QVAC_TIMEOUT_MS=60000
 
 Reiniciar `pnpm dev`. En la UI, QVAC debe devolver `source: "qvac-fabric"` (no `fallback-local`).
 
-### 5. Compartir con el equipo (Mac encendida)
+### 5. Compartir con el equipo (Mac encendida) — túnel de José
+
+Si el equipo **aún no** tenía URL pública del Fabric: usar el **túnel Cloudflare de esta Mac** como `QVAC_API_URL_FALLBACK` (evento sigue siendo primario). Guía paso a paso: [`ops/qvac-fabric/TUNNEL.md`](../ops/qvac-fabric/TUNNEL.md).
 
 `localhost` solo lo ve José. Opciones:
 
