@@ -57,13 +57,18 @@ No mergear a `main` sin revisión explícita del equipo.
 
 ## 3. Deploy PWA (Vercel)
 
-Vercel MCP del workspace puede requerir auth la primera vez.
+Vercel MCP del workspace requiere **auth en Cursor Desktop** (Settings → MCP → vercel → Connect). Desde el agente CLI no se puede completar el OAuth interactivo.
 
-1. Importar repo `Jgmaza/territorio-previene`  
+Checklist manual si MCP aún no está autenticado:
+
+1. Importar repo `Jgmaza/territorio-previene` en [vercel.com](https://vercel.com)  
 2. **Root directory:** `apps/web`  
 3. **Build:** `pnpm install && pnpm build` (o defaults Next)  
 4. **Production branch:** `main`  
 5. Preview opcional desde `dev`  
+6. Env (abajo) apuntando a Fabric propio (túnel o GPU), **no** al `64.226…` del evento en el pitch  
+
+Fabric local + costeo: [`ops/qvac-fabric/BENCH.md`](../ops/qvac-fabric/BENCH.md) · túnel: [`ops/qvac-fabric/TUNNEL.md`](../ops/qvac-fabric/TUNNEL.md).
 
 ### Variables de entorno (Production)
 
@@ -135,10 +140,14 @@ curl -sS "$QVAC_API_URL" -H "Content-Type: application/json" \
 2. O apuntar `QVAC_API_URL` otra vez al evento (solo si está sano) / a otro Fabric  
 3. Revert PR en `main` solo con acuerdo del equipo  
 
-## 7. Orden sugerido esta semana
+## 7. Orden — demo MVP (corte 2026-12-10 → mañana)
 
-1. Documentar y probar Fabric en Mac de José (esta guía + `QVAC_FABRIC_LOCAL.md`)  
-2. Túnel de prueba + `pnpm dev` local apuntando al Fabric local  
-3. Auth Vercel + project + env (sin merge aún)  
-4. Cuando el equipo diga “release”: PR `dev` → `main` + deploy production  
-5. (Opcional) Migrar Fabric de Mac → GPU si la demo necesita 24/7 o 27B  
+**Estado:** DoD L1 en `MVP_L1.md` marcado. Fabric local probado (`ops/qvac-fabric`). PWA en `dev` (`pnpm dev` → :3000). José: **pitch + `INTEGRACION.md`**. Capa 2 solo si el smoke MVP pasa.
+
+1. [x] Fabric en Mac + docs (`QVAC_FABRIC_LOCAL.md`, bench/costeo 1 día)  
+2. [ ] Túnel + `.env.local` / Vercel `QVAC_API_URL` → Fabric propio (no 64.226 busy)  
+3. [ ] Smoke: 3 roles → QVAC `source: qvac-fabric` + Markdown legible  
+4. [ ] Release: PR `dev` → `main` y/o URL demo (#80)  
+5. [ ] Pitch ensayado + integración ≤3 pág. (José)  
+6. [ ] (Opcional) GPU/7B solo si hace falta calidad en el pitch (~$2–7 / pocas horas)  
+7. Go/no-go **capa 2** (cédula/push/SDK) después del MVP en vivo

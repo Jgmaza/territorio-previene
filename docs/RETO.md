@@ -2,7 +2,7 @@
 
 **Hackatón:** Tether Caribe Hack 2026 / Territorios Inteligentes  
 **Producto:** Territorio Previene  
-**Estado:** Sin entregar
+**Estado:** MVP L1 demoable en `dev` (corte 2026-12-10). Pendiente: release/URL + pitch + doc integración. Capa 2 tras go de demo.
 
 ## Enunciado base (Territorio Previene)
 

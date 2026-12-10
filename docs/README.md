@@ -16,8 +16,11 @@ Fuentes binarias (referencia): `.docx` y `.pdf` en esta carpeta.
 | Doc | Contenido |
 |-----|-----------|
 | [`RETO.md`](RETO.md) | Reto combinado (Territorio Previene + QVAC) |
-| [`MVP_L1.md`](MVP_L1.md) | Alcance del MVP L1 |
+| [`MVP_L1.md`](MVP_L1.md) | Alcance del MVP L1 + **corte / DoD / pendiente demo** |
 | [`FLUJO_MVP.md`](FLUJO_MVP.md) | Flujo end-to-end + gap |
+| [`DESPLIEGUE.md`](DESPLIEGUE.md) | Release `main` + Fabric + checklist demo |
+| [`INTEGRACION.md`](INTEGRACION.md) | Entregable ≤3 pág. (José / pitch) |
+| [`PITCH_PROMESA.md`](PITCH_PROMESA.md) · [`GUION_DEMO.md`](GUION_DEMO.md) | Pitch 5+5 |
 | [`GUION_DEMO.md`](GUION_DEMO.md) | Guion pitch 5 min amarrado a la PWA |
 | [`PLAN_INTEGRAL.md`](PLAN_INTEGRAL.md) | Plan integral del producto |
 | [`PITCH_PROMESA.md`](PITCH_PROMESA.md) | Promesa del pitch 5 min |

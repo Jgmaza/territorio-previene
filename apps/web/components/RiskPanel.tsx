@@ -11,6 +11,7 @@ import { ColaVisitas } from "./ColaVisitas";
 import { PlanInmuebleCard } from "./PlanInmuebleCard";
 import { FamiliasPanel } from "./FamiliasPanel";
 import { MonitoreoPanel } from "./MonitoreoPanel";
+import { MarkdownMessage } from "./MarkdownMessage";
 import { descargarPdf } from "@/lib/descargarPdf";
 
 export function RiskPanel({
@@ -83,9 +84,11 @@ export function RiskPanel({
       if (!res.ok) throw new Error(data.error || "Error QVAC");
       setAdvice(data.message || "");
       setSource(
-        data.source === "qvac-fabric"
-          ? `QVAC Fabric${data.truncada ? " · respuesta incompleta, vuelve a consultar" : ""}`
-          : "Respaldo local (sin IA)",
+        data.source === "qvac-fabric-fallback"
+          ? `QVAC Fabric fallback${data.truncada ? " · incompleta" : ""}`
+          : data.source === "qvac-fabric"
+            ? `QVAC Fabric${data.truncada ? " · respuesta incompleta, vuelve a consultar" : ""}`
+            : "Respaldo local (sin IA)",
       );
     } catch (e) {
       setError(e instanceof Error ? e.message : "Error al consultar QVAC");
@@ -225,8 +228,8 @@ export function RiskPanel({
 
       {error && <p className="text-sm text-red-700">{error}</p>}
       {advice && (
-        <div className="rounded-lg border border-teal-200 bg-teal-50 p-3 text-sm whitespace-pre-wrap text-stone-800">
-          {advice}
+        <div className="rounded-lg border border-teal-200 bg-teal-50 p-3 text-sm text-stone-800">
+          <MarkdownMessage>{advice}</MarkdownMessage>
           {source && <p className="mt-2 text-[10px] uppercase tracking-wide text-teal-700">{source}</p>}
         </div>
       )}

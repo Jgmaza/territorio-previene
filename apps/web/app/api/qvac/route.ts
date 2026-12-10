@@ -74,7 +74,10 @@ export async function POST(req: NextRequest) {
   );
   if (fabric.ok) {
     return NextResponse.json({
-      message: fabric.message, source: "qvac-fabric", actor, model: fabric.model,
+      message: fabric.message,
+      source: fabric.endpoint === "fallback" ? "qvac-fabric-fallback" : "qvac-fabric",
+      endpoint: fabric.endpoint,
+      actor, model: fabric.model,
       latency_ms: fabric.latencyMs, truncada: fabric.truncada, herramientas: fabric.herramientas, fuentes: r.fuentes,
     });
   }

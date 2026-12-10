@@ -25,24 +25,25 @@ Para el reto basta un modelo QVAC que corra estable; no hace falta clonar el 27B
 
 ## A. Montar en tu Mac (desarrollo + demo)
 
-### 1. Instalar CLI
+### 1. Instalar CLI (local al repo)
+
+`npm install -g` puede fallar por permisos (`EACCES`). Preferir carpeta del repo:
 
 ```bash
-npm install -g @qvac/cli
-qvac --version
+cd ops/qvac-fabric
+npm i                 # @qvac/cli en node_modules
+npx qvac --version
+npx qvac doctor       # Node ≥22.17 + Metal
 ```
 
 ### 2. Configurar modelo
 
-En una carpeta del repo (p. ej. `ops/qvac-fabric/`):
-
 ```bash
-mkdir -p ops/qvac-fabric && cd ops/qvac-fabric
-qvac configure           # interactivo: elige chat LLM que quepa en 16 GB
-# o: qvac configure --yes
+npx qvac configure -y --modality chat
+# o editar qvac.config.json (alias territorio → QWEN3_600M_INST_Q4)
 ```
 
-Eso escribe `qvac.config.json` con algo como:
+Ejemplo válido en CLI **0.15.x** (sin `ctxSize` — esa clave rompe el load):
 
 ```json
 {
@@ -51,26 +52,25 @@ Eso escribe `qvac.config.json` con algo como:
       "territorio": {
         "model": "QWEN3_600M_INST_Q4",
         "default": true,
-        "config": { "ctxSize": 8192 }
+        "preload": false
       }
     }
   }
 }
 ```
 
-Ajusta `model` al que `qvac configure` / catálogo indiquen y que `assessModelFit` (SDK) considere viable.
-
 ### 3. Arrancar Fabric (OpenAI-compatible)
 
 ```bash
 cd ops/qvac-fabric
-qvac serve --openai
+npm run serve
+# equivalente: npx qvac serve --openai -p 11435 -H 127.0.0.1 --model territorio
 ```
 
-Por defecto suele escuchar en **`http://localhost:11435`**. Probar:
+Probar:
 
 ```bash
-curl -sS http://localhost:11435/v1/chat/completions \
+curl -sS http://127.0.0.1:11435/v1/chat/completions \
   -H "Content-Type: application/json" \
   -d '{
     "model": "territorio",
@@ -78,6 +78,8 @@ curl -sS http://localhost:11435/v1/chat/completions \
     "max_tokens": 64
   }'
 ```
+
+**Bench medido (2026-12-10, M2 Pro 16 GB, Qwen3 0.6B Q4):** ~**170 tok/s**, ~**2–3 s** por respuesta L1. Detalle y costeo VPS/GPU: [`ops/qvac-fabric/BENCH.md`](../ops/qvac-fabric/BENCH.md). Túnel: [`ops/qvac-fabric/TUNNEL.md`](../ops/qvac-fabric/TUNNEL.md).
 
 ### 4. Apuntar la PWA
 
@@ -150,13 +152,16 @@ Arquitectura recomendada de release:
 5. En el deploy de la PWA: `QVAC_API_URL=https://fabric.tudominio/v1/chat/completions`  
 6. Healthcheck: cron `curl` cada 5 min; alertar si 5xx  
 
-### Coste / tamaño
+### Coste / tamaño (dic-2026, vs bench local)
 
-| Escenario | Cuándo |
-|-----------|--------|
-| Solo Mac de José + túnel en demo | Hack corto, barato |
-| VPS CPU + modelo 600M–2B | Demo ligera 24/7 |
-| GPU spot + 7B/27B | Pitch “mismo nivel que el evento” sin 503 ajenos |
+| Escenario | Coste orientativo | Cuándo |
+|-----------|-------------------|--------|
+| Mac M2 + túnel (0.6B medido ~170 tok/s) | ~$0 | Hack / demo en sala |
+| VPS CPU 8 GB (DO Basic) | ~$48/mes | URL fija, modelo chico |
+| GPU 4090 Community 8 h | ~$2.7 (@ $0.34/h) | Pitch con 7B–27B |
+| GPU 4090 Secure / día | ~$8–21 | Jueces 24/7 más fiable |
+
+Tabla completa: [`ops/qvac-fabric/BENCH.md`](../ops/qvac-fabric/BENCH.md).
 
 ## C. Relación con `main` / producción
 

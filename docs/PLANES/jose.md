@@ -1,28 +1,43 @@
 # Plan individual — @Jgmaza (MVP L1)
 
-**Rol:** Producto, PWA, **decisión topología QVAC**, **datos que importan** + consulta a gestores de riesgo, plan integral, git
+**Rol:** Producto, PWA, **decisión topología QVAC**, **datos que importan** + consulta a gestores de riesgo, plan integral, git  
+**Corte:** 2026-12-10 → **foco mañana = pitch + plan de integración** (capa 2 solo si el MVP cierra en demo).
 
 ## Regla
 
-Toda IA = **QVAC**. Decisión: **Fabric + API key** (interpretativo: score + worker). SDK = campo/familias (voz/visor/offline). Ver `docs/QVAC_TOPOLOGY.md`.
+Toda IA = **QVAC**. Decisión vigente: **Fabric propio** (Mac / túnel; evento solo respaldo). SDK = capa 2 (voz/visor/offline). Ver `docs/QVAC_TOPOLOGY.md` + `ops/qvac-fabric/`.
 
-## MVP L1 — qué entregas
+## MVP L1 — estado de tus entregas
 
-1. **Decisión documentada** de topología QVAC (`docs/QVAC_TOPOLOGY.md`) + token/acceso del evento
-2. **Descubrir datos que importan** (sample + reales) y contrastarlos con **gestores de riesgo**
-3. Scaffold Next.js PWA + Leaflet (polígonos + puntos)
-4. Roles: **Monitoreo** / **Campo** / **Familias** — gate PWA + spec [`FUNCIONALIDADES_POR_ROL.md`](../FUNCIONALIDADES_POR_ROL.md) (#52)
-5. Wiring al cliente QVAC (implementación de prompts/API puede ir con @danelmott bajo tu decisión de topología)
-6. Mantener `PLAN_INTEGRAL.md` + `MVP_L1.md`
-7. Git: `main` protegida, PRs a `dev`
+| # | Entrega | Estado |
+|---|---------|--------|
+| 1 | Topología QVAC documentada | Hecho (`QVAC_TOPOLOGY.md`, Fabric local) |
+| 2 | Datos que importan + gestores | Parcial (#29) — narrable en pitch; no bloquea demo |
+| 3 | Scaffold PWA + mapa | Hecho |
+| 4 | Roles Monitoreo / Campo / Familias + spec | Hecho (#52) |
+| 5 | Wiring QVAC ×3 | Hecho (`/api/qvac`; score en contexto) |
+| 6 | `PLAN_INTEGRAL` / `MVP_L1` al día | Hecho (DoD L1 marcado) |
+| 7 | Git: PRs → `dev`; release → `main` | Pending release demo (#80) |
 
-## Issues tuyas (prioridad)
+## Mañana (prioridad José)
 
-- Topología QVAC (local / Fabric / P2P)
-- Datos críticos + entrevista/consulta gestores de riesgo
-- PWA mapa + modos (#24)
-- Plan integral (#25)
+1. **Pitch 5+5** — ensayar `docs/GUION_DEMO.md` + promesa en `PITCH_PROMESA.md`  
+   - Gancho costo de oportunidad → mapa/plan → QVAC×3 → cron/rescore → visión institucional  
+   - Decir: IA = **QVAC Fabric en hardware del equipo** (cero OpenAI)
+2. **`INTEGRACION.md` ≤3 páginas** — pulir a versión entrega (sistemas, estándares, actualización, notificaciones, Ley 1581)
+3. Coordinar con el equipo el **go/no-go capa 2** solo si el smoke MVP (Fabric + 3 roles) pasa
+
+## No es tu foco mañana
+
+- Auth cédula / push (#68)  
+- Persistencia worker→Supabase (#62/#64)  
+- SDK QVAC  
+- Subir modelo 7B (ops opcional)
+
+## Issues
+
+- #25 plan integral · #29 gestores · #80 release/Fabric · apoyo pitch sobre #50/#53 si preguntan
 
 ## Git
 
-Branch `feat/*` o `docs/*` → **PR a `dev`**. Release: PR `dev` → `main`.
+Branch `feat/*` o `docs/*` → **PR a `dev`**. Release demo: PR `dev` → `main`.
