@@ -56,7 +56,11 @@ export function RiskPanel({
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Error QVAC");
       setAdvice(data.message || "");
-      setSource(data.source === "qvac-fabric" ? "QVAC Fabric" : "Respaldo local (sin IA)");
+      setSource(
+        data.source === "qvac-fabric"
+          ? `QVAC Fabric${data.truncada ? " · respuesta incompleta, vuelve a consultar" : ""}`
+          : "Respaldo local (sin IA)",
+      );
     } catch (e) {
       setError(e instanceof Error ? e.message : "Error al consultar QVAC");
     } finally {

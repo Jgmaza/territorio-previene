@@ -15,7 +15,7 @@ export interface QvacConfig {
 }
 
 export type FabricResultado =
-  | { ok: true; message: string; model: string; latencyMs: number }
+  | { ok: true; message: string; model: string; latencyMs: number; truncada: boolean }
   | { ok: false; reason: string };
 
 export function leerConfig(env: NodeJS.ProcessEnv = process.env): QvacConfig {
@@ -25,7 +25,8 @@ export function leerConfig(env: NodeJS.ProcessEnv = process.env): QvacConfig {
     token: env.QVAC_API_TOKEN || "",
     model: env.QVAC_MODEL || undefined,
     timeoutMs: Number(env.QVAC_TIMEOUT_MS) || 30000,
-    maxTokens: Number(env.QVAC_MAX_TOKENS) || 700,
+    // El modelo escribe su razonamiento antes de la respuesta y ambos cuentan: con 700 la respuesta salía cortada.
+    maxTokens: Number(env.QVAC_MAX_TOKENS) || 2000,
   };
 }
 
@@ -69,8 +70,11 @@ async function intento(cfg: QvacConfig, system: string, user: string): Promise<F
     const data = await res.json();
     // Solo `content`: `reasoning_content` es el razonamiento interno del modelo, no una respuesta.
     const message = limpiarRespuesta(String(data?.choices?.[0]?.message?.content ?? ""));
-    if (!message) return { ok: false, reason: "respuesta_vacia" };
-    return { ok: true, message, model: String(data?.model ?? cfg.model ?? "qvac-fabric"), latencyMs: Date.now() - t0 };
+    if (!message) return { ok: false, reason: data?.choices?.[0]?.finish_reason === "length" ? "sin_tokens" : "respuesta_vacia" };
+    return {
+      ok: true, message, model: String(data?.model ?? cfg.model ?? "qvac-fabric"), latencyMs: Date.now() - t0,
+      truncada: data?.choices?.[0]?.finish_reason === "length",
+    };
   } catch (e) {
     if (ctl.signal.aborted) return { ok: false, reason: "timeout" };
     const code = String((e as { cause?: { code?: string } })?.cause?.code ?? "");
