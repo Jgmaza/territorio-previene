@@ -5,7 +5,6 @@ import type { PlanZona } from "@/lib/types";
 import {
   construirCsvPlan,
   costosZona,
-  copCorto,
   ETIQUETA_MEDIDA,
   mensajeAlertaManual,
   nivelZona,
@@ -335,19 +334,354 @@ function escHtml(s: string | number): string {
     .replace(/"/g, "&quot;");
 }
 
-function construirHtmlPdf(planes: PlanZona[], incluirSinCriticos: boolean): string {
-  const filas = [...planes]
-    .sort((a, b) => a.orden - b.orden)
-    .filter((p) => incluirSinCriticos || p.n_criticos > 0)
-    .map((p) => {
-      const c = costosZona(p);
-      return `<tr><td>${escHtml(p.orden)}</td><td>${escHtml(p.id_zona)}</td><td>${escHtml(p.tipo_amenaza)}</td><td>${escHtml(ETIQUETA_MEDIDA[p.medida])}</td><td>${escHtml(p.n_criticos)}</td><td>${escHtml(copCorto(c.prevencionCop))}</td><td>${escHtml(copCorto(c.emergenciaCop))}</td><td>x${escHtml(c.factor)}</td></tr>`;
+const ETIQUETA_AMENAZA: Record<string, string> = {
+  inundacion: "Inundación",
+  deslizamiento: "Deslizamiento",
+  incendio_forestal: "Incendio forestal",
+};
+
+function formatearAmenaza(raw: string): string {
+  const key = raw.trim().toLowerCase();
+  if (ETIQUETA_AMENAZA[key]) return ETIQUETA_AMENAZA[key];
+  const limpio = key.replace(/_/g, " ");
+  return limpio ? limpio[0].toUpperCase() + limpio.slice(1) : "—";
+}
+
+function formatearMillones(cop: number): string {
+  if (!Number.isFinite(cop)) return "—";
+  const millones = cop / 1_000_000;
+  return `$${millones.toLocaleString("es-CO", {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+  })} M`;
+}
+
+function formatearFactor(factor: number): string {
+  if (!Number.isFinite(factor)) return "—";
+  return `${factor.toLocaleString("es-CO", {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  })}×`;
+}
+
+function construirGraficoSvg(
+  items: { zona: string; prevM: number; emergM: number }[],
+): string {
+  if (items.length === 0) return "";
+  const maxVal = Math.max(...items.flatMap((d) => [d.prevM, d.emergM]), 1);
+  // Escala limpia hacia arriba
+  const step = maxVal > 2000 ? 1000 : maxVal > 800 ? 500 : maxVal > 300 ? 200 : 100;
+  const axisMax = Math.ceil(maxVal / step) * step;
+  const ticks: number[] = [];
+  for (let v = 0; v <= axisMax; v += step) ticks.push(v);
+
+  const width = 620;
+  const left = 56;
+  const right = 58;
+  const top = 28;
+  const bottom = 30;
+  const rowH = 30;
+  const plotW = width - left - right;
+  const plotH = items.length * rowH;
+  const height = top + plotH + bottom;
+  const x = (v: number) => left + (v / axisMax) * plotW;
+
+  const grid = ticks
+    .map((t) => {
+      const tx = x(t).toFixed(1);
+      const label = `$${t.toLocaleString("es-CO")} M`;
+      return `
+        <line x1="${tx}" y1="${top}" x2="${tx}" y2="${top + plotH}" stroke="#E5E7EB" stroke-width="0.75" />
+        <text x="${tx}" y="${top + plotH + 15}" text-anchor="middle" font-size="8.5" fill="#525252">${escHtml(label)}</text>`;
     })
     .join("");
-  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Plan de zonas · Territorio Previene</title>
-<style>body{font-family:Arial,sans-serif;color:#111827;margin:32px}h1{font-size:18px;margin:0 0 4px}p{font-size:12px;color:#6B7280;margin:0 0 16px}table{width:100%;border-collapse:collapse;font-size:11px}th,td{border-bottom:1px solid #E5E7EB;padding:6px;text-align:left}th{background:#F9FAFB;text-transform:uppercase;font-size:10px;color:#6B7280}</style>
-</head><body><h1>Plan de zonas · Territorio Previene</h1><p>Prevención vs emergencia por zona. Datos agregados por zona, sin datos personales.</p>
-<table><thead><tr><th>Prioridad</th><th>Zona</th><th>Amenaza</th><th>Medida</th><th>Críticos</th><th>Prevención</th><th>Emergencia</th><th>Ahorro</th></tr></thead><tbody>${filas}</tbody></table></body></html>`;
+
+  const bars = items
+    .map((d, i) => {
+      const yBase = top + i * rowH;
+      const barH = 9;
+      const yPrev = yBase + 4;
+      const yEmerg = yPrev + barH + 2;
+      const wPrev = Math.max(1, (d.prevM / axisMax) * plotW);
+      const wEmerg = Math.max(1, (d.emergM / axisMax) * plotW);
+      return `
+        <text x="${left - 8}" y="${yBase + 16}" text-anchor="end" font-size="9" font-weight="600" fill="#1A1A1A">${escHtml(d.zona)}</text>
+        <rect x="${left}" y="${yPrev}" width="${wPrev.toFixed(1)}" height="${barH}" fill="#1B4965" />
+        <text x="${(left + wPrev + 4).toFixed(1)}" y="${yPrev + 7.5}" font-size="8" fill="#1B4965">${escHtml(`$${Math.round(d.prevM).toLocaleString("es-CO")} M`)}</text>
+        <rect x="${left}" y="${yEmerg}" width="${wEmerg.toFixed(1)}" height="${barH}" fill="#B85D19" />
+        <text x="${(left + wEmerg + 4).toFixed(1)}" y="${yEmerg + 7.5}" font-size="8" fill="#525252">${escHtml(`$${Math.round(d.emergM).toLocaleString("es-CO")} M`)}</text>`;
+    })
+    .join("");
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="100%" style="display:block;font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" role="img" aria-label="Comparación de costos de prevención frente a emergencia por zona">
+    <rect width="${width}" height="${height}" fill="#FFFFFF" />
+    <g>
+      <rect x="${left}" y="6" width="10" height="7" fill="#1B4965" />
+      <text x="${left + 15}" y="12.5" font-size="8.5" fill="#1A1A1A">Prevención</text>
+      <rect x="${left + 84}" y="6" width="10" height="7" fill="#B85D19" />
+      <text x="${left + 99}" y="12.5" font-size="8.5" fill="#1A1A1A">Emergencia estimada</text>
+    </g>
+    ${grid}
+    <line x1="${left}" y1="${top}" x2="${left}" y2="${top + plotH}" stroke="#525252" stroke-width="0.8" />
+    <line x1="${left}" y1="${top + plotH}" x2="${left + plotW}" y2="${top + plotH}" stroke="#525252" stroke-width="0.8" />
+    ${bars}
+  </svg>`;
+}
+
+function construirHtmlPdf(planes: PlanZona[], incluirSinCriticos: boolean): string {
+  const ordenados = [...planes]
+    .sort((a, b) => a.orden - b.orden)
+    .filter((p) => incluirSinCriticos || p.n_criticos > 0);
+
+  const fecha = new Date().toLocaleDateString("es-CO", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  });
+
+  const totalZonas = ordenados.length;
+  const totalCriticos = ordenados.reduce((acc, p) => acc + p.n_criticos, 0);
+  const totalPrevCop = ordenados.reduce((acc, p) => acc + costosZona(p).prevencionCop, 0);
+  const totalEmergCop = ordenados.reduce((acc, p) => acc + costosZona(p).emergenciaCop, 0);
+  const factorGlobal = totalPrevCop > 0 ? totalEmergCop / totalPrevCop : 0;
+
+  const filas = ordenados
+    .map((p) => {
+      const c = costosZona(p);
+      const criticoClass = p.n_criticos > 0 ? "num strong" : "num muted";
+      return `<tr>
+        <td class="num">${escHtml(p.orden)}</td>
+        <td class="code">${escHtml(p.id_zona)}</td>
+        <td>${escHtml(formatearAmenaza(p.tipo_amenaza))}</td>
+        <td>${escHtml(ETIQUETA_MEDIDA[p.medida])}</td>
+        <td class="${criticoClass}">${escHtml(p.n_criticos.toLocaleString("es-CO"))}</td>
+        <td class="num">${escHtml(formatearMillones(c.prevencionCop))}</td>
+        <td class="num">${escHtml(formatearMillones(c.emergenciaCop))}</td>
+        <td class="num">${escHtml(formatearFactor(c.factor))}</td>
+      </tr>`;
+    })
+    .join("");
+
+  const topGrafico = ordenados.slice(0, 6).map((p) => {
+    const c = costosZona(p);
+    return {
+      zona: p.id_zona,
+      prevM: c.prevencionCop / 1_000_000,
+      emergM: c.emergenciaCop / 1_000_000,
+    };
+  });
+  const svgGrafico = construirGraficoSvg(topGrafico);
+  const alcanceTexto = incluirSinCriticos
+    ? "Todas las zonas"
+    : "Solo zonas con críticos";
+
+  return `<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Plan de zonas · Territorio Previene</title>
+<style>
+  @page {
+    size: A4 portrait;
+    margin: 20mm 22mm;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #FFFFFF;
+    color: #1A1A1A;
+    font-family: Georgia, "Liberation Serif", "Times New Roman", serif;
+    font-size: 10pt;
+    line-height: 1.35;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .page {
+    max-width: 170mm;
+    margin: 0 auto;
+    padding: 8px 0;
+  }
+  header.doc-head {
+    border-bottom: 1.2pt solid #1A1A1A;
+    padding-bottom: 8pt;
+    margin-bottom: 12pt;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12pt;
+  }
+  h1 {
+    font-size: 17pt;
+    font-weight: 700;
+    line-height: 1.15;
+    margin: 0;
+    color: #1A1A1A;
+  }
+  .meta {
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 8pt;
+    color: #525252;
+    margin: 0;
+    white-space: nowrap;
+  }
+  .summary-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10pt;
+    border-bottom: 0.6pt solid #D4D4D4;
+    padding: 2pt 0 10pt;
+    margin-bottom: 14pt;
+  }
+  .summary-item .label {
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 7.5pt;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #525252;
+    display: block;
+    margin-bottom: 2pt;
+  }
+  .summary-item .value {
+    font-size: 13pt;
+    font-weight: 700;
+    color: #1A1A1A;
+    font-variant-numeric: tabular-nums;
+  }
+  .caption-top {
+    font-size: 8.8pt;
+    color: #1A1A1A;
+    margin: 0 0 5pt;
+    break-after: avoid;
+  }
+  .caption-bottom {
+    font-size: 8.4pt;
+    color: #525252;
+    margin: 4pt 0 0;
+  }
+  .caption-label {
+    font-weight: 700;
+    color: #1A1A1A;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 8.5pt;
+    font-variant-numeric: tabular-nums;
+    border-top: 1.2pt solid #1A1A1A;
+    border-bottom: 1.2pt solid #1A1A1A;
+  }
+  thead th {
+    text-align: left;
+    font-weight: 600;
+    font-size: 7.8pt;
+    color: #1A1A1A;
+    padding: 5pt;
+    border-bottom: 0.6pt solid #1A1A1A;
+  }
+  thead th.num { text-align: right; }
+  tbody td {
+    padding: 4.2pt 5pt;
+    border-bottom: 0.4pt solid #E5E7EB;
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  tfoot td {
+    padding: 5pt;
+    border-top: 0.8pt solid #525252;
+    font-weight: 700;
+  }
+  td.num { text-align: right; }
+  td.code { font-weight: 600; color: #1B4965; }
+  td.strong { font-weight: 600; }
+  td.muted { color: #737373; }
+  figure.chart-block {
+    margin: 14pt 0 0;
+    padding: 0;
+    break-inside: avoid;
+  }
+  footer.doc-foot {
+    margin-top: 12pt;
+    padding-top: 6pt;
+    border-top: 0.5pt solid #D4D4D4;
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-size: 7.5pt;
+    color: #525252;
+    display: flex;
+    justify-content: space-between;
+  }
+</style>
+</head>
+<body>
+  <div class="page">
+    <header class="doc-head">
+      <h1>Plan de zonas · Territorio Previene</h1>
+      <p class="meta">${escHtml(alcanceTexto)} · ${escHtml(fecha)}</p>
+    </header>
+
+    <div class="summary-strip">
+      <div class="summary-item">
+        <span class="label">Zonas</span>
+        <span class="value">${escHtml(totalZonas)}</span>
+      </div>
+      <div class="summary-item">
+        <span class="label">Predios críticos</span>
+        <span class="value">${escHtml(totalCriticos.toLocaleString("es-CO"))}</span>
+      </div>
+      <div class="summary-item">
+        <span class="label">Inversión prevención</span>
+        <span class="value">${escHtml(formatearMillones(totalPrevCop))}</span>
+      </div>
+      <div class="summary-item">
+        <span class="label">Retorno vs. emergencia</span>
+        <span class="value">${escHtml(formatearFactor(factorGlobal))}</span>
+      </div>
+    </div>
+
+    <p class="caption-top"><span class="caption-label">Tabla 1.</span> Priorización por zona y costos estimados de prevención frente a emergencia (millones de COP).</p>
+    <table>
+      <thead>
+        <tr>
+          <th class="num">Orden</th>
+          <th>Zona</th>
+          <th>Amenaza</th>
+          <th>Medida</th>
+          <th class="num">Críticos</th>
+          <th class="num">Prevención</th>
+          <th class="num">Emergencia</th>
+          <th class="num">Razón</th>
+        </tr>
+      </thead>
+      <tbody>${filas}</tbody>
+      <tfoot>
+        <tr>
+          <td colspan="4">Total</td>
+          <td class="num">${escHtml(totalCriticos.toLocaleString("es-CO"))}</td>
+          <td class="num">${escHtml(formatearMillones(totalPrevCop))}</td>
+          <td class="num">${escHtml(formatearMillones(totalEmergCop))}</td>
+          <td class="num">${escHtml(formatearFactor(factorGlobal))}</td>
+        </tr>
+      </tfoot>
+    </table>
+
+    ${
+      svgGrafico
+        ? `<figure class="chart-block">
+      ${svgGrafico}
+      <figcaption class="caption-bottom">
+        <span class="caption-label">Figura 1.</span> Prevención frente a emergencia estimada en las ${escHtml(topGrafico.length)} zonas prioritarias (COP M).
+      </figcaption>
+    </figure>`
+        : ""
+    }
+
+    <footer class="doc-foot">
+      <span>Razón = costo emergencia / costo prevención</span>
+      <span>Datos agregados por zona · Sin datos personales (Ley 1581)</span>
+    </footer>
+  </div>
+</body>
+</html>`;
 }
 
 export function ExportarModal({
