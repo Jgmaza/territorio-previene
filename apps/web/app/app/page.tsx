@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { AppShell } from "@/components/AppShell";
 
 export const metadata: Metadata = {
-  title: "Ceiba — App",
+  title: "Ceiba",
   description: "Mapa de zonas para familias, monitoreo del plan y visitas de campo.",
 };
 
