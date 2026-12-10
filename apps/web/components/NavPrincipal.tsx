@@ -29,14 +29,14 @@ const ICONO_DESTINO: Record<Destino, string> = {
 
 const SUPERFICIE_ESTILO: Record<
   Destino,
-  { label: string; color: string; bg: string }
+  { label: string; color: string; bg: string; border: string }
 > = {
-  ciudadano: { label: "CIUDADANÍA", color: "#1d4ed8", bg: "#eff6ff" },
-  monitoreo: { label: "MONITOREO", color: "#5235a8", bg: "#f3f0ff" },
-  campo: { label: "CAMPO", color: "#0e7490", bg: "#ecfeff" },
+  ciudadano: { label: "CIUDADANÍA", color: "#1d4ed8", bg: "#eff6ff", border: "rgba(29, 78, 216, 0.18)" },
+  monitoreo: { label: "MONITOREO", color: "#5235a8", bg: "#f3f0ff", border: "rgba(82, 53, 168, 0.18)" },
+  campo: { label: "CAMPO", color: "#0e7490", bg: "#ecfeff", border: "rgba(14, 116, 144, 0.2)" },
 };
 
-/** Marca Ceiba: isotipo + wordmark en Manrope + pill opcional de superficie en Geist Mono. */
+/** Marca Ceiba: isotipo + wordmark en Inter + pill opcional de superficie en Geist Mono. */
 export function Marca({
   compacta = false,
   superficie,
@@ -47,22 +47,26 @@ export function Marca({
   const pill = superficie ? SUPERFICIE_ESTILO[superficie] : null;
   return (
     <span className="flex min-w-0 items-center gap-2.5">
-      <Logo className="size-8 shrink-0" />
+      <Logo className="size-9 shrink-0 mix-blend-multiply" />
       <span className="min-w-0">
         <span className="flex items-center gap-2">
-          <span className="truncate font-display text-[16px] font-bold leading-tight tracking-tight text-ink">
+          <span className="truncate font-sans text-[17px] font-semibold leading-none tracking-[-0.025em] text-ink">
             Ceiba
           </span>
           {pill && (
             <span
-              className="shrink-0 rounded-full px-2 py-0.5 font-mono text-[10px] font-medium tracking-wider"
-              style={{ color: pill.color, backgroundColor: pill.bg }}
+              className="shrink-0 rounded-md border px-1.5 py-0.5 font-mono text-[10px] font-medium leading-none tracking-[0.06em]"
+              style={{ color: pill.color, backgroundColor: pill.bg, borderColor: pill.border }}
             >
               {pill.label}
             </span>
           )}
         </span>
-        {!compacta && <span className="block truncate text-xs text-mute">Barranquilla, Atlántico</span>}
+        {!compacta && (
+          <span className="mt-1 block truncate font-sans text-[11.5px] font-normal leading-none tracking-[-0.005em] text-mute">
+            Barranquilla, Atlántico
+          </span>
+        )}
       </span>
     </span>
   );
