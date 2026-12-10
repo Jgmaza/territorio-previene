@@ -16,9 +16,9 @@ El chat interpretativo ya corre por **Fabric** (`/api/qvac`). Este documento def
 | Capa | Qué | Estado |
 |---|---|---|
 | **1. Fabric** | Interpretar score + plan + señal del worker para los tres actores | Hecho (`/api/qvac`, cliente con timeout y respaldo local) |
-| **2a. Voz (campo)** | Dictar las notas de la visita en vez de teclearlas | Plan |
-| **2b. Foto (campo)** | Describir una foto de daño junto al contexto de la ficha | Plan, depende de confirmar modelo multimodal |
-| **2c. Offline** | Responder en la ficha de visita sin red | Plan |
+| **2a. Voz (campo)** | Dictar las notas de la visita en vez de teclearlas | Hecho (`ops/qvac-voice-poc` + `/api/dictado`, `PARAKEET_TRANSCRIBEPSY_250M_Q8_0` en español) |
+| **2b. Foto (campo)** | Describir una foto de daño junto al contexto de la ficha | Hecho (`ops/qvac-voice-poc` + `/api/visor`, `VISIONPSY_NANO_460M_MULTIMODAL_FLASH_Q4_K_M`) |
+| **2c. Offline** | Responder en la ficha de visita sin red | Plan (app Expo) |
 
 ## Diseño propuesto
 

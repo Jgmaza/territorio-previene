@@ -1,0 +1,18 @@
+{
+  "name": "qvac-voice-poc",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Prueba de concepto: dictado de notas de visita con QVAC SDK (TranscribePsy, español). Fase 1 de docs/QVAC_SDK_PLAN.md.",
+  "type": "module",
+  "scripts": {
+    "transcribir": "node transcribir.mjs",
+    "serve": "node server.mjs",
+    "test": "node --test test_sdk.mjs"
+  },
+  "dependencies": {
+    "@qvac/sdk": "0.26.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
