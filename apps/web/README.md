@@ -42,6 +42,22 @@ El navegador solo dice **qué** zona o inmueble consulta. El **servidor arma el 
 
 Pruebas del contexto, la privacidad y el cliente: `node --test apps/web/tests/qvac.test.mjs` (Node ≥ 22).
 
+### Supabase y tools (capa 2)
+
+**De dónde salen los datos.** `lib/qvacData.ts` lee primero de Supabase (`lib/db.ts` + `lib/qvacDb.ts`: `v_mapa_plan_actual`, `v_mapa_inmuebles_actual`, `model_run`, última lluvia/UNGRD OK, `v_incidentes_zona_vigentes`) y, si no hay `SUPABASE_URL`/`SUPABASE_SERVICE_ROLE_KEY` o la BD no responde, usa los archivos del repo. La respuesta de `/api/qvac` trae `fuentes.origen` (`bd` | `archivos`). Las tablas las crea `db/schema.sql` (#62); este cliente solo se conecta. `lib/db.ts` es solo de servidor: la service role se salta RLS y no puede ir al navegador.
+
+**Tools.** Fabric acepta tool calling estilo OpenAI. `lib/qvacTools.ts` ofrece tres, siempre de lectura y ejecutadas en el servidor: `get_zona`, `get_inmueble`, `list_incidentes_zona`.
+
+| Regla | Detalle |
+|---|---|
+| Por rol | `familias` no recibe `get_inmueble`; `get_zona` reutiliza el mismo filtrado del contexto inyectado |
+| Alcance | `familias` y `campo` solo pueden consultar la zona (o el inmueble) de la petición; `prevencion` ve cualquier zona |
+| Entrada | ids validados por regex (`ZI-01`, `INM-00045`); no hay tool de SQL ni de escritura |
+| Bucle | hasta 3 rondas de tools y luego respuesta final; presupuesto total 2× `QVAC_TIMEOUT_MS`; no se reenvía `reasoning_content` |
+| Degradación | si el servidor rechaza `tools` (HTTP 400) se repite sin ellas; si Fabric falla, respaldo local. `QVAC_TOOLS=off` las desactiva |
+
+Pruebas: `node --test apps/web/tests/qvacTools.test.mjs apps/web/tests/qvac.test.mjs`.
+
 Modo **campo**: cola de "Siguientes visitas" (críticos y altos por orden de zona) y checklist por amenaza con notas, guardados en el dispositivo (`lib/visitas.ts`).
 
 Token solo server-side.
