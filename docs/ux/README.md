@@ -79,6 +79,8 @@ Transcripción + skill: [`../FLUJO_MVP.md`](../FLUJO_MVP.md) · [`.cursor/skills
 
 ### 3. Familias en zonas de riesgo (móvil PWA)
 
+> Entrada actual de la PWA: [landing ciudadana](landing_ciudadana.md) (#87), con video, cifras de pitch, consulta por barrio/cédula y chat QVAC.
+
 **Objetivo:** entender el riesgo de su casa o barrio, saber qué hacer y a qué canal oficial acudir.
 
 1. **Abre el portal** y busca su barrio o código de inmueble. No necesita registrarse.
