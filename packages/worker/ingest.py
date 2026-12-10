@@ -312,7 +312,7 @@ def ingest_ungrd() -> dict:
 
 
 # --------------------------------------------------------------------------- CLI
-def correr(fuente: str, out: Path, horas: int, zonas: Path) -> list[str]:
+def correr(fuente: str, out: Path, horas: int, zonas: Path, bd: bool = False) -> list[str]:
     fallos = []
     if fuente in ("lluvia", "all"):
         try:
@@ -331,6 +331,18 @@ def correr(fuente: str, out: Path, horas: int, zonas: Path) -> list[str]:
             print(f"ungrd: {len(u['eventos'])} eventos de Atlántico de {len(u['fuentes'])} datasets")
         except Exception as e:  # noqa: BLE001
             fallos.append(f"ungrd: {e}")
+    if bd:
+        # Los JSON ya están escritos: si la BD falla no se pierde nada y se reintenta con --bd.
+        ok = [n for n in ("lluvia", "ungrd") if fuente in (n, "all") and not any(f.startswith(n) for f in fallos)]
+        try:
+            from persistir import persistir  # import tardío: sin --bd no hace falta
+            for n in ok:
+                resumen, fb = persistir(out, n)
+                fallos += fb
+                if n in resumen:
+                    print(f"bd {n}: {resumen[n]}")
+        except Exception as e:  # noqa: BLE001
+            fallos.append(f"bd: {e}")
     for f in fallos:
         print(f"ERROR {f}", file=sys.stderr)
     return fallos
@@ -343,15 +355,17 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--horas", type=int, default=24, help="ventana de lluvia en horas (default 24)")
     ap.add_argument("--zonas", type=Path, default=DEFAULT_ZONAS, help="zonas_amenaza.geojson")
     ap.add_argument("--cada", type=int, metavar="MIN", help="repetir cada MIN minutos (UNGRD solo 1 vez al día)")
+    ap.add_argument("--bd", action="store_true",
+                    help="además de los JSON, persistir en Supabase (SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY)")
     a = ap.parse_args(argv)
     if not a.cada:
-        return 1 if correr(a.fuente, a.out, a.horas, a.zonas) else 0
+        return 1 if correr(a.fuente, a.out, a.horas, a.zonas, a.bd) else 0
     ultimo_ungrd = 0.0
     while True:
         fuente = a.fuente
         if fuente == "all" and time.time() - ultimo_ungrd < 86400:
             fuente = "lluvia"
-        fallos = correr(fuente, a.out, a.horas, a.zonas)
+        fallos = correr(fuente, a.out, a.horas, a.zonas, a.bd)
         if fuente in ("ungrd", "all") and not any(f.startswith("ungrd") for f in fallos):
             ultimo_ungrd = time.time()
         time.sleep(a.cada * 60)
