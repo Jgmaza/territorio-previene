@@ -18,6 +18,7 @@ import {
   resumenEncabezado,
   type AlertaL1,
 } from "@/lib/l1Ui";
+import { estadoLluvia, type LluviaSnapshot } from "@/lib/lluviaView";
 import type { PlanZona, RiesgoInmueble, SelectionContext } from "@/lib/types";
 
 const MapView = dynamic(() => import("./MapView").then((m) => m.MapView), {
@@ -85,11 +86,13 @@ export function L1Shell({
   geojson,
   inmuebles,
   planes,
+  lluvia,
   onCambiarRol,
 }: {
   geojson: FeatureCollection | null;
   inmuebles: RiesgoInmueble[];
   planes: PlanZona[];
+  lluvia: LluviaSnapshot | null;
   onCambiarRol: () => void;
 }) {
   const ordenadas = useMemo(() => [...planes].sort((a, b) => a.orden - b.orden), [planes]);
@@ -117,6 +120,7 @@ export function L1Shell({
   const alertaActiva = alertas.find((a) => a.id === alertaId) ?? alertas[0];
   const planDeAlerta = alertaActiva ? planByZona[alertaActiva.id_zona] : undefined;
   const resumen = resumenEncabezado(inmuebles, planes);
+  const estadoLluviaZona = estadoLluvia(lluvia, zonaActivaId ?? "");
 
   const selectionCtx: SelectionContext | null = planActivo
     ? { kind: "zona", id_zona: planActivo.id_zona, plan: planActivo }
@@ -172,6 +176,7 @@ export function L1Shell({
       inmuebles={inmuebles}
       asignada={asignadas.has(planActivo.id_zona)}
       tieneAlerta={alertas.some((a) => a.id_zona === planActivo.id_zona)}
+      lluvia={estadoLluviaZona}
       onAsignar={() => asignar(planActivo.id_zona)}
       onVerAlerta={() => {
         const a = alertas.find((x) => x.id_zona === planActivo.id_zona);
@@ -197,6 +202,7 @@ export function L1Shell({
           inmuebles={inmuebles}
           asignada={asignadas.has(planActivo.id_zona)}
           tieneAlerta={alertas.some((a) => a.id_zona === planActivo.id_zona)}
+          lluvia={estadoLluviaZona}
           onAsignar={() => asignar(planActivo.id_zona)}
           onVerAlerta={() => {
             const a = alertas.find((x) => x.id_zona === planActivo.id_zona);

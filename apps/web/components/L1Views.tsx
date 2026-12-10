@@ -4,6 +4,8 @@ import { useMemo, useState } from "react";
 import type { PlanZona, RiesgoInmueble } from "@/lib/types";
 import { levelColor } from "@/lib/format";
 import { CANALES_OFICIALES_VERIFICADOS } from "@/lib/familiasView";
+import type { EstadoLluvia } from "@/lib/lluviaView";
+import { LluviaBadge } from "./LluviaBadge";
 import {
   contarFiltros,
   copCorto,
@@ -141,6 +143,7 @@ export function DetalleZona({
   inmuebles,
   asignada,
   tieneAlerta,
+  lluvia,
   onAsignar,
   onVerAlerta,
 }: {
@@ -148,6 +151,7 @@ export function DetalleZona({
   inmuebles: RiesgoInmueble[];
   asignada: boolean;
   tieneAlerta: boolean;
+  lluvia: EstadoLluvia;
   onAsignar: () => void;
   onVerAlerta: () => void;
 }) {
@@ -165,9 +169,12 @@ export function DetalleZona({
   return (
     <div className="flex flex-col gap-5 p-5 lg:p-6">
       <div>
-        <p className="text-[11px] font-medium uppercase tracking-wide text-[#6B7280]">
-          Predio prioritario · {plan.id_zona}
-        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          <p className="text-[11px] font-medium uppercase tracking-wide text-[#6B7280]">
+            Predio prioritario · {plan.id_zona}
+          </p>
+          <LluviaBadge estado={lluvia} />
+        </div>
         <p className="mt-1 text-lg font-semibold text-[#111827]">
           {top?.id_inmueble ?? plan.id_zona}
         </p>

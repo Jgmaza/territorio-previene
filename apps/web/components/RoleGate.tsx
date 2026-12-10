@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { ROLE_ORDER, ROLES, type AppRole } from "@/lib/roles";
 
 const ROLE_META: Record<AppRole, { tag: string; cta: string }> = {
@@ -9,6 +10,10 @@ const ROLE_META: Record<AppRole, { tag: string; cta: string }> = {
 };
 
 export function RoleGate({ onSelect }: { onSelect: (role: AppRole) => void }) {
+  // Mock de demo (#53): solo UI. No valida, no hashea, no guarda ni envía la cédula.
+  // La autenticación real por cédula (hash HMAC + usuario/sesión) vive en #68.
+  const [cedulaDemo, setCedulaDemo] = useState("");
+
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center bg-[#F9FAFB] px-4 py-12 text-[#111827]">
       <div className="w-full max-w-4xl">
@@ -21,6 +26,27 @@ export function RoleGate({ onSelect }: { onSelect: (role: AppRole) => void }) {
           </h1>
           <p className="mt-2 text-sm text-[#6B7280]">
             Plataforma PWA de gestión preventiva del riesgo por rol · Sin login institucional para demo
+          </p>
+        </div>
+
+        <div className="mx-auto mt-6 max-w-sm">
+          <label htmlFor="cedula-demo" className="block text-xs font-semibold text-[#374151]">
+            Cédula (demo, opcional)
+          </label>
+          <input
+            id="cedula-demo"
+            type="text"
+            inputMode="numeric"
+            autoComplete="off"
+            maxLength={10}
+            value={cedulaDemo}
+            onChange={(e) => setCedulaDemo(e.target.value.replace(/\D/g, ""))}
+            placeholder="Solo números"
+            className="mt-1.5 w-full rounded-lg border border-[#D1D5DB] bg-white px-3 py-2 text-sm outline-none focus:border-[#111827]"
+          />
+          <p className="mt-1.5 text-[11px] leading-snug text-[#6B7280]">
+            Solo demo: no se valida, no se guarda y no se envía. La autenticación real llega con el
+            issue #68.
           </p>
         </div>
 

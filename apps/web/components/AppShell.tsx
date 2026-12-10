@@ -18,6 +18,7 @@ import {
   type AppRole,
 } from "@/lib/roles";
 import type { PlanZona, RiesgoInmueble, SelectionContext } from "@/lib/types";
+import type { LluviaSnapshot } from "@/lib/lluviaView";
 
 const MapView = dynamic(
   () => import("./MapView").then((m) => m.MapView),
@@ -56,6 +57,7 @@ export function AppShell() {
   const [geojson, setGeojson] = useState<FeatureCollection | null>(null);
   const [inmuebles, setInmuebles] = useState<RiesgoInmueble[]>([]);
   const [planes, setPlanes] = useState<PlanZona[]>([]);
+  const [lluvia, setLluvia] = useState<LluviaSnapshot | null>(null);
   const [selection, setSelection] = useState<SelectionContext | null>(null);
   const [campoFiltro, setCampoFiltro] = useState<FiltroCampo>("sin_visita");
   const [error, setError] = useState("");
@@ -77,6 +79,7 @@ export function AppShell() {
         setGeojson(snapshot.geojson);
         setInmuebles(snapshot.inmuebles);
         setPlanes(snapshot.planes);
+        setLluvia(snapshot.lluvia);
         setReady(true);
       } catch (e) {
         if (!cancelled) {
@@ -130,6 +133,7 @@ export function AppShell() {
         geojson={geojson}
         inmuebles={inmuebles}
         planes={planes}
+        lluvia={lluvia}
         onCambiarRol={exitRole}
       />
     );
@@ -218,6 +222,7 @@ export function AppShell() {
               inmuebles={inmuebles}
               planByZona={planByZona}
               selectedInmId={selection?.id_inmueble}
+              lluvia={lluvia}
               onSelect={setSelection}
               onOpenAlertas={() => setTab("alertas")}
             />

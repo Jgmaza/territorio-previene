@@ -4,18 +4,22 @@ import { useEffect, useMemo, useState } from "react";
 import { levelLabel } from "@/lib/format";
 import { ordenarPlanesPrioridad } from "@/lib/monitoreoView";
 import type { PlanZona, RiesgoInmueble, SelectionContext } from "@/lib/types";
+import { estadoLluvia, type LluviaSnapshot } from "@/lib/lluviaView";
 import { estadoGuardado, type EstadoVisita } from "@/lib/visitas";
+import { LluviaBadge } from "./LluviaBadge";
 
 export function L2ColaView({
   inmuebles,
   planByZona,
   selectedInmId,
+  lluvia,
   onSelect,
   onOpenAlertas,
 }: {
   inmuebles: RiesgoInmueble[];
   planByZona: Record<string, PlanZona>;
   selectedInmId?: string;
+  lluvia: LluviaSnapshot | null;
   onSelect: (s: SelectionContext) => void;
   onOpenAlertas: () => void;
 }) {
@@ -58,6 +62,11 @@ export function L2ColaView({
         </span>
         <span className="font-semibold text-[#B91C1C]">Ver alerta →</span>
       </button>
+
+      <div className="flex items-center gap-2 text-xs text-[#6B7280]">
+        <span>Zona {cola[0]?.id_zona ?? "—"}</span>
+        <LluviaBadge estado={estadoLluvia(lluvia, cola[0]?.id_zona ?? "")} />
+      </div>
 
       <div className="grid grid-cols-3 gap-3">
         <div className="rounded-xl border border-[#E5E7EB] p-3.5">
