@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   actualizarFotos,
   cargarVisita,
@@ -13,6 +13,10 @@ import {
   type VisitaLocal,
 } from "@/lib/visitas";
 import { Icon } from "./Icon";
+import {
+  detectarCodigosZonaSospechosos,
+  normalizarNotasDictadas,
+} from "@/lib/dictadoValidacion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -28,10 +32,6 @@ function AvisoCapa2({ id, children }: { id: string; children: React.ReactNode })
       {children}
     </p>
   );
-}
-
-function EtiquetaCapa2() {
-  return <span className="bg-canvas-warm px-1.5 py-0.5 text-[11px] font-semibold text-body">Capa 2</span>;
 }
 
 const ESTADOS: { id: EstadoVisita; label: string }[] = [
@@ -52,7 +52,15 @@ export function VisitaCampo({
 }) {
   const items = checklistPara(tipoAmenaza);
   const [v, setV] = useState<VisitaLocal | null>(null);
-  const [aviso, setAviso] = useState<"dictado" | "visor" | null>(null);
+  const [estadoDictado, setEstadoDictado] = useState<"inactivo" | "grabando" | "transcribiendo">("inactivo");
+  const [mensajeDictado, setMensajeDictado] = useState<string | null>(null);
+  const [estadoVisor, setEstadoVisor] = useState<"inactivo" | "analizando">("inactivo");
+  const [mensajeVisor, setMensajeVisor] = useState<string | null>(null);
+  const [resultadoVisor, setResultadoVisor] = useState<string | null>(null);
+  const recorderRef = useRef<MediaRecorder | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const chunksRef = useRef<Blob[]>([]);
+  const fotoInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     const cargada = cargarVisita(idInmueble);
@@ -61,12 +69,144 @@ export function VisitaCampo({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [idInmueble]);
 
+  useEffect(() => {
+    return () => {
+      if (recorderRef.current && recorderRef.current.state !== "inactive") {
+        recorderRef.current.stop();
+      }
+      streamRef.current?.getTracks().forEach((t) => t.stop());
+    };
+  }, []);
+
   if (!v) return null;
 
   function cambiar(next: VisitaLocal) {
     setV(next);
     guardarVisita(idInmueble, next);
     onChange(next);
+  }
+
+  async function alternarDictado() {
+    if (estadoDictado === "transcribiendo") return;
+
+    if (estadoDictado === "grabando") {
+      recorderRef.current?.stop();
+      return;
+    }
+
+    setMensajeDictado(null);
+    if (typeof window === "undefined" || !navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
+      setMensajeDictado("Tu navegador no permite grabar audio aquí. Escribe las notas arriba.");
+      return;
+    }
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      streamRef.current = stream;
+      const mime = ["audio/ogg;codecs=opus", "audio/webm;codecs=opus", "audio/webm"].find((m) =>
+        MediaRecorder.isTypeSupported(m),
+      );
+      const recorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+      recorderRef.current = recorder;
+      chunksRef.current = [];
+
+      recorder.ondataavailable = (ev) => {
+        if (ev.data.size > 0) chunksRef.current.push(ev.data);
+      };
+
+      recorder.onstop = async () => {
+        stream.getTracks().forEach((t) => t.stop());
+        streamRef.current = null;
+        const blob = new Blob(chunksRef.current, { type: recorder.mimeType || "audio/webm" });
+        chunksRef.current = [];
+        if (blob.size === 0) {
+          setEstadoDictado("inactivo");
+          setMensajeDictado("No se capturó audio. Intenta de nuevo.");
+          return;
+        }
+        setEstadoDictado("transcribiendo");
+        try {
+          const form = new FormData();
+          form.append("audio", blob, "nota.ogg");
+          const resp = await fetch("/api/dictado", { method: "POST", body: form });
+          const data = (await resp.json().catch(() => ({}))) as {
+            ok?: boolean;
+            text?: string;
+            latency_ms?: number | null;
+            error?: string;
+          };
+          if (!resp.ok || !data.ok) {
+            setMensajeDictado(
+              data.error ?? "Dictado local no disponible. Escribe las notas arriba.",
+            );
+            return;
+          }
+          const transcrito = (data.text ?? "").trim();
+          if (!transcrito) {
+            setMensajeDictado("QVAC no detectó voz clara en el audio. Intenta hablar más cerca del micrófono.");
+            return;
+          }
+          const siguiente = normalizarNotasDictadas(v?.notas ?? "", transcrito, 500);
+          if (v) cambiar({ ...v, notas: siguiente });
+          const { sospechosos } = detectarCodigosZonaSospechosos(transcrito);
+          const seg = data.latency_ms ? ` (${(data.latency_ms / 1000).toFixed(1)} s)` : "";
+          setMensajeDictado(
+            sospechosos.length > 0
+              ? `Dictado con QVAC local${seg}. Revisa el código ${sospechosos.map((c) => `"${c}"`).join(", ")} (no coincide con las zonas del plan).`
+              : `Dictado con QVAC local${seg}. Revisa códigos de zona y cifras antes de guardar.`,
+          );
+        } catch {
+          setMensajeDictado("No se pudo conectar con el dictado local. Escribe las notas arriba.");
+        } finally {
+          setEstadoDictado("inactivo");
+        }
+      };
+
+      recorder.start();
+      setEstadoDictado("grabando");
+    } catch {
+      setMensajeDictado("No se concedió permiso de micrófono. Permite el micrófono en el navegador o escribe arriba.");
+    }
+  }
+
+  async function analizarFotoSeleccionada(file: File) {
+    if (estadoVisor === "analizando") return;
+    setMensajeVisor(null);
+    setResultadoVisor(null);
+    setEstadoVisor("analizando");
+    try {
+      const form = new FormData();
+      form.append("imagen", file);
+      form.append("amenaza", tipoAmenaza);
+      const resp = await fetch("/api/visor", { method: "POST", body: form });
+      const data = (await resp.json().catch(() => ({}))) as {
+        ok?: boolean;
+        analisis?: string;
+        latency_ms?: number | null;
+        error?: string;
+      };
+      if (!resp.ok || !data.ok) {
+        setMensajeVisor(
+          data.error ?? "Visor local con QVAC no disponible. Marca lo que ves en el checklist.",
+        );
+        return;
+      }
+      const analisis = (data.analisis ?? "").trim();
+      if (!analisis) {
+        setMensajeVisor("QVAC no devolvió descripción para esta foto. Marca el checklist manualmente.");
+        return;
+      }
+      setResultadoVisor(analisis);
+      const seg = data.latency_ms ? ` (${(data.latency_ms / 1000).toFixed(1)} s)` : "";
+      setMensajeVisor(`Análisis local con QVAC VisionPsy${seg}. Verifica antes de agregarlo a notas.`);
+      if (v && v.fotos < MAX_FOTOS) {
+        cambiar(actualizarFotos(v, 1));
+      }
+    } catch {
+      setMensajeVisor("No se pudo conectar con el visor local QVAC. Marca lo que ves en el checklist.");
+    } finally {
+      setEstadoVisor("inactivo");
+    }
   }
 
   const cicla = (a: boolean | null | undefined) => (a === true ? false : a === false ? null : true);
@@ -212,26 +352,51 @@ export function VisitaCampo({
         </div>
       </div>
 
+      <input
+        ref={fotoInputRef}
+        type="file"
+        accept="image/*"
+        capture="environment"
+        className="hidden"
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          e.target.value = "";
+          if (f) void analizarFotoSeleccionada(f);
+        }}
+      />
       <button
         type="button"
-        onClick={() => setAviso(aviso === "visor" ? null : "visor")}
-        aria-expanded={aviso === "visor"}
-        aria-controls="aviso-visor"
-        className="flex w-full items-center justify-between gap-2 border border-dashed border-hairline-strong px-3 py-2.5 text-left text-xs text-body transition-colors hover:bg-canvas-soft"
+        onClick={() => fotoInputRef.current?.click()}
+        disabled={estadoVisor === "analizando"}
+        className="flex w-full items-center justify-between gap-2 border border-dashed border-hairline-strong px-3 py-2.5 text-left text-xs text-body transition-colors hover:bg-canvas-soft disabled:opacity-60"
       >
         <span className="flex items-center gap-2 font-medium text-ink">
-          <Icon name="image_search" size={18} />
-          Analizar daño en la foto con QVAC
+          <Icon name={estadoVisor === "analizando" ? "hourglass_top" : "image_search"} size={18} />
+          {estadoVisor === "analizando"
+            ? "Analizando foto con QVAC local…"
+            : "Analizar daño en la foto con QVAC"}
         </span>
-        <EtiquetaCapa2 />
+        <span className="bg-canvas-warm px-1.5 py-0.5 text-[11px] font-semibold text-body">
+          QVAC local
+        </span>
       </button>
-      {aviso === "visor" && (
-        <AvisoCapa2 id="aviso-visor">
-          El visor describe grietas, humedad o socavación en la foto y lo cruza con la ficha del predio. Corre con
-          QVAC en el dispositivo y llega en la fase SDK, si se confirma un modelo multimodal. Por ahora marca lo
-          que ves en el checklist.
-        </AvisoCapa2>
+      {resultadoVisor && (
+        <div className="space-y-2 border-l-[3px] border-ink-deep bg-canvas-soft px-3 py-2.5 text-xs leading-relaxed text-ink">
+          <p>{resultadoVisor}</p>
+          <Button
+            type="button"
+            size="xs"
+            variant="outline"
+            onClick={() => {
+              cambiar({ ...v, notas: normalizarNotasDictadas(v.notas, resultadoVisor, 500) });
+              setMensajeVisor("Descripción agregada a las notas. Revísala antes de guardar.");
+            }}
+          >
+            Agregar a notas
+          </Button>
+        </div>
       )}
+      {mensajeVisor && <AvisoCapa2 id="aviso-visor">{mensajeVisor}</AvisoCapa2>}
 
       <div className="space-y-1.5">
         <Label htmlFor={`notas-${idInmueble}`} className="text-xs font-semibold text-body">
@@ -248,23 +413,31 @@ export function VisitaCampo({
 
       <button
         type="button"
-        onClick={() => setAviso(aviso === "dictado" ? null : "dictado")}
-        aria-expanded={aviso === "dictado"}
-        aria-controls="aviso-dictado"
-        className="flex w-full items-center justify-between gap-2 border border-dashed border-hairline-strong px-3 py-2.5 text-left text-xs text-body transition-colors hover:bg-canvas-soft"
+        onClick={alternarDictado}
+        disabled={estadoDictado === "transcribiendo"}
+        aria-live="polite"
+        className={`flex w-full items-center justify-between gap-2 border px-3 py-2.5 text-left text-xs transition-colors ${
+          estadoDictado === "grabando"
+            ? "border-negative bg-negative/10 text-negative"
+            : "border-dashed border-hairline-strong text-body hover:bg-canvas-soft"
+        } disabled:opacity-60`}
       >
         <span className="flex items-center gap-2 font-medium text-ink">
-          <Icon name="mic" size={18} />
-          Dictar notas con QVAC
+          <Icon
+            name={estadoDictado === "grabando" ? "stop_circle" : estadoDictado === "transcribiendo" ? "hourglass_top" : "mic"}
+            size={18}
+          />
+          {estadoDictado === "grabando"
+            ? "Detener dictado y transcribir"
+            : estadoDictado === "transcribiendo"
+              ? "Transcribiendo con QVAC local…"
+              : "Dictar notas con QVAC"}
         </span>
-        <EtiquetaCapa2 />
+        <span className="bg-canvas-warm px-1.5 py-0.5 text-[11px] font-semibold text-body">
+          {estadoDictado === "grabando" ? "Grabando" : "QVAC local"}
+        </span>
       </button>
-      {aviso === "dictado" && (
-        <AvisoCapa2 id="aviso-dictado">
-          Asistido por QVAC: el dictado transcribe la entrevista en el propio teléfono, sin enviar el audio a
-          ningún servidor. Se conecta en la fase SDK; mientras tanto escribe las notas arriba.
-        </AvisoCapa2>
-      )}
+      {mensajeDictado && <AvisoCapa2 id="aviso-dictado">{mensajeDictado}</AvisoCapa2>}
     </section>
   );
 }
