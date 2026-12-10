@@ -8,6 +8,7 @@ import { RoleGate } from "./RoleGate";
 import { QvacDrawer } from "./QvacDrawer";
 import { L1Shell } from "./L1Shell";
 import { L2AlertasView, L2ColaView, L2ReportesView } from "./L2Views";
+import type { FiltroCampo } from "@/lib/campoFiltros";
 import { getTerritorioDataSource } from "@/lib/dataSource";
 import {
   clearStoredRole,
@@ -56,6 +57,7 @@ export function AppShell() {
   const [inmuebles, setInmuebles] = useState<RiesgoInmueble[]>([]);
   const [planes, setPlanes] = useState<PlanZona[]>([]);
   const [selection, setSelection] = useState<SelectionContext | null>(null);
+  const [campoFiltro, setCampoFiltro] = useState<FiltroCampo>("sin_visita");
   const [error, setError] = useState("");
   const [ready, setReady] = useState(false);
 
@@ -239,6 +241,7 @@ export function AppShell() {
               geojson={geojson}
               inmuebles={inmuebles}
               planByZona={planByZona}
+              campoFiltro={role === "campo" ? campoFiltro : "todos"}
               onSelect={setSelection}
             />
           ) : (
@@ -247,7 +250,6 @@ export function AppShell() {
             </div>
           )}
         </div>
-
         <div className="min-h-[40vh] overflow-hidden lg:min-h-0">
           {qvacOpen ? (
             <QvacDrawer
@@ -261,6 +263,8 @@ export function AppShell() {
               selection={selection}
               inmuebles={inmuebles}
               planByZona={planByZona}
+              campoFiltro={campoFiltro}
+              onCampoFiltroChange={setCampoFiltro}
               onSelect={setSelection}
             />
           )}
