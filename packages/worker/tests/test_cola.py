@@ -69,6 +69,15 @@ class PruebasCola(unittest.TestCase):
         self.assertEqual(self.c.resultados("t"), [{"base": True}])
         self.assertEqual(self.c.reclamar(ahora=1000)["resultado"], {"base": True})
 
+    def test_insumo_cambiado_descarta_el_resultado_viejo(self):
+        self.c.encolar("t", "a", {"x": 1}, ahora=0)
+        t = self.c.reclamar(ahora=0)
+        self.c.guardar_resultado(t["id"], {"viejo": True})
+        self.c.completar(t["id"])
+        self.c.encolar("t", "a", {"x": 2}, ahora=1)
+        self.assertEqual(self.c.resultados("t"), [], "un plan hecho con el insumo anterior no puede seguir sirviendo")
+        self.assertIsNone(self.c.reclamar(ahora=2)["resultado"])
+
     def test_persistencia_en_archivo(self):
         import tempfile
         ruta = Path(tempfile.mkdtemp()) / "sub" / "c.sqlite"

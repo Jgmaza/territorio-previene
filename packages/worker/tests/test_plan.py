@@ -54,6 +54,14 @@ class PruebasPlan(unittest.TestCase):
         self.assertIn("vulnerables", ids(p))
         self.assertIn("completar_datos", ids(p))
 
+    def test_perfil_con_rasgos_del_caso_y_sin_datos_sensibles(self):
+        p = caso("mitigar", distancia_cauce_m="30", tiene_muro_contencion="")
+        self.assertEqual((p["perfil"]["material"], p["perfil"]["estado_estructural"], p["perfil"]["distancia_cauce_m"]), ("Madera", "malo", 30))
+        self.assertIsNone(p["perfil"]["muro_contencion"])
+        self.assertIn("perfil", P.contexto_llm(p))
+        otro = caso("mitigar", material_predominante="Bahareque", estado_estructural="Regular")
+        self.assertNotEqual(P.contexto_llm(p)["perfil"], P.contexto_llm(otro)["perfil"], "cada caso lleva su propio perfil")
+
     def test_forma_y_privacidad(self):
         p = caso("mitigar")
         self.assertEqual((p["prioridad"], p["narrativa_origen"]), ("alta", "plantilla"))
@@ -65,10 +73,12 @@ class PruebasPlan(unittest.TestCase):
 
     def test_narrativa_valida(self):
         p = caso("mitigar")
-        bueno = "Este inmueble tiene nivel alto por amenaza alta y estar a 30 m del cauce; se mejorará la estructura con un costo de referencia de 28 millones y se espera bajar a 44.2 puntos."
+        bueno = ("Su vivienda de madera en el barrio Centro tiene nivel alto por la amenaza y por estar a 30 m del cauce; se mejorará la "
+                 "estructura con un costo de referencia de 28 millones y se espera bajar a 44.2 puntos.")
         self.assertEqual(P.narrativa_valida(bueno, p), (True, ""))
         self.assertEqual(P.narrativa_valida(bueno.replace("28 millones", "90 millones"), p)[1][:23], "cifras_no_verificadas:9")
-        self.assertEqual(P.narrativa_valida("44,2 puntos es lo esperado tras mejorar la estructura del inmueble.", p)[0], True, "coma decimal equivale a punto")
+        self.assertEqual(P.narrativa_valida("Su vivienda de madera en el barrio Centro bajaría a 44,2 puntos tras mejorar la estructura.", p)[0], True, "coma decimal equivale a punto")
+        self.assertEqual(P.narrativa_valida("Su vivienda necesita mejoras para reducir el riesgo que tiene hoy; se aplicará el plan y se espera bajar a 44.2 puntos.", p)[1], "generica")
         self.assertFalse(P.narrativa_valida("Llame al 3001234567 para más información sobre su caso de riesgo.", p)[0])
         self.assertEqual(P.narrativa_valida("Mira https://x.co " + "a" * 60, p)[1], "contiene_enlace")
         self.assertEqual(P.narrativa_valida("corto", p)[1], "largo_fuera_de_rango")

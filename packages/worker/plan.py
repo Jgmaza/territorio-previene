@@ -110,6 +110,26 @@ def acciones(inm: dict, r: dict, costos: dict) -> list[dict]:
     return out
 
 
+def _opt(v, f=_num):
+    x = f(v) if v not in (None, "") else None
+    return None if x is None else (_entero(x) if isinstance(x, float) else x)
+
+
+def perfil(inm: dict, r: dict) -> dict:
+    """Rasgos propios del inmueble que el plan usa (y que el LLM puede citar para que el texto sea de ESTE caso).
+    Solo datos de la construcción y del terreno: nada de dirección, predial, avalúo ni coordenadas."""
+    return {
+        "material": inm.get("material_predominante") or "sin dato",
+        "estado_estructural": str(inm.get("estado_estructural") or "sin dato").lower(),
+        "distancia_cauce_m": _opt(inm.get("distancia_cauce_m")),
+        "distancia_vegetacion_m": _opt(inm.get("distancia_vegetacion_m")),
+        "pendiente_pct": _opt(inm.get("pendiente_terreno_pct")),
+        "alcantarillado": _si(inm.get("tiene_alcantarillado")),
+        "muro_contencion": None if inm.get("tiene_muro_contencion") in (None, "") else _si(inm.get("tiene_muro_contencion")),
+        "personas": _opt(r.get("num_personas")), "hogares": _opt(r.get("num_hogares")),
+    }
+
+
 def construir_plan(inm: dict, r: dict, costos: dict, ahora: datetime | None = None) -> dict:
     """`inm`: fila de data/clean/inmuebles.csv. `r`: fila de data/derived/riesgo_inmuebles.csv."""
     acc = acciones(inm, r, costos)
@@ -123,6 +143,7 @@ def construir_plan(inm: dict, r: dict, costos: dict, ahora: datetime | None = No
         "por_que": [s.strip() for s in str(r.get("factores_top", "")).split("|") if s.strip()],
         "vulnerables": {"menores_5": int(_num(r.get("menores_5"), 0)), "adultos_mayores": int(_num(r.get("adultos_mayores"), 0)),
                         "discapacidad": int(_num(r.get("personas_discapacidad"), 0))},
+        "perfil": perfil(inm, r),
         "acciones": acc,
         "costo_estimado_cop": costo,
         "narrativa": plantilla(r, acc), "narrativa_origen": "plantilla",
@@ -164,6 +185,22 @@ def cifras_permitidas(plan: dict) -> set[str]:
     return ok
 
 
+def _rasgos(plan: dict) -> list[set[str]]:
+    """Rasgos propios de este inmueble, cada uno con sus formas de decirlo. Un texto que no cite al menos dos es genérico."""
+    p, grupos = plan.get("perfil", {}), []
+    for k in ("material", "estado_estructural"):
+        if p.get(k) and p[k] != "sin dato":
+            grupos.append({str(p[k]).lower().split("/")[0]})
+    for k in ("distancia_cauce_m", "distancia_vegetacion_m", "pendiente_pct", "personas"):
+        if p.get(k) is not None:
+            grupos.append({_norm(str(p[k]))})
+    if plan.get("barrio"):
+        grupos.append({str(plan["barrio"]).lower()})
+    if any(plan.get("vulnerables", {}).values()):
+        grupos.append({"menores", "niños", "niñas", "mayores", "discapacidad"})
+    return grupos
+
+
 def narrativa_valida(texto: str, plan: dict) -> tuple[bool, str]:
     if not (40 <= len(texto) <= 1500):
         return False, "largo_fuera_de_rango"
@@ -172,11 +209,15 @@ def narrativa_valida(texto: str, plan: dict) -> tuple[bool, str]:
     extra = _tokens(texto) - cifras_permitidas(plan)
     if extra:
         return False, "cifras_no_verificadas:" + ",".join(sorted(extra)[:5])
+    bajo = texto.lower()
+    citados = sum(any(re.search(rf"(?<![\w.]){re.escape(r)}(?![\w])", bajo) for r in g) for g in _rasgos(plan))
+    if citados < 2:
+        return False, "generica"
     return True, ""
 
 
 def contexto_llm(plan: dict) -> dict:
     """Lo único que ve el LLM: el plan base, sin narrativa ni metadatos."""
     return {k: plan[k] for k in ("id_inmueble", "id_zona", "barrio", "tipo_amenaza", "nivel", "puntaje", "rank", "prioridad",
-                                  "medida", "puntaje_despues", "nivel_despues", "por_que", "vulnerables", "acciones",
+                                  "medida", "puntaje_despues", "nivel_despues", "por_que", "vulnerables", "perfil", "acciones",
                                   "costo_estimado_cop")}
