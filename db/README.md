@@ -11,6 +11,7 @@ Schema y diseño: [`docs/SCHEMA_BD.md`](../docs/SCHEMA_BD.md).
 | `db/schema.sql` | Referencia legible del schema L1 completo |
 | `supabase/migrations/20261210000000_schema_l1.sql` | Migración versionada: copia literal de `db/schema.sql` al momento de #62 |
 | `supabase/migrations/20261210000100_rls.sql` | RLS deny-by-default + vistas `security_invoker` + revoke en identidad/push |
+| `supabase/migrations/20261210000200_publicar_model_run.sql` | Función `publicar_model_run(p_id)`: cambia el run actual del score de forma atómica (#50) |
 | `db/seed/build_seed.py` | Genera `supabase/seed.sql` desde `data/clean` + `data/derived` (solo stdlib) |
 | `supabase/seed.sql` | **Generado**: mapa (`zona`, `inmueble_base`) + score (`model_run` actual, `riesgo_inmueble`, `plan_zona`) |
 | `supabase/config.toml` | Config del CLI de Supabase (stack local + seed) |
@@ -42,7 +43,7 @@ psql "$DATABASE_URL" -f supabase/seed.sql   # o supabase db push --include-seed
 
 - `zona`: una fila por `id_zona`. `geojson` guarda una **FeatureCollection** con todos los features de la zona (bandas de amenaza media/alta + `cauce` si hay); `nivel_amenaza` = la banda más alta; el centroide es el promedio de vértices de los polígonos (misma regla que el worker).
 - El `model_run` del seed tiene UUID fijo (`00000000-0000-4000-8000-000000000001`): re-ejecutar lo reemplaza (cascade a `riesgo_inmueble` / `plan_zona`) y lo deja como único `is_current`.
-- Un rescore futuro en producción debería insertar un `model_run` **nuevo** y cambiar `is_current` en una sola transacción.
+- El seed es solo para una instalación nueva. **Los rescores se publican con `python packages/risk-engine/score.py --bd`** (#50): inserta un `model_run` **nuevo** y lo marca actual con `publicar_model_run(p_id)` (función de la migración `20261210000200`, solo `service_role`), en una sola transacción. Ojo: re-ejecutar el seed vuelve a marcar como actual el run del seed.
 
 **Ingest + incidentes** (dueño: @danelmott, #64 / PR #71): los escribe el worker por PostgREST:
 
