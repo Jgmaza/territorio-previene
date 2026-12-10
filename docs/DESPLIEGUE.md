@@ -145,8 +145,8 @@ curl -sS "$QVAC_API_URL" -H "Content-Type: application/json" \
 **Estado:** DoD L1 en `MVP_L1.md` marcado. Fabric local probado (`ops/qvac-fabric`). PWA en `dev` (`pnpm dev` → :3000). José: **pitch + `INTEGRACION.md`**. Capa 2 solo si el smoke MVP pasa.
 
 1. [x] Fabric en Mac + docs (`QVAC_FABRIC_LOCAL.md`, bench/costeo 1 día)  
-2. [ ] Túnel + `.env.local` / Vercel `QVAC_API_URL` → Fabric propio (no 64.226 busy)  
-3. [ ] Smoke: 3 roles → QVAC `source: qvac-fabric` + Markdown legible  
+2. [x] Túnel Cloudflare + `QVAC_API_URL_FALLBACK` (evento primario → Mac si 5xx/red)  
+3. [ ] Smoke: 3 roles → QVAC `qvac-fabric` o `qvac-fabric-fallback` + Markdown legible  
 4. [ ] Release: PR `dev` → `main` y/o URL demo (#80)  
 5. [ ] Pitch ensayado + integración ≤3 pág. (José)  
 6. [ ] (Opcional) GPU/7B solo si hace falta calidad en el pitch (~$2–7 / pocas horas)  
