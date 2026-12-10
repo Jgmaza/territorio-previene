@@ -47,7 +47,7 @@ UNGRD = batch/pitch (familias/costos), no streaming. GIS BQ / INVEMAR / POT / ca
 | Portal | https://www.datos.gov.co/d/s54a-sgyg |
 | API | `https://www.datos.gov.co/resource/s54a-sgyg.json` |
 | Auth | Ninguna obligatoria (app_token Socrata recomendable por rate limit) |
-| Frecuencia útil cron | Cada 15–60 min (datos ~cada 10 min en estaciones auto) |
+| Frecuencia útil cron | 1× día: mide cada 10 min pero el portal publica en lote diario con ~1 día de retraso |
 | Campos | `fechaobservacion`, `valorobservado` (mm), `nombreestacion`, `municipio`, `latitud`, `longitud`, `codigoestacion` |
 
 **Ejemplo (probado — Barranquilla, datos al 2026-12-08):**
@@ -81,7 +81,7 @@ curl "https://www.datos.gov.co/resource/4fd8-ptcr.json?\$where=upper(departament
 
 Incluye p. ej. `INCENDIO DE COBERTURA VEGETAL`, inundaciones, etc.
 
-**Uso MVP/pitch:** “X familias afectadas históricamente → costo de no prevenir”; alimentar narrativa de oportunidad. **No** es streaming en vivo; es histórico/consolidado (cron diario basta).
+**Uso MVP/pitch:** “X familias afectadas históricamente → costo de no prevenir”; alimentar narrativa de oportunidad. **No** es streaming en vivo; es histórico/consolidado y `4fd8-ptcr` solo cubre 2019. El de 2025 es `2343-nuqp` (Emergencias UNGRD V2). Cron diario basta.
 
 > Nota: el dataset `a4bc-a9tq` (otro reporte UNGRD) tiene esquema distinto / vacío en sonda; preferir `4fd8-ptcr` hasta validar el otro.
 

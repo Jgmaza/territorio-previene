@@ -24,8 +24,8 @@ Regla: **si no hace falta refrescar seguido, no va al cron.**
 
 | Fuente | ¿Worker vivo? | Por qué | Amenaza que informa |
 |--------|---------------|---------|---------------------|
-| **IDEAM precipitación** (`s54a-sgyg`) | **Sí — P0** | mm cada ~10 min; umbral zona | Inundación + deslizamiento |
-| UNGRD `4fd8-ptcr` | No (batch diario / pitch) | Histórico familias/costos; no streaming | Contexto post-evento / costo oportunidad |
+| **IDEAM precipitación** (`s54a-sgyg`) | **Sí — P0** | mm cada 10 min publicados en lote diario (~1 día de retraso); umbral zona | Inundación + deslizamiento |
+| UNGRD `2343-nuqp` (2025) y `4fd8-ptcr` (2019) | No (un dataset por año / pitch) | Histórico familias/costos; no streaming | Contexto post-evento / costo oportunidad |
 | GIS amenazas BQ / POT / catastro | No | Capas **estáticas**; cache/overlay mapa | Máscara espacial |
 | INVEMAR manglares | No | Capa estática cobertura | Contexto cobertura vegetal |
 | Bomberos / Cruz Roja / C5-like | No | Sin API viva; canales QVAC familias | Respuesta humana |
