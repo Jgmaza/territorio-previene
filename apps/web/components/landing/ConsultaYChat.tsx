@@ -184,7 +184,7 @@ export function ConsultaYChat({
                     Preguntar a QVAC sobre mi zona
                   </Button>
                   <Button asChild variant="outline">
-                    <a href="/app?vista=mapa">
+                    <a href="#inicio">
                       <Icon name="map" size={18} />
                       Ver el mapa de zonas
                     </a>

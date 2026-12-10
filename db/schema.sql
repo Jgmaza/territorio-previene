@@ -237,7 +237,9 @@ CREATE INDEX IF NOT EXISTS idx_incidente_zona_vigente
 
 CREATE TABLE IF NOT EXISTS usuario (
   id                uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  cedula_hash       text NOT NULL UNIQUE,          -- HMAC-SHA256(pepper, cedula); NUNCA cédula en claro
+  cedula_hash       text NOT NULL UNIQUE,          -- HMAC-SHA256(pepper, cedula) O demo `login:<user>:scrypt$…`
+  login             text,                          -- usuario institucional (admin, campo); null en ciudadanía
+  password_hash     text,                          -- scrypt$salt$hash (solo institucional)
   app_rol           text NOT NULL
                     CHECK (app_rol IN ('monitoreo', 'campo', 'ciudadania')),
   id_zona           text REFERENCES zona(id_zona), -- vínculo de interés (ciudadanía / zona asignada)
@@ -246,6 +248,8 @@ CREATE TABLE IF NOT EXISTS usuario (
   created_at        timestamptz NOT NULL DEFAULT now(),
   updated_at        timestamptz NOT NULL DEFAULT now()
 );
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_usuario_login ON usuario (login) WHERE login IS NOT NULL;
 
 CREATE INDEX IF NOT EXISTS idx_usuario_rol ON usuario(app_rol) WHERE activo;
 CREATE INDEX IF NOT EXISTS idx_usuario_zona ON usuario(id_zona) WHERE activo;
