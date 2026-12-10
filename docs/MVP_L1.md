@@ -18,7 +18,7 @@ La topología se decide en el equipo (owner **@Jgmaza**):
 QVAC **interpreta** `score/plan` (derived) + datos del **worker**; no inventa el ranking.  
 SDK (speech, visor, poca conexión) = campo/familias en #22/#38, no bloquea L0 datos.
 
-**También owner @Jgmaza:** descubrir **qué datos importan** de verdad y **validar con gestores de riesgo** (mentoría / entidad). Eso alimenta el modelo, el mapa y el cron.
+**Datos que importan (#29):** inventario cerrado en [`docs/INFORME_DATOS_WORKER.md`](INFORME_DATOS_WORKER.md) — el worker vivo consulta **IDEAM lluvia** + **UNGRD histórico**; validación gestores en [`VALIDACION_GESTORES.md`](VALIDACION_GESTORES.md).
 
 ## Qué debe lograr el MVP L1
 
