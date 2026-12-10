@@ -67,6 +67,8 @@ Transcripción + skill: [`../FLUJO_MVP.md`](../FLUJO_MVP.md) · [`.cursor/skills
 
 **Pantallas:** `L1_admin_gestion.pen` (escritorio y móvil PWA).
 
+Tabla de riesgos con costos y señales, mapa con badges y chat por zona: [`monitoreo.md`](monitoreo.md) (#89).
+
 ### 2. Funcionario de campo (móvil PWA)
 
 **Objetivo:** hacer la visita técnica rápido y dejar un registro útil sin datos personales.

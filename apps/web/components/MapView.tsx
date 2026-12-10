@@ -6,6 +6,7 @@ import {
   TileLayer,
   GeoJSON,
   CircleMarker,
+  Marker,
   Popup,
   useMap,
 } from "react-leaflet";
@@ -18,6 +19,47 @@ import { filtrarInmueblesCampo, type FiltroCampo } from "@/lib/campoFiltros";
 import { estadoGuardado, type EstadoVisita } from "@/lib/visitas";
 import type { PlanZona, RiesgoInmueble, SelectionContext } from "@/lib/types";
 import { formatCop, levelColor, levelLabel } from "@/lib/format";
+import { badgeZona, type SenalesTerritorio } from "@/lib/senales";
+
+/** Centro de cada zona (unión de sus polígonos), para anclar los badges de alerta. */
+function centrosZona(geojson: FeatureCollection): Record<string, [number, number]> {
+  const bounds: Record<string, L.LatLngBounds> = {};
+  for (const f of geojson.features) {
+    const id = String(f.properties?.id_zona ?? "");
+    if (!id || f.properties?.elemento === "cauce") continue;
+    const b = L.geoJSON(f as never).getBounds();
+    if (!b.isValid()) continue;
+    bounds[id] = bounds[id] ? bounds[id].extend(b) : b;
+  }
+  const out: Record<string, [number, number]> = {};
+  for (const [id, b] of Object.entries(bounds)) {
+    const c = b.getCenter();
+    out[id] = [c.lat, c.lng];
+  }
+  return out;
+}
+
+const escapar = (t: string) =>
+  t.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+
+/** Zona activa: etiqueta completa. Resto: punto compacto con el número (o "!") para no tapar el mapa. */
+function iconoBadge(
+  idZona: string,
+  texto: string,
+  corto: string,
+  tono: "alerta" | "vigilancia",
+  activo: boolean,
+) {
+  const color = tono === "alerta" ? "#B42318" : "#B54708";
+  const etiqueta = `${escapar(idZona)} · ${escapar(texto)}`;
+  return L.divIcon({
+    className: "",
+    iconSize: undefined,
+    html: activo
+      ? `<span class="mapa-badge mapa-badge-activo" style="--c:${color}">${etiqueta}</span>`
+      : `<span class="mapa-badge-punto" style="--c:${color}" title="${etiqueta}" aria-label="${etiqueta}">${escapar(corto)}</span>`,
+  });
+}
 
 function FitBounds({ geojson }: { geojson: FeatureCollection }) {
   const map = useMap();
@@ -29,7 +71,10 @@ function FitBounds({ geojson }: { geojson: FeatureCollection }) {
   return null;
 }
 
-function zonaStyle(feature?: Feature): PathOptions {
+function zonaStyle(feature?: Feature, seleccionada?: string | null): PathOptions {
+  if (seleccionada && feature?.properties?.id_zona === seleccionada && feature?.properties?.elemento !== "cauce") {
+    return { color: "#0F3D3A", weight: 3, fillColor: "#0F3D3A", fillOpacity: 0.28 };
+  }
   const nivel = String(feature?.properties?.nivel_amenaza || "").toLowerCase();
   const elemento = String(feature?.properties?.elemento || "");
   if (elemento === "cauce") {
@@ -48,6 +93,8 @@ export function MapView({
   planByZona,
   campoFiltro = "todos",
   onSelect,
+  selectedZonaId = null,
+  senales = null,
 }: {
   role: AppRole;
   geojson: FeatureCollection;
@@ -55,8 +102,20 @@ export function MapView({
   planByZona: Record<string, PlanZona>;
   campoFiltro?: FiltroCampo;
   onSelect: (ctx: SelectionContext) => void;
+  /** Zona resaltada (fila seleccionada en la tabla de monitoreo). */
+  selectedZonaId?: string | null;
+  /** Señales por zona: con ellas, monitoreo ve badges de alerta sobre los polígonos (#89). */
+  senales?: SenalesTerritorio | null;
 }) {
   const def = ROLES[role];
+  const centros = useMemo(() => centrosZona(geojson), [geojson]);
+  const badges = useMemo(() => {
+    if (role !== "monitoreo") return [];
+    return Object.entries(centros).flatMap(([id, pos]) => {
+      const b = badgeZona(planByZona[id]?.n_criticos ?? 0, senales?.zonas[id]);
+      return b ? [{ id, pos, ...b }] : [];
+    });
+  }, [role, centros, planByZona, senales]);
 
   const points = useMemo(() => {
     if (!def.canSeeInmuebles) return [];
@@ -107,11 +166,27 @@ export function MapView({
       />
       <FitBounds geojson={geojson} />
       <GeoJSON
-        key={`zonas-${role}`}
+        key={`zonas-${role}-${selectedZonaId ?? ""}`}
         data={geojson}
-        style={zonaStyle}
+        style={(f) => zonaStyle(f, selectedZonaId)}
         onEachFeature={onEachZona}
       />
+      {badges.map((b) => (
+        <Marker
+          key={`badge-${b.id}-${b.id === selectedZonaId}`}
+          position={b.pos}
+          icon={iconoBadge(
+            b.id,
+            b.texto,
+            /^\d+/.exec(b.texto)?.[0] ?? "!",
+            b.tono,
+            b.id === selectedZonaId,
+          )}
+          zIndexOffset={b.id === selectedZonaId ? 1000 : 500}
+          keyboard={false}
+          eventHandlers={{ click: () => onSelect({ kind: "zona", id_zona: b.id, plan: planByZona[b.id] }) }}
+        />
+      ))}
       {points.map((inm) => {
         const plan = planByZona[inm.id_zona];
         return (

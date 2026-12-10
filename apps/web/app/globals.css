@@ -189,3 +189,42 @@ body {
     animation: none;
   }
 }
+
+/* Monitoreo (#89): filas de la tabla navegables con teclado. */
+.l1-fila:focus-visible {
+  outline: 2px solid #0f3d3a;
+  outline-offset: -2px;
+}
+.mapa-badge {
+  display: inline-block;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  border-radius: 999px;
+  border: 1.5px solid var(--c);
+  background: #fff;
+  color: var(--c);
+  padding: 2px 8px;
+  font: 600 11px/1.4 var(--font-inter), system-ui, sans-serif;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25);
+  cursor: pointer;
+}
+.mapa-badge-activo {
+  background: var(--c);
+  color: #fff;
+}
+.mapa-badge-punto {
+  display: inline-flex;
+  min-width: 20px;
+  height: 20px;
+  transform: translate(-50%, -50%);
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 2px solid #fff;
+  background: var(--c);
+  color: #fff;
+  padding: 0 4px;
+  font: 700 10px/1 var(--font-inter), system-ui, sans-serif;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.35);
+  cursor: pointer;
+}

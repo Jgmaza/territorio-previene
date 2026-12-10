@@ -6,7 +6,7 @@ import type { SelectionContext } from "@/lib/types";
 import { MarkdownMessage } from "./MarkdownMessage";
 
 const QUICK_PROMPTS: Record<AppRole, string[]> = {
-  monitoreo: ["Priorizar ZI-01", "Top críticos", "Plan y costos"],
+  monitoreo: ["Priorizar esta zona", "Top críticos", "Plan y costos"],
   campo: ["Protocolo inundación", "Predio sin acceso", "Guía para familia"],
   ciudadania: ["¿Qué hacer ahora?", "Canales oficiales", "Ruta segura"],
 };
