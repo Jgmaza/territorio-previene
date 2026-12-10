@@ -3,7 +3,7 @@ import { ChatFamilias, type ZonaCiudadana } from "@/components/familias/ChatFami
 import { cargarDatos } from "@/lib/qvacData";
 import { ID_ZONA, senalLluvia } from "@/lib/qvacContext";
 import { barriosPorZona } from "@/lib/landingStats";
-import { CANALES_OFICIALES_VERIFICADOS, nivelZonaFamilias, type CanalOficial } from "@/lib/familiasView";
+import { nivelZonaFamilias } from "@/lib/familiasView";
 import type { VinculoCiudadano } from "@/lib/ciudadano";
 import type { PlanMedida } from "@/lib/types";
 
@@ -23,7 +23,7 @@ const VINCULOS_VALIDOS: VinculoCiudadano[] = ["cedula_bd", "cedula_mock", "barri
  * Página ciudadana dedicada (/qvac) — Issue #101.
  *
  * Ley 1581: aquí se filtran los datos en el SERVIDOR antes de enviar props al navegador.
- * Solo viajan agregados por zona (nivel ciudadano, amenaza, medida, lluvia reciente y canales verificados);
+ * Solo viajan agregados por zona (nivel ciudadano, amenaza, medida y lluvia reciente);
  * jamás viajan predios individuales, coordenadas, hogares, costos COP ni cédulas.
  */
 export default async function PaginaQvacFamilias({
@@ -72,23 +72,6 @@ export default async function PaginaQvacFamilias({
     })
     .sort((a, b) => a.orden - b.orden);
 
-  const canalesArchivo = ((datos.canales?.canales ?? []) as Record<string, unknown>[])
-    .filter((c) => c.verificado === true)
-    .map(
-      (c): CanalOficial => ({
-        id: String(c.id ?? ""),
-        nombre: String(c.nombre ?? ""),
-        entidad: String(c.entidad ?? ""),
-        tipo: c.tipo === "emergencia" ? "emergencia" : "informacion",
-        contacto: String(c.contacto ?? ""),
-        para_que: String(c.para_que ?? ""),
-        horario: typeof c.horario === "string" ? c.horario : undefined,
-        amenazas: Array.isArray(c.amenazas) ? c.amenazas.map(String) : ["todas"],
-        verificado: true,
-      }),
-    );
-
-  const canales = canalesArchivo.length > 0 ? canalesArchivo : CANALES_OFICIALES_VERIFICADOS;
   const zonaInicialId = ID_ZONA.test(rawZona) && zonas.some((z) => z.id_zona === rawZona) ? rawZona : undefined;
   const vinculoInicial = VINCULOS_VALIDOS.includes(rawVinculo as VinculoCiudadano)
     ? (rawVinculo as VinculoCiudadano)
@@ -98,7 +81,6 @@ export default async function PaginaQvacFamilias({
     <ChatFamilias
       zonas={zonas}
       barrios={barrios}
-      canales={canales}
       zonaInicialId={zonaInicialId}
       lugarInicial={rawLugar}
       vinculoInicial={vinculoInicial}

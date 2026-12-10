@@ -7,21 +7,28 @@ import { Icon } from "../Icon";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { construirUrlChatCiudadano, normalizarCedula, type VinculoCiudadano } from "@/lib/ciudadano";
+import { mayuscula, nombreAmenaza } from "@/lib/format";
+import type { CentroBarrio } from "@/lib/landingStats";
 import { EVENTO_ELEGIR_ZONA } from "@/lib/mapa3d/datos";
 import type { PlanZona } from "@/lib/types";
+import { SelectorMapaBarrio } from "./SelectorMapaBarrio";
 
 /**
  * Consulta ciudadana (#87 / #101).
  * Ley 1581: la cédula se valida por hash sin mostrarse ni guardarse en claro; el resultado solo muestra agregados de la zona.
  * El chatbot QVAC no aparece en la landing: solo se abre en su página dedicada (/qvac) tras consultar una zona.
+ * Si el barrio no está en la lista, el mapa de la columna derecha elige el barrio más cercano al punto que se toque.
  */
 export function ConsultaYChat({
   planes,
   barrios,
+  centros,
 }: {
   planes: PlanZona[];
   barrios: { barrio: string; id_zona: string }[];
+  centros: CentroBarrio[];
 }) {
   const planPorZona = useMemo(() => new Map(planes.map((p) => [p.id_zona, p])), [planes]);
   const [cedula, setCedula] = useState("");
@@ -34,15 +41,17 @@ export function ConsultaYChat({
     vinculo: VinculoCiudadano;
   } | null>(null);
   const resultadoRef = useRef<HTMLDivElement>(null);
-  const desdeMapa = useRef(false);
+  /** El mapa 3D del hero baja hasta el resultado; el mapa de la consulta solo lo encuadra si quedó fuera de vista. */
+  const desplazar = useRef<"hero" | "mapa" | null>(null);
 
   useEffect(() => {
     const el = resultadoRef.current;
     if (!resultado || !el) return;
-    if (desdeMapa.current) {
-      desdeMapa.current = false;
+    const origen = desplazar.current;
+    desplazar.current = null;
+    if (origen) {
       const reducir = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      el.scrollIntoView({ behavior: reducir ? "auto" : "smooth", block: "start" });
+      el.scrollIntoView({ behavior: reducir ? "auto" : "smooth", block: origen === "hero" ? "start" : "nearest" });
       el.focus({ preventScroll: true });
     } else {
       el.focus();
@@ -56,7 +65,7 @@ export function ConsultaYChat({
       if (!plan) return;
       const nombres = barrios.filter((b) => b.id_zona === id).map((b) => b.barrio);
       setError("");
-      desdeMapa.current = true;
+      desplazar.current = "hero";
       setResultado({
         lugar: nombres.length ? `Zona de ${nombres.join(", ")}` : "Tu zona",
         plan,
@@ -67,8 +76,23 @@ export function ConsultaYChat({
     return () => window.removeEventListener(EVENTO_ELEGIR_ZONA, alElegir);
   }, [planPorZona, barrios]);
 
-  async function consultar(e: React.FormEvent) {
+  function volverAlMapa() {
+    setResultado(null);
+    resultadoRef.current?.focus({ preventScroll: true });
+  }
+
+  function consultar(e: React.FormEvent) {
     e.preventDefault();
+    void validar(barrio);
+  }
+
+  /** Desde el mapa: el barrio más cercano al punto tocado se consulta igual que si se eligiera en la lista. */
+  function consultarDesdeMapa(b: string) {
+    setBarrio(b);
+    void validar(b, "mapa");
+  }
+
+  async function validar(barrioElegido: string, origen: "mapa" | null = null) {
     const rawCedula = cedula.trim();
 
     if (rawCedula && !normalizarCedula(rawCedula)) {
@@ -76,7 +100,7 @@ export function ConsultaYChat({
       return;
     }
 
-    if (!rawCedula && !barrio) {
+    if (!rawCedula && !barrioElegido) {
       setError("Elige tu barrio de la lista o ingresa la cédula del propietario.");
       return;
     }
@@ -90,7 +114,7 @@ export function ConsultaYChat({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           cedula: rawCedula || undefined,
-          barrio: barrio || undefined,
+          barrio: barrioElegido || undefined,
         }),
       });
       const data = await res.json();
@@ -106,16 +130,18 @@ export function ConsultaYChat({
       }
 
       setCedula("");
+      desplazar.current = origen;
       setResultado({
         lugar: String(data.lugar || `Zona ${plan.id_zona}`),
         plan,
         vinculo: (data.vinculo as VinculoCiudadano) || "barrio",
       });
     } catch {
-      const b = barrios.find((x) => x.barrio === barrio);
+      const b = barrios.find((x) => x.barrio === barrioElegido);
       const plan = b && planPorZona.get(b.id_zona);
       if (plan && b) {
         setCedula("");
+        desplazar.current = origen;
         setResultado({ lugar: `Barrio ${b.barrio}`, plan, vinculo: "barrio" });
       } else {
         setError("No pudimos validar la consulta. Intenta de nuevo.");
@@ -132,45 +158,39 @@ export function ConsultaYChat({
       aria-labelledby="consulta-titulo"
     >
       <div className="mx-auto grid max-w-6xl gap-12 px-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:px-8">
-        <div className="lp-aparece">
+        <div className="lp-aparece lg:self-center">
           <h2
             id="consulta-titulo"
             className="font-display text-4xl leading-[1.05] tracking-[-0.02em] text-ink sm:text-5xl"
           >
             Consulta tu barrio
           </h2>
-          <p className="mt-4 max-w-md text-[17px] leading-relaxed text-body">Sin registro.</p>
-
           <form onSubmit={consultar} className="mt-8 max-w-md space-y-5" noValidate>
             <div className="space-y-1.5">
               <Label htmlFor="barrio" className="text-sm font-medium text-ink">
                 Barrio
               </Label>
-              <div className="relative">
-                <select
-                  id="barrio"
-                  name="barrio"
-                  value={barrio}
-                  onChange={(e) => {
-                    setBarrio(e.target.value);
-                    if (error) setError("");
-                  }}
-                  aria-invalid={error.startsWith("Elige") ? true : undefined}
-                  className="h-12 w-full appearance-none border border-input bg-canvas py-2 pl-3 pr-10 text-[15px] text-ink focus-visible:border-ink focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-ring aria-invalid:border-destructive"
-                >
-                  <option value="">Elige tu barrio</option>
-                  {barrios.map((b) => (
-                    <option key={b.barrio} value={b.barrio}>
-                      {b.barrio}
-                    </option>
-                  ))}
-                </select>
-                <Icon
-                  name="expand_more"
-                  size={20}
-                  className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-mute"
-                />
-              </div>
+              <Select
+                value={barrio}
+                onValueChange={(v) => {
+                  setBarrio(v);
+                  if (error) setError("");
+                }}
+              >
+                <SelectTrigger id="barrio" aria-invalid={error.startsWith("Elige") ? true : undefined}>
+                  <SelectValue placeholder="Elige tu barrio" />
+                </SelectTrigger>
+                <SelectContent>
+                  {barrios.map((b) => {
+                    const tipo = planPorZona.get(b.id_zona)?.tipo_amenaza;
+                    return (
+                      <SelectItem key={b.barrio} value={b.barrio} detalle={tipo ? mayuscula(nombreAmenaza(tipo)) : undefined}>
+                        {b.barrio}
+                      </SelectItem>
+                    );
+                  })}
+                </SelectContent>
+              </Select>
             </div>
 
             <div className="space-y-1.5">
@@ -229,12 +249,24 @@ export function ConsultaYChat({
             </div>
           ) : resultado ? (
             <div className="lp-resultado border border-hairline bg-canvas p-5 sm:p-7">
-              <p className="flex items-center gap-1.5 text-sm text-mute">
-                <Icon name="location_on" size={18} />
-                {resultado.lugar}
-              </p>
+              <div className="flex items-start justify-between gap-3">
+                <p className="flex items-center gap-1.5 text-sm text-mute">
+                  <Icon name="location_on" size={18} />
+                  {resultado.lugar}
+                </p>
+                {centros.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={volverAlMapa}
+                    className="-my-1 flex shrink-0 items-center gap-1 px-1 py-1 text-xs font-semibold text-ink underline decoration-hairline-strong underline-offset-4 hover:decoration-ink focus-visible:outline-2 focus-visible:outline-ring"
+                  >
+                    <Icon name="map" size={16} />
+                    Elegir en el mapa
+                  </button>
+                )}
+              </div>
               <div className="mt-3">
-                <FamiliasPanel plan={resultado.plan} />
+                <FamiliasPanel plan={resultado.plan} maxCanales={2} />
               </div>
               <div className="mt-6 flex flex-wrap gap-2 border-t border-hairline pt-5">
                 <Button asChild>
@@ -257,6 +289,16 @@ export function ConsultaYChat({
                 </Button>
               </div>
             </div>
+          ) : centros.length > 0 ? (
+            <SelectorMapaBarrio
+              centros={centros}
+              validando={validando}
+              onBarrio={(b) => {
+                setBarrio(b);
+                if (error) setError("");
+              }}
+              onConsultar={consultarDesdeMapa}
+            />
           ) : (
             <p className="max-w-sm pt-2 text-sm leading-relaxed text-mute">Elige tu barrio</p>
           )}

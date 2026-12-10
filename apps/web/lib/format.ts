@@ -46,6 +46,11 @@ export function nombreAmenaza(tipo: string): string {
   return NOMBRE_AMENAZA[tipo] ?? tipo.replace(/_/g, " ");
 }
 
+/** "inundación" → "Inundación". */
+export function mayuscula(texto: string): string {
+  return texto.charAt(0).toUpperCase() + texto.slice(1);
+}
+
 /** "amenaza alta +20|15 personas +9" → [{ texto: "Amenaza alta", puntos: "+20" }, …] (factores_top del modelo). */
 export function factoresLegibles(raw: string): { texto: string; puntos: string }[] {
   return (raw || "")

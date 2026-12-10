@@ -218,43 +218,57 @@ export function explicarMedidaCiudadana(
   }
 }
 
+// El saludo inicial de QVAC ya cubre "qué hacer ya" y las líneas de emergencia: las sugerencias van un paso más allá.
+const PREGUNTA_POR_MEDIDA: Record<string, string> = {
+  reubicar: "¿Qué significa que en mi zona se indique reubicar?",
+  mitigar: "¿Qué obras o mejoras vienen para mi zona?",
+  vigilar: "¿Qué vigilan las autoridades en mi zona?",
+  comunicar: "¿Qué avisos oficiales debo seguir en mi zona?",
+};
+
 const SUGERENCIAS_POR_AMENAZA: Record<string, string[]> = {
   inundacion: [
-    "¿Qué hacer antes y durante un aguacero fuerte?",
-    "¿A qué líneas oficiales llamar según mi situación?",
-    "¿Cómo preparar la mochila y la ruta hacia zona alta?",
-    "¿Qué significa el estado reciente de lluvias en mi zona?",
+    "¿Cuándo debo salir de casa si llueve fuerte?",
+    "¿Cómo protejo mi casa antes de las lluvias?",
+    "¿Qué hago si el agua ya entró a la casa?",
+    "¿Cómo ayudo a niños, mayores o personas con discapacidad?",
     "¿Por qué mi zona tiene este nivel de riesgo?",
   ],
   deslizamiento: [
-    "¿Qué grietas o señales de alerta debo vigilar en casa?",
-    "¿A qué líneas oficiales acudir ante riesgo en ladera?",
-    "¿Cómo acordar una ruta de evacuación y punto seguro?",
-    "¿Qué significa el estado reciente de lluvias en mi zona?",
+    "¿Qué grietas o señales indican que debo salir ya?",
+    "¿Cómo reviso muros y taludes después de llover?",
+    "¿Qué hago si escucho crujidos de noche?",
+    "¿Cómo ayudo a niños, mayores o personas con discapacidad?",
     "¿Por qué mi zona tiene este nivel de riesgo?",
   ],
   incendio_forestal: [
-    "¿Cómo proteger mi casa del humo y la maleza seca?",
-    "¿A quién reportar un foco de incendio o quema?",
-    "¿Qué incluir en el kit familiar de prevención?",
+    "¿Cómo limpio la maleza seca sin riesgo?",
+    "¿A quién reporto humo o una quema cerca?",
+    "¿Qué hago si el humo llega a mi casa?",
+    "¿Cómo ayudo a niños, mayores o personas con discapacidad?",
     "¿Por qué mi zona está en seguimiento preventivo?",
   ],
 };
 
 const SUGERENCIAS_GENERALES = [
-  "¿Qué tres acciones podemos hacer hoy en casa?",
-  "¿Cuáles son los canales oficiales verificados?",
-  "¿Cómo armar un plan familiar de emergencia?",
+  "¿Cómo armamos un plan familiar de emergencia?",
+  "¿Qué debe llevar la mochila de emergencia?",
+  "¿Dónde veo alertas de lluvia confiables?",
   "¿Por qué mi zona tiene este nivel de riesgo?",
 ];
 
-/** Devuelve hasta `max` preguntas de seguimiento relevantes que la familia aún no haya hecho. */
+/**
+ * Devuelve hasta `max` preguntas de seguimiento útiles que la familia aún no haya hecho:
+ * primero la medida de su zona (si se conoce), luego las de su amenaza y al final las generales.
+ */
 export function sugerenciasSeguimiento(
   tipoAmenaza: string,
   yaPreguntadas: string[] = [],
   max = 3,
+  medida?: string,
 ): string[] {
   const usadas = new Set(yaPreguntadas.map((p) => p.trim().toLowerCase()));
-  const base = SUGERENCIAS_POR_AMENAZA[tipoAmenaza] ?? SUGERENCIAS_GENERALES;
-  return base.filter((s) => !usadas.has(s.toLowerCase())).slice(0, max);
+  const deMedida = medida && PREGUNTA_POR_MEDIDA[medida] ? [PREGUNTA_POR_MEDIDA[medida]] : [];
+  const base = [...deMedida, ...(SUGERENCIAS_POR_AMENAZA[tipoAmenaza] ?? []), ...SUGERENCIAS_GENERALES];
+  return [...new Set(base)].filter((s) => !usadas.has(s.toLowerCase())).slice(0, max);
 }

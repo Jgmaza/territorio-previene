@@ -7,9 +7,10 @@ import { MarkdownMessage } from "@/components/MarkdownMessage";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
-import { nombreAmenaza } from "@/lib/format";
-import { accionesPreparacion, type CanalOficial, type NivelZonaCiudadano } from "@/lib/familiasView";
+import { mayuscula, nombreAmenaza } from "@/lib/format";
+import type { NivelZonaCiudadano } from "@/lib/familiasView";
 import {
   etiquetaLugarZona,
   normalizarCedula,
@@ -42,16 +43,11 @@ interface MensajeChat {
   source?: string;
 }
 
-const NIVEL_STYLE: Record<
-  NivelZonaCiudadano,
-  { barra: string; punto: string; label: string }
-> = {
-  alto: { barra: "border-riesgo-critico", punto: "bg-riesgo-critico", label: "Riesgo alto en tu zona" },
-  medio: { barra: "border-riesgo-medio", punto: "bg-riesgo-medio", label: "Riesgo medio: toma precauciones" },
-  bajo: { barra: "border-riesgo-bajo", punto: "bg-riesgo-bajo", label: "Riesgo bajo: en seguimiento" },
+const NIVEL_STYLE: Record<NivelZonaCiudadano, { punto: string; label: string }> = {
+  alto: { punto: "bg-riesgo-critico", label: "Riesgo alto en tu zona" },
+  medio: { punto: "bg-riesgo-medio", label: "Riesgo medio: toma precauciones" },
+  bajo: { punto: "bg-riesgo-bajo", label: "Riesgo bajo: en seguimiento" },
 };
-
-const QUICK_PROMPTS_INICIALES = ["¿Qué hacer ahora?", "Canales oficiales", "Ruta segura"];
 
 const PASOS_DIAGNOSTICO = [
   "Cargando contexto agregado de tu zona (Ley 1581)",
@@ -68,14 +64,12 @@ function textoFuente(source?: string): string {
 export function ChatFamilias({
   zonas,
   barrios,
-  canales,
   zonaInicialId,
   lugarInicial,
   vinculoInicial,
 }: {
   zonas: ZonaCiudadana[];
   barrios: { barrio: string; id_zona: string }[];
-  canales: CanalOficial[];
   zonaInicialId?: string;
   lugarInicial?: string;
   vinculoInicial?: VinculoCiudadano;
@@ -272,22 +266,15 @@ export function ChatFamilias({
     [mensajes],
   );
 
-  const chips = useMemo(() => {
-    if (!zonaActiva) return QUICK_PROMPTS_INICIALES;
-    if (preguntasUsuario.length === 0) return QUICK_PROMPTS_INICIALES;
-    const dinamicas = sugerenciasSeguimiento(zonaActiva.tipo_amenaza, preguntasUsuario, 3);
-    return dinamicas.length > 0 ? dinamicas : QUICK_PROMPTS_INICIALES;
-  }, [zonaActiva, preguntasUsuario]);
-
-  const canalesZona = useMemo(() => {
-    if (!zonaActiva) return [];
-    return canales
-      .filter((c) => c.verificado && (c.amenazas.includes("todas") || c.amenazas.includes(zonaActiva.tipo_amenaza)))
-      .slice(0, 5);
-  }, [canales, zonaActiva]);
+  // Sugerencias de seguimiento desde el inicio: la medida de la zona y su amenaza, sin repetir lo ya preguntado.
+  const chips = useMemo(
+    () =>
+      zonaActiva ? sugerenciasSeguimiento(zonaActiva.tipo_amenaza, preguntasUsuario, 3, zonaActiva.medida) : [],
+    [zonaActiva, preguntasUsuario],
+  );
 
   const style = zonaActiva ? NIVEL_STYLE[zonaActiva.nivel] : null;
-  const acciones = zonaActiva ? accionesPreparacion(zonaActiva.tipo_amenaza) : [];
+  const verConsulta = !zonaActiva || mostrarConsulta;
 
   return (
     <div className="tema-bn flex min-h-dvh flex-col bg-canvas text-ink">
@@ -320,48 +307,42 @@ export function ChatFamilias({
         </div>
       </header>
 
-      <main id="contenido" className="flex-1 py-12 lg:py-20">
-        <div className="mx-auto grid max-w-6xl gap-12 px-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:px-8">
-          {/* Columna izquierda (5fr): mismo estilo editorial de "Pregúntale a QVAC" + resumen de la zona */}
-          <div>
-            <h1 className="font-display text-4xl leading-[1.05] tracking-[-0.02em] text-ink sm:text-5xl">
-              Pregúntale a QVAC
-            </h1>
-            <p className="mt-4 max-w-md text-sm leading-relaxed text-body">
-              IA local: explica, no decide, y solo recomienda canales verificados. En una emergencia, llama al{" "}
-              <strong className="font-semibold text-ink">123</strong>.
-            </p>
+      <main id="contenido" className="flex-1 py-6 lg:py-10">
+        {!verConsulta && <h1 className="sr-only">Pregúntale a QVAC</h1>}
+        <div className="mx-auto w-full max-w-3xl px-5 lg:px-8">
+          {verConsulta ? (
+            <div className="mx-auto max-w-md py-6 lg:py-10">
+              <h1 className="font-display text-4xl leading-[1.05] tracking-[-0.02em] text-ink sm:text-5xl">
+                Pregúntale a QVAC
+              </h1>
+              <p className="mt-3 text-sm leading-relaxed text-body">Elige tu barrio para empezar la conversación.</p>
 
-            {(!zonaActiva || mostrarConsulta) ? (
-              <form onSubmit={consultarZona} className="mt-8 max-w-md space-y-5 border-t border-hairline pt-6" noValidate>
+              <form onSubmit={consultarZona} className="mt-8 space-y-5" noValidate>
                 <div className="space-y-1.5">
                   <Label htmlFor="qvac-barrio" className="text-sm font-medium text-ink">
                     Barrio
                   </Label>
-                  <div className="relative">
-                    <select
-                      id="qvac-barrio"
-                      name="barrio"
-                      value={barrio}
-                      onChange={(e) => {
-                        setBarrio(e.target.value);
-                        if (errorForm) setErrorForm("");
-                      }}
-                      className="h-12 w-full appearance-none border border-input bg-canvas py-2 pl-3 pr-10 text-[15px] text-ink focus-visible:border-ink focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-ring"
-                    >
-                      <option value="">Elige tu barrio</option>
-                      {barrios.map((b) => (
-                        <option key={b.barrio} value={b.barrio}>
-                          {b.barrio}
-                        </option>
-                      ))}
-                    </select>
-                    <Icon
-                      name="expand_more"
-                      size={20}
-                      className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-mute"
-                    />
-                  </div>
+                  <Select
+                    value={barrio}
+                    onValueChange={(v) => {
+                      setBarrio(v);
+                      if (errorForm) setErrorForm("");
+                    }}
+                  >
+                    <SelectTrigger id="qvac-barrio">
+                      <SelectValue placeholder="Elige tu barrio" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {barrios.map((b) => {
+                        const tipo = zonaPorId.get(b.id_zona)?.tipo_amenaza;
+                        return (
+                          <SelectItem key={b.barrio} value={b.barrio} detalle={tipo ? mayuscula(nombreAmenaza(tipo)) : undefined}>
+                            {b.barrio}
+                          </SelectItem>
+                        );
+                      })}
+                    </SelectContent>
+                  </Select>
                 </div>
 
                 <div className="space-y-1.5">
@@ -408,94 +389,38 @@ export function ChatFamilias({
                   )}
                 </div>
               </form>
-            ) : (
-              style && (
-                <div className="mt-8 space-y-5 border-t border-hairline pt-6 text-sm">
-                  <p className="flex items-center gap-1.5 text-sm text-mute">
-                    <Icon name="location_on" size={18} />
-                    {lugarActivo}
-                  </p>
-
-                  <div className={`border-l-4 bg-canvas-soft py-3 pl-4 pr-3 ${style.barra}`}>
-                    <p className="flex items-center gap-2 font-display text-lg leading-tight text-ink">
-                      <span className={`size-2.5 shrink-0 rounded-full ${style.punto}`} aria-hidden />
-                      {style.label}
-                    </p>
-                    <p className="mt-1.5 text-sm text-body">
-                      Amenaza principal:{" "}
-                      <span className="font-semibold text-ink">{nombreAmenaza(zonaActiva.tipo_amenaza)}</span>. Acción de
-                      la autoridad: <span className="font-semibold text-ink">{zonaActiva.medida}</span>.
-                    </p>
-                  </div>
-
-                  <div>
-                    <h2 className="text-sm font-semibold text-ink">Tres cosas que puedes hacer hoy</h2>
-                    <ol className="mt-2 space-y-2">
-                      {acciones.map((acc, i) => (
-                        <li key={acc} className="flex gap-3 text-sm leading-relaxed text-body">
-                          <span className="cifra flex size-6 shrink-0 items-center justify-center bg-primary-pale text-xs font-semibold text-ink-deep">
-                            {i + 1}
-                          </span>
-                          <span className="pt-0.5">{acc}</span>
-                        </li>
-                      ))}
-                    </ol>
-                  </div>
-
-                  <div>
-                    <h2 className="text-sm font-semibold text-ink">Canales oficiales verificados</h2>
-                    <ul className="mt-2 divide-y divide-hairline border border-hairline">
-                      {canalesZona.map((c) => (
-                        <li key={c.id} className="flex items-start gap-3 px-3 py-2.5">
-                          <Icon name="call" size={18} className="mt-0.5 text-mute" />
-                          <div className="min-w-0 flex-1">
-                            <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
-                              <span className="text-sm font-semibold text-ink">{c.nombre}</span>
-                              <span className="cifra font-display text-base text-ink">{c.contacto}</span>
-                            </div>
-                            <p className="mt-0.5 text-xs leading-relaxed text-mute">{c.para_que}</p>
-                          </div>
-                        </li>
-                      ))}
-                    </ul>
-                    <p className="mt-2 flex items-center gap-1.5 text-xs text-mute">
-                      <Icon name="visibility_off" size={14} />
-                      Consulta anónima (Ley 1581). No se muestran predios individuales ni datos de vecinos.
-                    </p>
-                  </div>
-                </div>
-              )
-            )}
-          </div>
-
-          {/* Columna derecha (7fr): mismo contenedor y geometría de QvacDrawer */}
-          <div className="h-[600px] overflow-hidden border border-hairline bg-canvas lg:h-[640px]">
-            {zonaActiva ? (
-              <aside className="flex h-full flex-col bg-canvas text-ink" aria-label="Asistente QVAC">
-                <div className="flex items-center justify-between gap-2 border-b border-hairline px-5 py-3">
+            </div>
+          ) : (
+            zonaActiva &&
+            style && (
+              <aside
+                className="flex h-[calc(100dvh-10rem)] max-h-[820px] min-h-[520px] flex-col border border-hairline bg-canvas text-ink lg:h-[calc(100dvh-12rem)]"
+                aria-label="Asistente QVAC"
+              >
+                <div className="flex items-center justify-between gap-3 border-b border-hairline px-5 py-3">
                   <div className="flex min-w-0 items-center gap-2.5">
                     <span className="flex size-8 shrink-0 items-center justify-center bg-ink text-white" aria-hidden>
                       <Icon name="neurology" size={18} />
                     </span>
                     <div className="min-w-0">
-                      <h2 className="text-sm font-semibold leading-tight">QVAC IA</h2>
+                      <p className="text-sm font-semibold leading-tight">QVAC IA</p>
                       <p className="flex items-center gap-1.5 text-xs text-mute">
                         <span className="live-dot size-1.5" aria-hidden />
-                        En línea, IA local (Fabric)
+                        En línea, IA local
                       </p>
                     </div>
                   </div>
+                  <p
+                    className="flex min-w-0 items-center gap-2 border border-hairline px-2.5 py-1.5 text-xs text-body"
+                    title={style.label}
+                  >
+                    <span className={`size-2 shrink-0 rounded-full ${style.punto}`} aria-hidden />
+                    <span className="truncate">{lugarActivo}</span>
+                    <span className="sr-only">. {style.label}</span>
+                  </p>
                 </div>
 
-                <div className="min-h-0 flex-1 space-y-4 overflow-auto overscroll-contain px-5 py-4">
-                  <div className="flex items-center justify-between gap-3 border border-hairline bg-canvas-soft px-3.5 py-2.5">
-                    <div className="min-w-0">
-                      <p className="text-xs text-mute">Contexto activo</p>
-                      <p className="id-mono truncate text-[13px] font-medium text-ink">Zona {zonaActiva.id_zona}</p>
-                    </div>
-                    <span className="shrink-0 text-xs font-semibold text-ink">Familias</span>
-                  </div>
-
+                <div className="min-h-0 flex-1 space-y-4 overflow-auto overscroll-contain px-5 py-5">
                   {cargandoInicial ? (
                     <div className="border border-hairline bg-canvas-soft p-5" role="status" aria-label="Preparando orientación de QVAC">
                       <p className="font-display text-xl text-ink">Preparando el diagnóstico de tu zona</p>
@@ -569,21 +494,23 @@ export function ChatFamilias({
                 </div>
 
                 <div className="space-y-2.5 border-t border-hairline px-5 py-3">
-                  <div className="flex flex-wrap gap-1.5">
-                    {chips.map((chip) => (
-                      <Button
-                        key={chip}
-                        type="button"
-                        variant="outline"
-                        size="xs"
-                        onClick={() => send(chip)}
-                        disabled={cargandoInicial || loading}
-                        className="font-medium text-body"
-                      >
-                        {chip}
-                      </Button>
-                    ))}
-                  </div>
+                  {chips.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5" aria-label="Preguntas sugeridas" role="group">
+                      {chips.map((chip) => (
+                        <Button
+                          key={chip}
+                          type="button"
+                          variant="outline"
+                          size="xs"
+                          onClick={() => send(chip)}
+                          disabled={cargandoInicial || loading}
+                          className="h-auto min-h-7 whitespace-normal py-1 text-left font-medium leading-snug text-body hover:text-ink"
+                        >
+                          {chip}
+                        </Button>
+                      ))}
+                    </div>
+                  )}
                   <form
                     onSubmit={(e) => {
                       e.preventDefault();
@@ -600,7 +527,7 @@ export function ChatFamilias({
                         if (e.key === "Enter" && e.nativeEvent.isComposing) e.preventDefault();
                       }}
                       onChange={(e) => setQuestion(e.target.value)}
-                      placeholder="Pregunta sobre esta zona o visita…"
+                      placeholder="Escribe tu pregunta sobre tu zona…"
                       aria-label="Tu pregunta para QVAC"
                     />
                     <Button
@@ -613,14 +540,14 @@ export function ChatFamilias({
                       <Icon name="arrow_upward" size={20} />
                     </Button>
                   </form>
+                  <p className="text-[11px] leading-relaxed text-mute">
+                    QVAC orienta, no decide. En una emergencia llama al{" "}
+                    <strong className="font-semibold text-ink">123</strong>.
+                  </p>
                 </div>
               </aside>
-            ) : (
-              <div className="flex h-full items-center justify-center px-6 text-center text-sm text-mute">
-                Elige tu barrio o ingresa la cédula del propietario para iniciar la conversación con QVAC.
-              </div>
-            )}
-          </div>
+            )
+          )}
         </div>
       </main>
 
