@@ -18,7 +18,7 @@ Abre http://localhost:3000
 Estáticos en `public/data/`:
 
 - `zonas_amenaza.geojson` (sample)
-- `riesgo_inmuebles.csv` / `plan_zonas.csv` / `score_meta.json` (generados por `packages/risk-engine/score.py`). `score_meta.json` trae los indicadores globales: inmuebles y personas por nivel, menores de 5 / adultos mayores / discapacidad en crítico, meta de reducción y costo del plan.
+- `riesgo_inmuebles.csv` / `plan_zonas.csv` / `score_meta.json` (generados por `packages/risk-engine/score.py`). `score_meta.json` trae los indicadores globales: inmuebles y personas por nivel antes y después del plan; menores de 5, adultos mayores y personas con discapacidad en crítico y cuántos salen de crítico; inmuebles y personas que bajan de nivel; construcciones nuevas detectadas, y costo del plan.
 
 Copia espejo en `../../data/derived/`.
 

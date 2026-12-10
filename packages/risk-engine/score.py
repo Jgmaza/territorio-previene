@@ -230,8 +230,14 @@ def plan_zonas(df: pd.DataFrame, costos: dict[str, float]) -> pd.DataFrame:
         costo_visitas = float(n.get("vigilar", 0) * costos[COSTO_VISITA])
         costo_no_actuar = float(len(crit_alto) * costos[COSTO_REUBICAR])
         bajan = crit[~crit["nivel_despues"].eq("critico")]
+        bajan_nivel = g[g["nivel_despues"].ne(g["nivel"])]  # cualquier nivel (crítico→alto, alto→medio, …)
+        personas = g.groupby("medida")["num_personas"].sum()
         antes, despues = g["puntaje"].sum(), g["puntaje_despues"].sum()
-        mix = ", ".join(f"{m} {int(n[m])}" for m in MEDIDAS if n.get(m, 0))
+        mix = ", ".join(f"{m} {int(n[m])} ({int(personas[m])} personas)" for m in MEDIDAS if n.get(m, 0))
+        meta = f"Meta: {len(bajan_nivel)} inmuebles ({int(bajan_nivel['num_personas'].sum())} personas) bajan de nivel"
+        if len(bajan):
+            meta += (f"; {len(bajan)} salen de crítico ({int(bajan['num_personas'].sum())} personas, "
+                     f"{_vulnerables(bajan)} menores/mayores/discapacidad)")
         filas.append({
             "id_zona": zid,
             "tipo_amenaza": g["tipo_amenaza"].mode().iat[0],
@@ -251,9 +257,12 @@ def plan_zonas(df: pd.DataFrame, costos: dict[str, float]) -> pd.DataFrame:
             "n_mitigar": int(n.get("mitigar", 0)),
             "n_vigilar": int(n.get("vigilar", 0)),
             "n_comunicar": int(n.get("comunicar", 0)),
+            **{f"personas_{m}": int(personas.get(m, 0)) for m in MEDIDAS},
             "meta_reduccion_criticos": len(bajan),
             "meta_reduccion_personas": int(bajan["num_personas"].sum()),
             "meta_reduccion_vulnerables": _vulnerables(bajan),
+            "inmuebles_bajan_nivel": len(bajan_nivel),
+            "personas_bajan_nivel": int(bajan_nivel["num_personas"].sum()),
             "puntaje_promedio_despues": round(float(g["puntaje_despues"].mean()), 1),
             "reduccion_riesgo_pct": round(100 * (antes - despues) / antes, 1) if antes else 0.0,
             "costo_mitigar_cop": costo_mitigar,
@@ -265,7 +274,7 @@ def plan_zonas(df: pd.DataFrame, costos: dict[str, float]) -> pd.DataFrame:
             "justificacion": (
                 f"{len(crit)} críticos y {int(g['nivel'].eq('alto').sum())} altos de {len(g)} inmuebles "
                 f"({_vulnerables(crit)} menores/mayores/discapacidad en crítico). Medidas por inmueble: {mix}. "
-                f"Regla: {_regla(medida, crit)}"),
+                f"{meta}. Regla: {_regla(medida, crit)}"),
         })
     plan = pd.DataFrame(filas)
     plan = plan.sort_values(["n_criticos", "vulnerables_criticos", "n_altos", "puntaje_promedio"],
@@ -343,6 +352,9 @@ def validar(riesgo: pd.DataFrame, plan: pd.DataFrame, n_clean: int) -> None:
     assert set(plan["id_zona"]) == set(riesgo["id_zona"]), "zona sin plan"
     assert plan["medida"].isin(MEDIDAS).all() and plan["orden"].is_unique
     assert (plan["meta_reduccion_criticos"] <= plan["n_criticos"]).all()
+    assert (plan[[f"personas_{m}" for m in MEDIDAS]].sum(axis=1) == plan["n_personas"]).all(), \
+        "personas por medida no suman las de la zona"
+    assert (plan["inmuebles_bajan_nivel"] >= plan["meta_reduccion_criticos"]).all()
 
 
 def score(clean_dir: Path = DEFAULT_CLEAN, out_dirs: list[Path] | None = None) -> dict:
@@ -358,7 +370,12 @@ def score(clean_dir: Path = DEFAULT_CLEAN, out_dirs: list[Path] | None = None) -
     riesgo = df[COLUMNAS_RIESGO]
     validar(riesgo, plan, len(df))
 
+    niveles = [n for _, n in CORTES]
     crit = df[df["nivel"].eq("critico")]
+    salen = crit[crit["nivel_despues"].ne("critico")]
+    bajan = df[df["nivel_despues"].ne(df["nivel"])]
+    reubicado = df["medida"].eq("reubicar")
+    quedan = df[~reubicado]  # los reubicados dejan el territorio: se cuentan aparte, no como "bajo"
     resumen = {
         "model_version": MODEL_VERSION,
         "formula": "100 · Amenaza × (W_FISICA · Vul_física + W_SOCIAL · Vul_social) × Exposición",
@@ -374,7 +391,22 @@ def score(clean_dir: Path = DEFAULT_CLEAN, out_dirs: list[Path] | None = None) -
             "medidas_por_inmueble": df["medida"].value_counts().reindex(MEDIDAS, fill_value=0).to_dict(),
             "meta_reduccion_criticos": int(plan["meta_reduccion_criticos"].sum()),
             "meta_reduccion_personas": int(plan["meta_reduccion_personas"].sum()),
+            "meta_reduccion_vulnerables": {"menores_5": int(salen["menores_5"].sum()),
+                                           "adultos_mayores": int(salen["adultos_mayores"].sum()),
+                                           "personas_discapacidad": int(salen["personas_discapacidad"].sum()),
+                                           "total": _vulnerables(salen)},
+            "inmuebles_bajan_nivel": len(bajan),
+            "personas_bajan_nivel": int(bajan["num_personas"].sum()),
             "criticos_despues": int(df["nivel_despues"].eq("critico").sum()),
+            "inmuebles_por_nivel_despues": {**quedan["nivel_despues"].value_counts()
+                                              .reindex(niveles, fill_value=0).astype(int).to_dict(),
+                                            "reubicado": int(reubicado.sum())},
+            "personas_por_nivel_despues": {**quedan.groupby("nivel_despues")["num_personas"].sum()
+                                             .reindex(niveles, fill_value=0).astype(int).to_dict(),
+                                           "reubicado": int(df.loc[reubicado, "num_personas"].sum())},
+            "reduccion_riesgo_pct": round(100 * (1 - df["puntaje_despues"].sum() / df["puntaje"].sum()), 1),
+            "construcciones_nuevas": {"detectadas": int(_bool(df["construccion_nueva"]).sum()),
+                                      "sin_visita": int(df["nueva_sin_visita"].sum())},
             "costo_plan_cop": float(plan["costo_plan_cop"].sum()),
             "costo_no_actuar_cop": float(plan["costo_no_actuar_cop"].sum()),
         },
@@ -405,7 +437,8 @@ def main(argv: list[str] | None = None) -> int:
     print(f"  críticos: {ind['criticos']}")
     print(f"  medidas: {ind['medidas_por_inmueble']}")
     print(f"  meta: {ind['meta_reduccion_criticos']} críticos y {ind['meta_reduccion_personas']} personas "
-          f"salen de crítico (quedan {ind['criticos_despues']})")
+          f"salen de crítico (quedan {ind['criticos_despues']}); vulnerables: {ind['meta_reduccion_vulnerables']}")
+    print(f"  bajan de nivel: {ind['inmuebles_bajan_nivel']} inmuebles, {ind['personas_bajan_nivel']} personas")
     return 0
 
 
