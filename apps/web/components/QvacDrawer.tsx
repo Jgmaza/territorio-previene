@@ -4,6 +4,10 @@ import { useState } from "react";
 import { ROLES, type AppRole } from "@/lib/roles";
 import type { SelectionContext } from "@/lib/types";
 import { MarkdownMessage } from "./MarkdownMessage";
+import { Icon } from "./Icon";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const QUICK_PROMPTS: Record<AppRole, string[]> = {
   monitoreo: ["Priorizar esta zona", "Top críticos", "Plan y costos"],
@@ -63,91 +67,99 @@ export function QvacDrawer({
     }
   }
 
-  return (
-    <aside className="flex h-full flex-col justify-between border-l border-[#E5E7EB] bg-white p-5 text-[#111827]">
-      <div className="space-y-4 overflow-auto">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-[#10B981]" />
-            <h2 className="text-base font-bold">
-              {role === "campo" ? "QVAC Campo" : "QVAC IA"}
-            </h2>
-            <span className="rounded-md bg-[#F3F4F6] px-2 py-0.5 text-[11px] font-medium text-[#4B5563]">
-              En línea · Local / Fabric
-            </span>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-md px-2 py-1 text-sm font-semibold text-[#6B7280] hover:bg-[#F3F4F6]"
-            aria-label="Cerrar QVAC"
-          >
-            ×
-          </button>
-        </div>
+  const contexto =
+    selection?.id_inmueble && def.canSeeInmuebles
+      ? `${selection.id_inmueble}, zona ${selection.id_zona}`
+      : `Zona ${selection?.id_zona ?? "ZI-01"}`;
 
-        <div className="flex items-center justify-between rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] px-3.5 py-2.5">
-          <div>
-            <p className="text-[11px] text-[#6B7280]">Contexto activo</p>
-            <p className="text-xs font-semibold text-[#111827]">
-              {selection?.id_inmueble && def.canSeeInmuebles
-                ? `${selection.id_inmueble} · Zona ${selection.id_zona}`
-                : `Zona ${selection?.id_zona ?? "ZI-01"}`}
+  return (
+    <aside className="flex h-full flex-col bg-canvas text-ink" aria-label="Asistente QVAC">
+      <div className="flex items-center justify-between gap-2 border-b border-hairline px-5 py-3">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <span className="flex size-8 shrink-0 items-center justify-center bg-ink text-primary" aria-hidden>
+            <Icon name="neurology" size={18} />
+          </span>
+          <div className="min-w-0">
+            <h2 className="text-sm font-semibold leading-tight">{role === "campo" ? "QVAC Campo" : "QVAC IA"}</h2>
+            <p className="flex items-center gap-1.5 text-xs text-mute">
+              <span className="live-dot size-1.5" aria-hidden />
+              En línea, IA local (Fabric)
             </p>
           </div>
-          <span className="text-xs font-bold text-[#DC2626]">
-            {selection?.inmueble ? `${selection.inmueble.puntaje} pts` : def.label}
+        </div>
+        <Button variant="ghost" size="icon-sm" onClick={onClose} aria-label="Cerrar QVAC">
+          <Icon name="close" size={20} />
+        </Button>
+      </div>
+
+      <div className="min-h-0 flex-1 space-y-4 overflow-auto overscroll-contain px-5 py-4">
+        <div className="flex items-center justify-between gap-3 border border-hairline bg-canvas-soft px-3.5 py-2.5">
+          <div className="min-w-0">
+            <p className="text-xs text-mute">Contexto activo</p>
+            <p className="id-mono truncate text-[13px] font-medium text-ink">{contexto}</p>
+          </div>
+          <span className="shrink-0 text-xs font-semibold text-ink">
+            {selection?.inmueble ? (
+              <span className="cifra flex items-center gap-1.5">
+                <span className="size-2 rounded-full bg-riesgo-critico" aria-hidden />
+                {selection.inmueble.puntaje} pts
+              </span>
+            ) : (
+              def.label
+            )}
           </span>
         </div>
 
         {asked && (
-          <div className="rounded-xl bg-[#111827] px-3.5 py-3 text-xs leading-relaxed text-white">
+          <div className="ml-auto w-fit max-w-[90%] bg-ink px-3.5 py-2.5 text-[13px] leading-relaxed text-white">
             {asked}
           </div>
         )}
 
         {loading && (
-          <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 text-xs text-[#4B5563]">
-            Consultando QVAC…
+          <div className="space-y-2" role="status" aria-label="Consultando QVAC">
+            <Skeleton className="h-3 w-3/4" />
+            <Skeleton className="h-3 w-full" />
+            <Skeleton className="h-3 w-2/3" />
           </div>
         )}
 
         {error && (
-          <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-700">
+          <p role="alert" className="flex items-start gap-2 border-l-[3px] border-negative bg-canvas-soft px-3 py-2.5 text-xs text-negative-deep">
+            <Icon name="error" size={16} />
             {error}
-          </div>
+          </p>
         )}
 
         {advice && (
-          <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 text-[#1F2937]">
+          <div className="border-l-[3px] border-primary pl-3.5 text-ink">
             <MarkdownMessage>{advice}</MarkdownMessage>
-            {source && (
-              <p className="mt-3 text-[10px] font-semibold uppercase tracking-wide text-[#6B7280]">
-                Fuente: {source}
-              </p>
-            )}
+            {source && <p className="mt-3 text-xs text-mute">Fuente: {source}</p>}
           </div>
         )}
 
         {!asked && !advice && (
-          <div className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-4 text-xs leading-relaxed text-[#4B5563]">
-            Selecciona una consulta rápida o escribe tu pregunta para recibir orientación
-            operativa de <strong>QVAC</strong> según tu rol ({def.label}).
-          </div>
+          <p className="text-[13px] leading-relaxed text-body">
+            Elige una consulta rápida o escribe tu pregunta para recibir orientación de QVAC según tu rol (
+            {def.label}).
+          </p>
         )}
       </div>
 
-      <div className="mt-4 space-y-2.5 border-t border-[#F3F4F6] pt-3">
+      <div className="space-y-2.5 border-t border-hairline px-5 py-3">
         <div className="flex flex-wrap gap-1.5">
           {QUICK_PROMPTS[role].map((chip) => (
-            <button
+            <Button
               key={chip}
               type="button"
+              variant="outline"
+              size="xs"
               onClick={() => send(chip)}
-              className="rounded-lg bg-[#F3F4F6] px-2.5 py-1.5 text-[11px] font-medium text-[#374151] hover:bg-[#E5E7EB]"
+              disabled={loading}
+              className="font-medium text-body"
             >
               {chip}
-            </button>
+            </Button>
           ))}
         </div>
         <form
@@ -155,22 +167,18 @@ export function QvacDrawer({
             e.preventDefault();
             send();
           }}
-          className="flex items-center gap-2 rounded-xl border border-[#D1D5DB] bg-white px-2.5 py-1.5"
+          className="flex items-center gap-2"
         >
-          <input
+          <Input
             type="text"
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
-            placeholder="Pregunta sobre esta zona o visita..."
-            className="min-w-0 flex-1 text-xs text-[#111827] outline-none placeholder:text-[#9CA3AF]"
+            placeholder="Pregunta sobre esta zona o visita…"
+            aria-label="Tu pregunta para QVAC"
           />
-          <button
-            type="submit"
-            disabled={loading}
-            className="rounded-lg bg-[#111827] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#1F2937] disabled:opacity-50"
-          >
-            Enviar
-          </button>
+          <Button type="submit" variant="ink" size="icon" disabled={loading} aria-label="Enviar pregunta">
+            <Icon name="arrow_upward" size={20} />
+          </Button>
         </form>
       </div>
     </aside>

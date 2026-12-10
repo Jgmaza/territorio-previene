@@ -1,6 +1,6 @@
 "use client";
 
-import { formatCop } from "@/lib/format";
+import { formatCop, nombreAmenaza } from "@/lib/format";
 import { ordenarPlanesPrioridad, resumenPortafolio } from "@/lib/monitoreoView";
 import type { PlanZona, SelectionContext } from "@/lib/types";
 
@@ -20,35 +20,35 @@ export function MonitoreoPanel({
   return (
     <div className="space-y-3 text-sm">
       <div className="grid grid-cols-2 gap-2">
-        <div className="rounded-lg border border-stone-200 bg-stone-50 p-2.5">
-          <p className="text-[10px] font-semibold uppercase tracking-wide text-stone-500">
+        <div className="border border-hairline bg-canvas-soft p-2.5">
+          <p className="text-[10px] font-semibold text-mute">
             Prevención total
           </p>
-          <p className="mt-0.5 text-sm font-bold text-stone-900">
+          <p className="mt-0.5 text-sm font-bold text-ink">
             {formatCop(resumen.costoPrevencionCop)}
           </p>
         </div>
-        <div className="rounded-lg border border-teal-200 bg-teal-50 p-2.5">
-          <p className="text-[10px] font-semibold uppercase tracking-wide text-teal-800">
+        <div className="border border-primary-neutral bg-primary-pale p-2.5">
+          <p className="text-[10px] font-semibold text-ink-deep">
             Costo oportunidad
           </p>
-          <p className="mt-0.5 text-sm font-bold text-teal-900">
+          <p className="mt-0.5 text-sm font-bold text-ink-deep">
             {formatCop(resumen.costoOportunidadCop)}
           </p>
           {resumen.factorAhorro > 0 && (
-            <p className="text-[10px] font-medium text-teal-700">
+            <p className="text-[10px] font-medium text-ink-deep">
               Ahorro estimado {resumen.factorAhorro}×
             </p>
           )}
         </div>
       </div>
 
-      <div className="rounded-lg border border-stone-200 p-3">
+      <div className="border border-hairline p-3">
         <div className="flex items-center justify-between">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-stone-500">
+          <p className="text-[11px] font-semibold text-mute">
             Plan de zonas prioritarias
           </p>
-          <p className="text-[10px] text-stone-400">
+          <p className="text-[10px] text-mute-soft">
             Meta: -{resumen.metaReduccionCriticos} críticos
           </p>
         </div>
@@ -58,15 +58,15 @@ export function MonitoreoPanel({
               <button
                 type="button"
                 onClick={() => onSelect({ kind: "zona", id_zona: p.id_zona, plan: p })}
-                className="flex w-full items-center justify-between rounded-md px-2 py-1.5 text-left hover:bg-stone-50"
+                className="flex w-full items-center justify-between px-2 py-1.5 text-left hover:bg-canvas-soft"
               >
                 <span>
-                  <span className="font-semibold text-stone-900">#{p.orden} {p.id_zona}</span>{" "}
-                  <span className="text-xs capitalize text-stone-500">
-                    {p.medida} · {p.tipo_amenaza.replace("_", " ")}
+                  <span className="font-semibold text-ink">#{p.orden} {p.id_zona}</span>{" "}
+                  <span className="text-xs capitalize text-mute">
+                    {p.medida}, {nombreAmenaza(p.tipo_amenaza)}
                   </span>
                 </span>
-                <span className="text-xs font-medium text-red-700">
+                <span className="text-xs font-medium text-negative-deep">
                   {p.n_criticos} crít.
                 </span>
               </button>

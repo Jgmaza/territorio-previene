@@ -7,7 +7,7 @@ import {
   filtrarInmueblesCampo,
   type FiltroCampo,
 } from "@/lib/campoFiltros";
-import { levelLabel } from "@/lib/format";
+import { levelLabel, nombreAmenaza } from "@/lib/format";
 import type { PlanZona, RiesgoInmueble, SelectionContext } from "@/lib/types";
 import { estadoGuardado, type EstadoVisita } from "@/lib/visitas";
 
@@ -65,29 +65,29 @@ export function ColaVisitas({
   return (
     <div className="space-y-3 text-sm">
       {alertaTop && (
-        <div className="rounded-lg border border-red-200 bg-red-50 p-3">
+        <div className="border border-hairline bg-[#fde8e8] p-3">
           <div className="flex items-center justify-between gap-2">
-            <p className="text-[11px] font-semibold uppercase tracking-wide text-red-800">
-              Alerta brigada · {alertaTop.id}
+            <p className="text-[11px] font-semibold text-negative-deep">
+              Alerta de brigada {alertaTop.id}
             </p>
-            <span className="rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-semibold text-red-800">
+            <span className="bg-[#fde8e8] px-2 py-0.5 text-[10px] font-semibold text-negative-deep">
               Orden #{alertaTop.orden}
             </span>
           </div>
-          <p className="mt-1 text-xs font-medium text-red-950">
-            Zona {alertaTop.id_zona} · {alertaTop.tipo_amenaza.replace("_", " ")} ({alertaTop.n_criticos} críticos)
+          <p className="mt-1 text-xs font-medium text-negative-deep">
+            Zona {alertaTop.id_zona}, {nombreAmenaza(alertaTop.tipo_amenaza)} ({alertaTop.n_criticos} críticos)
           </p>
-          <p className="mt-0.5 text-[11px] text-red-800">
-            Plan L1: <span className="capitalize">{alertaTop.medida}</span> · {resumen.criticosSinVisita} críticos sin visita
+          <p className="mt-0.5 text-[11px] text-negative-deep">
+            Plan L1: <span className="capitalize">{alertaTop.medida}</span>, {resumen.criticosSinVisita} críticos sin visita
           </p>
         </div>
       )}
 
-      <div className="rounded-lg border border-stone-200 p-3">
+      <div className="border border-hairline p-3">
         <div className="flex items-center justify-between">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-stone-500">Siguientes visitas</p>
-          <p className="text-[10px] text-stone-400">
-            {resumen.realizadas} hechas · {resumen.pendientes} pendientes
+          <p className="text-[11px] font-semibold text-mute">Siguientes visitas</p>
+          <p className="text-[10px] text-mute-soft">
+            {resumen.realizadas} hechas, {resumen.pendientes} pendientes
           </p>
         </div>
 
@@ -98,10 +98,10 @@ export function ColaVisitas({
                 key={f.id}
                 type="button"
                 onClick={() => onFiltroChange(f.id)}
-                className={`rounded-md px-2 py-1 text-[11px] font-medium ${
+                className={`px-2 py-1 text-[11px] font-medium ${
                   filtro === f.id
-                    ? "bg-teal-800 text-white"
-                    : "bg-stone-100 text-stone-700 hover:bg-stone-200"
+                    ? "bg-ink-deep text-white"
+                    : "bg-hairline text-body hover:bg-hairline"
                 }`}
               >
                 {f.label}
@@ -124,22 +124,22 @@ export function ColaVisitas({
                     inmueble: i,
                   })
                 }
-                className="flex w-full items-center justify-between rounded-md px-2 py-1.5 text-left hover:bg-stone-50"
+                className="flex w-full items-center justify-between px-2 py-1.5 text-left hover:bg-canvas-soft"
               >
                 <span>
                   <span className="font-medium">{i.id_inmueble}</span>{" "}
-                  <span className="text-stone-500">
-                    {i.id_zona} · {i.barrio}
+                  <span className="text-mute">
+                    {i.id_zona}, {i.barrio}
                   </span>
                 </span>
-                <span className="text-xs text-stone-600">
-                  {levelLabel(i.nivel)} · {i.puntaje}
+                <span className="text-xs text-body">
+                  {levelLabel(i.nivel)}, {i.puntaje}
                 </span>
               </button>
             </li>
           ))}
           {visibles.length === 0 && (
-            <li className="py-2 text-center text-xs text-stone-400">
+            <li className="py-2 text-center text-xs text-mute-soft">
               No hay predios para este filtro.
             </li>
           )}

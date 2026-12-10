@@ -12,6 +12,11 @@ import {
   type EstadoVisita,
   type VisitaLocal,
 } from "@/lib/visitas";
+import { Icon } from "./Icon";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 
 /**
  * Reservado para la capa 2 (QVAC SDK en el dispositivo, docs/QVAC_SDK_PLAN.md). No se usa el dictado del
@@ -19,28 +24,14 @@ import {
  */
 function AvisoCapa2({ id, children }: { id: string; children: React.ReactNode }) {
   return (
-    <p id={id} role="status" className="rounded-md border border-stone-200 bg-white px-2.5 py-2 text-[11px] leading-relaxed text-stone-600">
+    <p id={id} role="status" className="border-l-[3px] border-hairline-strong bg-canvas-soft px-3 py-2.5 text-xs leading-relaxed text-body">
       {children}
     </p>
   );
 }
 
-function IconoMic() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
-      <rect x="9" y="3" width="6" height="11" rx="3" />
-      <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
-    </svg>
-  );
-}
-
-function IconoVisor() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <path d="M4 8h3l2-3h6l2 3h3v11H4z" />
-      <circle cx="12" cy="13" r="3.5" />
-    </svg>
-  );
+function EtiquetaCapa2() {
+  return <span className="bg-canvas-warm px-1.5 py-0.5 text-[11px] font-semibold text-body">Capa 2</span>;
 }
 
 const ESTADOS: { id: EstadoVisita; label: string }[] = [
@@ -82,66 +73,84 @@ export function VisitaCampo({
   const progreso = progresoChecklist(v, items);
 
   return (
-    <div className="space-y-3 rounded-lg border border-stone-200 p-3 text-sm">
-      <div className="flex items-center justify-between">
-        <p className="text-[11px] font-semibold uppercase tracking-wide text-stone-500">
-          Visita · {progreso.completados}/{progreso.total}
+    <section className="space-y-4 text-sm" aria-labelledby={`visita-${idInmueble}`}>
+      <div className="flex items-baseline justify-between gap-3">
+        <h3 id={`visita-${idInmueble}`} className="text-sm font-semibold text-ink">
+          Visita{" "}
+          <span className="cifra font-normal text-mute">
+            {progreso.completados} de {progreso.total} revisados
+          </span>
+        </h3>
+        <p className="flex items-center gap-1 text-xs text-mute">
+          <Icon name="smartphone" size={14} />
+          Guardada en este dispositivo
         </p>
-        <p className="text-[10px] text-stone-400">Guardada en este dispositivo</p>
       </div>
 
-      <div className="flex gap-1" role="radiogroup" aria-label="Estado de la visita">
-        {ESTADOS.map((e) => (
-          <button
-            key={e.id}
-            type="button"
-            role="radio"
-            aria-checked={v.estado === e.id}
-            onClick={() => cambiar({ ...v, estado: e.id })}
-            className={`flex-1 rounded-md border px-2 py-1.5 text-xs font-medium ${
-              v.estado === e.id
-                ? e.id === "no_se_pudo"
-                  ? "border-amber-700 bg-amber-600 text-white"
-                  : "border-teal-700 bg-teal-700 text-white"
-                : "border-stone-300 text-stone-700 hover:bg-stone-50"
-            }`}
-          >
-            {e.label}
-          </button>
-        ))}
+      <div className="h-1 bg-hairline" aria-hidden>
+        <div
+          className="h-full bg-ink-deep transition-[width]"
+          style={{ width: `${progreso.total ? (progreso.completados / progreso.total) * 100 : 0}%` }}
+        />
+      </div>
+
+      <div className="grid grid-cols-3 border border-hairline-strong" role="radiogroup" aria-label="Estado de la visita">
+        {ESTADOS.map((e, i) => {
+          const activo = v.estado === e.id;
+          return (
+            <button
+              key={e.id}
+              type="button"
+              role="radio"
+              aria-checked={activo}
+              onClick={() => cambiar({ ...v, estado: e.id })}
+              className={`h-10 px-2 text-xs font-semibold transition-colors ${i > 0 ? "border-l border-hairline-strong" : ""} ${
+                activo
+                  ? e.id === "no_se_pudo"
+                    ? "bg-warning text-warning-content"
+                    : e.id === "realizada"
+                      ? "bg-primary text-ink-deep"
+                      : "bg-ink text-white"
+                  : "bg-canvas text-body hover:bg-canvas-soft"
+              }`}
+            >
+              {e.label}
+            </button>
+          );
+        })}
       </div>
 
       {v.estado === "no_se_pudo" && (
-        <div className="space-y-2 rounded-md border border-amber-200 bg-amber-50 p-2.5">
-          <p className="text-[11px] font-semibold text-amber-900">Motivo de predio sin acceso</p>
+        <div className="space-y-2.5 border-l-[3px] border-warning bg-canvas-soft p-3">
+          <p className="text-xs font-semibold text-warning-content">Motivo de predio sin acceso</p>
           <div className="flex flex-wrap gap-1.5">
             {MOTIVOS_SIN_ACCESO.map((motivo) => (
-              <button
+              <Button
                 key={motivo}
                 type="button"
+                size="xs"
+                variant={v.motivoSinAcceso === motivo ? "ink" : "outline"}
                 onClick={() => cambiar({ ...v, motivoSinAcceso: motivo })}
-                className={`rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${
-                  v.motivoSinAcceso === motivo
-                    ? "border-amber-700 bg-amber-700 text-white"
-                    : "border-amber-300 bg-white text-amber-900 hover:bg-amber-100"
-                }`}
+                aria-pressed={v.motivoSinAcceso === motivo}
+                className="font-medium"
               >
                 {motivo}
-              </button>
+              </Button>
             ))}
           </div>
-          <input
+          <Input
             type="text"
             value={v.motivoSinAcceso ?? ""}
             maxLength={120}
             placeholder="Otro motivo (sin datos personales)…"
+            aria-label="Otro motivo"
             onChange={(e) => cambiar({ ...v, motivoSinAcceso: e.target.value })}
-            className="w-full rounded border border-amber-300 bg-white px-2 py-1 text-xs text-stone-800"
+            className="h-9"
           />
         </div>
       )}
 
-      <ul className="space-y-1.5">
+      <ul className="divide-y divide-hairline border-y border-hairline">
         {items.map((it) => {
           const a = v.checklist[it.id] ?? null;
           return (
@@ -149,53 +158,57 @@ export function VisitaCampo({
               <button
                 type="button"
                 onClick={() => cambiar({ ...v, checklist: { ...v.checklist, [it.id]: cicla(a) } })}
-                className="flex w-full items-start gap-2 text-left"
+                className="flex w-full items-start gap-3 py-2.5 text-left transition-colors hover:bg-canvas-soft"
                 aria-label={`${it.label}: ${a === true ? "cumple" : a === false ? "problema" : "sin revisar"}`}
               >
                 <span
-                  className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded border text-xs font-bold ${
+                  className={`mt-px flex size-5 shrink-0 items-center justify-center border ${
                     a === true
-                      ? "border-teal-700 bg-teal-700 text-white"
+                      ? "border-ink-deep bg-primary text-ink-deep"
                       : a === false
-                        ? "border-red-600 bg-red-600 text-white"
-                        : "border-stone-300 text-transparent"
+                        ? "border-negative bg-negative text-white"
+                        : "border-hairline-strong bg-canvas text-transparent"
                   }`}
+                  aria-hidden
                 >
-                  {a === false ? "!" : "✓"}
+                  <Icon name={a === false ? "priority_high" : "check"} size={16} />
                 </span>
-                <span className="text-stone-800">{it.label}</span>
+                <span className="text-ink">{it.label}</span>
               </button>
             </li>
           );
         })}
       </ul>
-      <p className="text-[10px] text-stone-400">Toca para marcar: ✓ cumple · ! problema · vacío sin revisar</p>
+      <p className="text-xs text-mute">Toca para marcar: cumple, problema o sin revisar.</p>
 
-      <div className="flex items-center justify-between rounded-md border border-stone-200 bg-stone-50 px-2.5 py-2">
+      <div className="flex items-center justify-between gap-3 border border-hairline px-3 py-2.5">
         <div>
-          <p className="text-xs font-medium text-stone-800">
-            Evidencia fotográfica ({v.fotos}/{MAX_FOTOS})
+          <p className="cifra text-[13px] font-medium text-ink">
+            Evidencia fotográfica ({v.fotos} de {MAX_FOTOS})
           </p>
-          <p className="text-[10px] text-stone-500">Sin rostros ni datos personales (Ley 1581)</p>
+          <p className="text-xs text-mute">Sin rostros ni datos personales (Ley 1581)</p>
         </div>
         <div className="flex items-center gap-1.5">
-          <button
+          <Button
             type="button"
+            variant="outline"
+            size="icon-sm"
             disabled={v.fotos <= 0}
             onClick={() => cambiar(actualizarFotos(v, -1))}
-            className="h-7 w-7 rounded border border-stone-300 bg-white text-xs font-semibold text-stone-700 disabled:opacity-40"
             aria-label="Quitar foto"
           >
-            −
-          </button>
-          <button
+            <Icon name="remove" size={18} />
+          </Button>
+          <Button
             type="button"
+            variant="ink"
+            size="sm"
             disabled={v.fotos >= MAX_FOTOS}
             onClick={() => cambiar(actualizarFotos(v, 1))}
-            className="rounded border border-teal-700 bg-teal-700 px-2 py-1 text-xs font-medium text-white disabled:opacity-40"
           >
-            + Foto
-          </button>
+            <Icon name="add_a_photo" size={16} />
+            Foto
+          </Button>
         </div>
       </div>
 
@@ -204,13 +217,13 @@ export function VisitaCampo({
         onClick={() => setAviso(aviso === "visor" ? null : "visor")}
         aria-expanded={aviso === "visor"}
         aria-controls="aviso-visor"
-        className="flex w-full items-center justify-between gap-2 rounded-md border border-dashed border-stone-300 px-2.5 py-2 text-left text-xs text-stone-700 hover:bg-stone-50"
+        className="flex w-full items-center justify-between gap-2 border border-dashed border-hairline-strong px-3 py-2.5 text-left text-xs text-body transition-colors hover:bg-canvas-soft"
       >
-        <span className="flex items-center gap-2 font-medium">
-          <IconoVisor />
+        <span className="flex items-center gap-2 font-medium text-ink">
+          <Icon name="image_search" size={18} />
           Analizar daño en la foto con QVAC
         </span>
-        <span className="rounded bg-stone-100 px-1.5 py-0.5 text-[10px] font-semibold text-stone-500">Capa 2</span>
+        <EtiquetaCapa2 />
       </button>
       {aviso === "visor" && (
         <AvisoCapa2 id="aviso-visor">
@@ -220,27 +233,31 @@ export function VisitaCampo({
         </AvisoCapa2>
       )}
 
-      <label className="block">
-        <span className="text-xs text-stone-500">Notas (sin nombres ni documentos)</span>
-        <textarea
+      <div className="space-y-1.5">
+        <Label htmlFor={`notas-${idInmueble}`} className="text-xs font-semibold text-body">
+          Notas (sin nombres ni documentos)
+        </Label>
+        <Textarea
+          id={`notas-${idInmueble}`}
           value={v.notas}
           maxLength={500}
           rows={3}
           onChange={(e) => cambiar({ ...v, notas: e.target.value })}
-          className="mt-1 w-full rounded-md border border-stone-300 p-2 text-sm"
         />
-      </label>
+      </div>
 
       <button
         type="button"
         onClick={() => setAviso(aviso === "dictado" ? null : "dictado")}
         aria-expanded={aviso === "dictado"}
         aria-controls="aviso-dictado"
-        className="flex w-full items-center justify-center gap-2 rounded-md border border-teal-800 px-3 py-2.5 text-xs font-semibold text-teal-800 hover:bg-teal-50"
+        className="flex w-full items-center justify-between gap-2 border border-dashed border-hairline-strong px-3 py-2.5 text-left text-xs text-body transition-colors hover:bg-canvas-soft"
       >
-        <IconoMic />
-        Dictar notas con QVAC
-        <span className="rounded bg-teal-50 px-1.5 py-0.5 text-[10px] font-semibold text-teal-700">Capa 2</span>
+        <span className="flex items-center gap-2 font-medium text-ink">
+          <Icon name="mic" size={18} />
+          Dictar notas con QVAC
+        </span>
+        <EtiquetaCapa2 />
       </button>
       {aviso === "dictado" && (
         <AvisoCapa2 id="aviso-dictado">
@@ -248,6 +265,6 @@ export function VisitaCampo({
           ningún servidor. Se conecta en la fase SDK; mientras tanto escribe las notas arriba.
         </AvisoCapa2>
       )}
-    </div>
+    </section>
   );
 }

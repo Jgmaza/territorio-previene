@@ -1,11 +1,11 @@
 {
   "name": "Territorio Previene",
   "short_name": "Previene",
-  "description": "Plan de prevención del riesgo interoperable con QVAC",
-  "start_url": "/",
+  "description": "Plan de prevención del riesgo para Barranquilla, con IA local QVAC",
+  "start_url": "/app",
   "display": "standalone",
-  "background_color": "#f5f1ea",
-  "theme_color": "#0f3d3a",
+  "background_color": "#f4f5f1",
+  "theme_color": "#f4f5f1",
   "lang": "es",
   "icons": [
     {
@@ -20,5 +20,6 @@
       "type": "image/png",
       "purpose": "any maskable"
     }
-  ]
+  ],
+  "scope": "/"
 }

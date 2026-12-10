@@ -32,7 +32,7 @@ export const LANDING_ROLE_ORDER: AppRole[] = ["ciudadania", "campo", "monitoreo"
 export const LANDING_ROLE_CARDS: Record<AppRole, LandingRoleCard> = {
   ciudadania: {
     id: "ciudadania",
-    badge: "Acceso libre · Anónimo",
+    badge: "Acceso libre y anónimo",
     titulo: "Familias y vecinos",
     quienEs: "Cualquier persona que viva o tenga familiares en Barranquilla",
     cuandoElegir:

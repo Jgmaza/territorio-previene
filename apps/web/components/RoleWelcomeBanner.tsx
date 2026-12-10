@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { GUIA_INICIO_ROL } from "@/lib/landingData";
 import type { AppRole } from "@/lib/roles";
+import { Icon } from "./Icon";
+import { Button } from "@/components/ui/button";
 
 export function RoleWelcomeBanner({ role }: { role: AppRole }) {
   const storageKey = `tp_welcome_${role}`;
@@ -34,19 +36,17 @@ export function RoleWelcomeBanner({ role }: { role: AppRole }) {
   return (
     <div
       role="status"
-      className="flex flex-wrap items-center justify-between gap-2 border-b border-[#e5dfd5] bg-[#faf7f2] px-4 py-2 text-xs text-[#292524]"
+      className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-hairline bg-primary-pale/50 px-4 py-2.5 text-[13px] text-ink lg:px-5"
     >
-      <p className="leading-snug">
-        <span className="font-semibold text-[#0f3d3a]">{guia.titulo}:</span>{" "}
-        <span className="text-[#57534e]">{guia.pasoInicial}</span>
+      <p className="flex min-w-0 items-start gap-2 leading-snug">
+        <Icon name="tips_and_updates" size={18} className="mt-px text-ink-deep" />
+        <span>
+          <span className="font-semibold text-ink">{guia.titulo}:</span> <span className="text-body">{guia.pasoInicial}</span>
+        </span>
       </p>
-      <button
-        type="button"
-        onClick={cerrar}
-        className="shrink-0 rounded-md border border-[#d6cfc3] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#1c1917] transition hover:bg-[#f5f1ea]"
-      >
+      <Button variant="outline" size="xs" onClick={cerrar} className="shrink-0 bg-canvas">
         Entendido
-      </button>
+      </Button>
     </div>
   );
 }

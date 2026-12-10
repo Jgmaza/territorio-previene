@@ -13,17 +13,21 @@ import {
   type ItemCola,
 } from "@/lib/colaCampo";
 import { derivarAlertasBrigada } from "@/lib/campoFiltros";
-import { levelColor, levelLabel } from "@/lib/format";
+import { levelColor, levelLabel, nombreAmenaza } from "@/lib/format";
 import { estadoGuardado, type EstadoVisita } from "@/lib/visitas";
 import { estadoLluvia, type LluviaSnapshot } from "@/lib/lluviaView";
 import type { PlanZona, RiesgoInmueble, SelectionContext } from "@/lib/types";
 import { LluviaBadge } from "./LluviaBadge";
 import { RoleWelcomeBanner } from "./RoleWelcomeBanner";
+import { Icon } from "./Icon";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 const MapView = dynamic(() => import("./MapView").then((m) => m.MapView), {
   ssr: false,
   loading: () => (
-    <div className="flex h-full items-center justify-center bg-[#F3F4F6] text-xs text-[#6B7280]">
+    <div className="flex h-full items-center justify-center bg-canvas-soft text-xs text-mute">
       Cargando mapa…
     </div>
   ),
@@ -50,51 +54,50 @@ function filtrar(cola: ItemCola[], f: Filtro): ItemCola[] {
   return cola;
 }
 
-const TONO_ESTADO: Record<EstadoVisita, string> = {
-  pendiente: "bg-[#F3F4F6] text-[#374151]",
-  realizada: "bg-[#DCFCE7] text-[#166534]",
-  no_se_pudo: "bg-[#FEF0C7] text-[#B54708]",
+const TONO_ESTADO: Record<EstadoVisita, { variant: "secondary" | "default" | "warning"; icono: string }> = {
+  pendiente: { variant: "secondary", icono: "schedule" },
+  realizada: { variant: "default", icono: "check" },
+  no_se_pudo: { variant: "warning", icono: "do_not_disturb_on" },
 };
 
-function Icono({ id }: { id: Tab }) {
-  const p = {
-    width: 20, height: 20, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor",
-    strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true,
-  };
-  if (id === "lista") return <svg {...p}><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" /></svg>;
-  if (id === "mapa") return <svg {...p}><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z" /><circle cx="12" cy="11" r="2" /></svg>;
-  if (id === "visita") return <svg {...p}><path d="M9 3h6v4H9zM7 5H5v16h14V5h-2" /><path d="M9 13l2 2 4-4" /></svg>;
-  return <svg {...p}><path d="M6 9a6 6 0 1 1 12 0c0 6 2 7 2 7H4s2-1 2-7" /><path d="M10 20a2 2 0 0 0 4 0" /></svg>;
-}
+const ICONO_TAB: Record<Tab, string> = {
+  lista: "format_list_bulleted",
+  mapa: "map",
+  visita: "assignment_turned_in",
+  alertas: "notifications",
+};
 
 function TarjetaPredio({ item, activo, onAbrir }: { item: ItemCola; activo: boolean; onAbrir: () => void }) {
   const i = item.inmueble;
+  const tono = TONO_ESTADO[item.estado];
   return (
     <button
       type="button"
       onClick={onAbrir}
       aria-current={activo ? "true" : undefined}
-      className={`campo-tarjeta w-full rounded-xl border bg-white px-4 py-3 text-left ${
-        activo ? "border-[#0F3D3A] shadow-[inset_3px_0_0_#0F3D3A]" : "border-[#E5E7EB]"
+      className={`w-full border bg-canvas px-4 py-3 text-left transition-colors hover:border-hairline-strong ${
+        activo ? "border-ink shadow-[inset_3px_0_0_var(--color-ink-deep)]" : "border-hairline"
       }`}
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-sm font-semibold text-[#111827]">{i.id_inmueble}</p>
-          <p className="truncate text-xs text-[#6B7280]">
-            {i.barrio} · {i.id_zona}
+          <p className="id-mono text-[15px] font-medium text-ink">{i.id_inmueble}</p>
+          <p className="truncate text-xs text-mute">
+            {i.barrio}, zona <span className="id-mono">{i.id_zona}</span>
           </p>
         </div>
-        <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${TONO_ESTADO[item.estado]}`}>
+        <Badge variant={tono.variant}>
+          <Icon name={tono.icono} size={14} />
           {ETIQUETA_ESTADO[item.estado]}
-        </span>
+        </Badge>
       </div>
-      <div className="mt-2 flex items-center justify-between gap-3 text-xs">
-        <span className="flex items-center gap-1.5 font-semibold" style={{ color: levelColor(i.nivel) }}>
-          <span className="h-2 w-2 rounded-full" style={{ background: levelColor(i.nivel) }} />
-          {levelLabel(i.nivel)} · {i.puntaje}
+      <div className="mt-2.5 flex items-center justify-between gap-3 border-t border-hairline pt-2 text-xs">
+        <span className="flex items-center gap-1.5 font-semibold text-ink">
+          <span className="size-2 rounded-full" style={{ background: levelColor(i.nivel) }} aria-hidden />
+          {levelLabel(i.nivel)}
+          <span className="cifra font-normal text-mute">{i.puntaje} pts</span>
         </span>
-        <span className="truncate text-[#6B7280]">{motivoPrioridad(item)}</span>
+        <span className="truncate text-mute">{motivoPrioridad(item)}</span>
       </div>
     </button>
   );
@@ -158,60 +161,64 @@ export function CampoShell({
   ];
 
   const lista = (
-    <div className="space-y-3 p-4 lg:p-6">
+    <div className="space-y-4 p-4 lg:p-6">
       {alertas[0] && (
         <button
           type="button"
           onClick={() => setTab("alertas")}
-          className="campo-tarjeta flex w-full items-start gap-2 rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-3.5 py-3 text-left text-xs"
+          className="flex w-full items-start gap-3 border border-hairline border-l-4 border-l-riesgo-critico bg-canvas px-3.5 py-3 text-left transition-colors hover:bg-canvas-soft"
         >
-          <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-[#DC2626]" />
-          <span className="min-w-0">
-            <span className="block font-semibold text-[#991B1B]">
-              Zona {alertas[0].id_zona}: {alertas[0].n_criticos} críticos · prioridad {alertas[0].orden}
+          <Icon name="warning" filled size={20} className="mt-px text-riesgo-critico" />
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-semibold text-ink">
+              Zona {alertas[0].id_zona}: {alertas[0].n_criticos} críticos, prioridad {alertas[0].orden}
             </span>
-            <span className="text-[#B91C1C]">
-              {alertas.length} zonas con alerta de brigada. Ver alertas
-            </span>
+            <span className="text-xs text-body">{alertas.length} zonas con alerta de brigada</span>
           </span>
+          <Icon name="chevron_right" size={20} className="mt-px text-mute" />
         </button>
       )}
 
-      <dl className="grid grid-cols-3 gap-2 text-center">
-        <div className="rounded-xl border border-[#E5E7EB] px-2 py-2.5">
-          <dt className="text-[11px] text-[#6B7280]">Por visitar</dt>
-          <dd className="text-lg font-bold tabular-nums text-[#111827]">{pendientes}</dd>
+      <dl className="grid grid-cols-3 gap-px border border-hairline bg-hairline">
+        <div className="flex flex-col bg-canvas px-3 py-2.5">
+          <dt className="text-xs text-mute">Por visitar</dt>
+          <dd className="cifra order-first font-display text-2xl text-ink">{pendientes}</dd>
         </div>
-        <div className="rounded-xl border border-[#E5E7EB] px-2 py-2.5">
-          <dt className="text-[11px] text-[#6B7280]">Críticos</dt>
-          <dd className="text-lg font-bold tabular-nums text-[#DC2626]">{criticosSinVisita}</dd>
+        <div className="flex flex-col bg-canvas px-3 py-2.5">
+          <dt className="flex items-center gap-1.5 text-xs text-mute">
+            <span className="size-1.5 rounded-full bg-riesgo-critico" aria-hidden />
+            Críticos
+          </dt>
+          <dd className="cifra order-first font-display text-2xl text-ink">{criticosSinVisita}</dd>
         </div>
-        <div className="rounded-xl border border-[#E5E7EB] px-2 py-2.5">
-          <dt className="text-[11px] text-[#6B7280]">Visitados</dt>
-          <dd className="text-lg font-bold tabular-nums text-[#111827]">{hechas}</dd>
+        <div className="flex flex-col bg-canvas px-3 py-2.5">
+          <dt className="text-xs text-mute">Visitados</dt>
+          <dd className="cifra order-first font-display text-2xl text-ink">{hechas}</dd>
         </div>
       </dl>
 
       <div className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 lg:mx-0 lg:px-0" role="group" aria-label="Filtrar la cola">
         {FILTROS.map((f) => (
-          <button
+          <Button
             key={f.id}
             type="button"
+            size="sm"
+            variant={filtro === f.id ? "ink" : "outline"}
             onClick={() => {
               setFiltro(f.id);
               setLimite(PASO);
             }}
             aria-pressed={filtro === f.id}
-            className={`campo-tarjeta shrink-0 rounded-full px-3 py-1.5 text-xs font-medium ${
-              filtro === f.id ? "bg-[#0F3D3A] text-white" : "bg-[#F3F4F6] text-[#374151]"
-            }`}
+            className="shrink-0 font-medium"
           >
-            {f.label} ({filtrar(cola, f.id).length})
-          </button>
+            {f.label}
+            <span className="cifra opacity-70">{filtrar(cola, f.id).length}</span>
+          </Button>
         ))}
       </div>
 
-      <p className="text-[11px] text-[#6B7280]">
+      <p className="flex items-start gap-1.5 text-xs text-mute">
+        <Icon name="sort" size={16} />
         Orden: zona según el plan, críticos primero y más personas vulnerables primero.
       </p>
 
@@ -223,20 +230,16 @@ export function CampoShell({
         ))}
       </ul>
       {visibles.length === 0 && (
-        <p className="rounded-xl bg-[#F9FAFB] px-4 py-8 text-center text-sm text-[#6B7280]">
+        <p className="border border-dashed border-hairline-strong px-4 py-8 text-center text-sm text-mute">
           {filtro === "visitadas"
             ? "Todavía no has marcado visitas en este dispositivo."
             : "No hay predios con este filtro."}
         </p>
       )}
       {visibles.length > limite && (
-        <button
-          type="button"
-          onClick={() => setLimite((l) => l + PASO)}
-          className="campo-tarjeta w-full rounded-xl border border-[#E5E7EB] py-2.5 text-xs font-semibold text-[#374151]"
-        >
+        <Button variant="outline" onClick={() => setLimite((l) => l + PASO)} className="w-full">
           Mostrar {Math.min(PASO, visibles.length - limite)} más de {visibles.length - limite}
-        </button>
+        </Button>
       )}
     </div>
   );
@@ -252,26 +255,25 @@ export function CampoShell({
           onSelect={(ctx) => (ctx.inmueble ? abrirVisita(ctx.inmueble, false) : setSeleccion(ctx))}
         />
       ) : (
-        <div className="flex h-full items-center justify-center text-xs text-[#6B7280]">Preparando capas…</div>
+        <div className="flex h-full items-center justify-center text-xs text-mute">Preparando capas…</div>
       )}
-      <p className="absolute right-3 top-3 z-[500] rounded-lg bg-white/95 px-2.5 py-1.5 text-[11px] font-medium text-[#374151] shadow">
-        {puntosMapa.length} predios · {FILTROS.find((f) => f.id === filtro)?.label}
+      <p className="absolute right-3 top-3 z-[500] flex items-center gap-1.5 border border-hairline-strong bg-canvas px-2.5 py-1.5 text-xs font-medium text-body">
+        <Icon name="filter_list" size={16} />
+        <span className="cifra font-semibold text-ink">{puntosMapa.length}</span> predios en{" "}
+        {FILTROS.find((f) => f.id === filtro)?.label.toLowerCase()}
       </p>
       {seleccion?.inmueble && (
-        <div className="absolute inset-x-3 bottom-3 z-[500] flex items-center justify-between gap-3 rounded-xl bg-white p-3 shadow-lg lg:hidden">
+        <div className="absolute inset-x-3 bottom-3 z-[500] flex items-center justify-between gap-3 border border-hairline-strong bg-canvas p-3 lg:hidden">
           <div className="min-w-0">
-            <p className="text-sm font-semibold text-[#111827]">{seleccion.inmueble.id_inmueble}</p>
-            <p className="truncate text-xs text-[#6B7280]">
-              {levelLabel(seleccion.inmueble.nivel)} · {seleccion.inmueble.puntaje} · {seleccion.inmueble.barrio}
+            <p className="id-mono text-[15px] font-medium text-ink">{seleccion.inmueble.id_inmueble}</p>
+            <p className="flex items-center gap-1.5 truncate text-xs text-mute">
+              <span className="size-2 shrink-0 rounded-full" style={{ background: levelColor(seleccion.inmueble.nivel) }} aria-hidden />
+              {levelLabel(seleccion.inmueble.nivel)}, {seleccion.inmueble.puntaje} pts, {seleccion.inmueble.barrio}
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => setTab("visita")}
-            className="shrink-0 rounded-lg bg-[#0F3D3A] px-3 py-2 text-xs font-semibold text-white"
-          >
+          <Button size="sm" onClick={() => setTab("visita")} className="shrink-0">
             Abrir visita
-          </button>
+          </Button>
         </div>
       )}
     </div>
@@ -280,60 +282,66 @@ export function CampoShell({
   const alertasVista = (
     <ul className="space-y-2 p-4 lg:p-6">
       {alertas.map((a) => (
-        <li key={a.id} className="rounded-xl border border-[#E5E7EB] p-3.5">
+        <li key={a.id} className="border border-hairline border-l-4 border-l-riesgo-critico bg-canvas p-4">
           <div className="flex items-start justify-between gap-2">
             <div>
-              <p className="text-sm font-semibold text-[#111827]">Zona {a.id_zona}</p>
-              <p className="text-xs capitalize text-[#6B7280]">
-                {a.tipo_amenaza.replace(/_/g, " ")} · {a.medida} · prioridad {a.orden}
+              <p className="text-sm font-semibold text-ink">
+                Zona <span className="id-mono">{a.id_zona}</span>
+              </p>
+              <p className="text-xs text-mute">
+                {nombreAmenaza(a.tipo_amenaza)}, {a.medida}, prioridad {a.orden}
               </p>
             </div>
-            <span className="rounded-full bg-[#FEE4E2] px-2 py-0.5 text-[11px] font-semibold text-[#B42318]">
+            <Badge variant="destructive" className="font-semibold">
+              <span className="size-1.5 rounded-full bg-riesgo-critico" aria-hidden />
               {a.n_criticos} críticos
-            </span>
+            </Badge>
           </div>
           <div className="mt-3 flex gap-2">
-            <button
-              type="button"
+            <Button
+              variant="outline"
+              size="sm"
               onClick={() => {
                 setSeleccion({ kind: "zona", id_zona: a.id_zona, plan: planByZona[a.id_zona] });
                 setTab("mapa");
               }}
-              className="campo-tarjeta flex-1 rounded-lg border border-[#D1D5DB] px-3 py-2 text-xs font-semibold text-[#111827]"
+              className="flex-1"
             >
+              <Icon name="map" size={16} />
               Ver en mapa
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button
+              size="sm"
+              variant={confirmadas[a.id] ? "secondary" : "default"}
               onClick={() => setConfirmadas((p) => ({ ...p, [a.id]: !p[a.id] }))}
               aria-pressed={!!confirmadas[a.id]}
-              className={`campo-tarjeta flex-1 rounded-lg px-3 py-2 text-xs font-semibold ${
-                confirmadas[a.id] ? "bg-[#DCFCE7] text-[#166534]" : "bg-[#111827] text-white"
-              }`}
+              className="flex-1"
             >
+              <Icon name={confirmadas[a.id] ? "where_to_vote" : "pin_drop"} size={16} />
               {confirmadas[a.id] ? "En terreno" : "Confirmar en terreno"}
-            </button>
+            </Button>
           </div>
         </li>
       ))}
-      {alertas.length === 0 && (
-        <li className="py-8 text-center text-sm text-[#6B7280]">No hay zonas con alerta de brigada.</li>
-      )}
+      {alertas.length === 0 && <li className="py-8 text-center text-sm text-mute">No hay zonas con alerta de brigada.</li>}
     </ul>
   );
 
   const visita = seleccion ? (
-    <div className="flex h-full flex-col">
+    <div className="flex h-full flex-col bg-canvas">
       {siguiente && (
         <button
           type="button"
           onClick={() => abrirVisita(siguiente.inmueble)}
-          className="campo-tarjeta flex items-center justify-between gap-2 border-b border-[#E5E7EB] bg-[#F9FAFB] px-4 py-2.5 text-left text-xs"
+          className="flex items-center justify-between gap-2 border-b border-hairline bg-canvas-soft px-4 py-2.5 text-left text-xs transition-colors hover:bg-canvas-warm"
         >
-          <span className="text-[#6B7280]">
-            Siguiente en la cola: <strong className="text-[#111827]">{siguiente.inmueble.id_inmueble}</strong>
+          <span className="text-mute">
+            Siguiente en la cola: <strong className="id-mono font-medium text-ink">{siguiente.inmueble.id_inmueble}</strong>
           </span>
-          <span className="font-semibold text-[#0F3D3A]">Ir</span>
+          <span className="flex items-center gap-0.5 font-semibold text-ink">
+            Ir
+            <Icon name="chevron_right" size={18} />
+          </span>
         </button>
       )}
       <div className="min-h-0 flex-1">
@@ -349,75 +357,74 @@ export function CampoShell({
       </div>
     </div>
   ) : (
-    <div className="flex h-full flex-col items-start justify-center gap-3 p-6">
-      <p className="text-base font-semibold text-[#111827]">Ninguna visita abierta</p>
-      <p className="text-sm text-[#6B7280]">
+    <div className="flex h-full flex-col items-start justify-center gap-3 bg-canvas p-6">
+      <Icon name="assignment_turned_in" size={28} className="text-mute" />
+      <p className="font-display text-lg text-ink">Ninguna visita abierta</p>
+      <p className="text-sm text-body">
         Elige un predio de la lista o del mapa para ver su ficha, el checklist y pedirle a QVAC qué verificar.
       </p>
       {cola[0] && (
-        <button
-          type="button"
-          onClick={() => abrirVisita(siguiente?.inmueble ?? cola[0].inmueble)}
-          className="rounded-lg bg-[#0F3D3A] px-4 py-2.5 text-sm font-semibold text-white"
-        >
+        <Button onClick={() => abrirVisita(siguiente?.inmueble ?? cola[0].inmueble)}>
           Empezar por {(siguiente ?? cola[0]).inmueble.id_inmueble}
-        </button>
+        </Button>
       )}
     </div>
   );
 
   const principal = tab === "mapa" ? mapa : tab === "alertas" ? alertasVista : lista;
+  const tabEscritorio = tab === "visita" ? "lista" : tab;
 
   return (
-    <div className="flex h-dvh flex-col bg-white text-[#111827] [font-family:var(--font-inter),system-ui,sans-serif]">
-      <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-[#E5E7EB] px-3 lg:h-[64px] lg:px-6">
-        <div className="flex min-w-0 items-center gap-2">
+    <div className="flex h-dvh flex-col bg-canvas-soft text-ink">
+      <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-hairline bg-canvas px-3 lg:h-16 lg:px-6">
+        <div className="flex min-w-0 items-center gap-2 lg:gap-3">
           <BotonMenu onClick={onAbrirMenu} />
           <div className="min-w-0">
-            <p className="truncate text-sm font-semibold">Campo</p>
-            <p className="truncate text-[11px] text-[#6B7280]">
-              {pendientes} por visitar · {criticosSinVisita} críticos
+            <h1 className="truncate font-display text-lg leading-tight text-ink">Campo</h1>
+            <p className="cifra truncate text-xs text-mute">
+              {pendientes} por visitar, {criticosSinVisita} críticos
             </p>
           </div>
           <LluviaBadge
-            estado={estadoLluvia(
-              lluvia,
-              seleccion?.id_zona ?? visibles[0]?.inmueble.id_zona ?? "",
-            )}
+            estado={estadoLluvia(lluvia, seleccion?.id_zona ?? visibles[0]?.inmueble.id_zona ?? "")}
           />
         </div>
-        <nav className="hidden items-center gap-5 lg:flex" aria-label="Secciones de campo">
-          {tabsMovil
-            .filter((t) => t.id !== "visita")
-            .map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => setTab(t.id)}
-                aria-current={tab === t.id || (tab === "visita" && t.id === "lista") ? "page" : undefined}
-                className={`text-[13px] ${
-                  tab === t.id || (tab === "visita" && t.id === "lista")
-                    ? "font-semibold text-[#111827]"
-                    : "text-[#6B7280] hover:text-[#111827]"
-                }`}
-              >
-                {t.label}
-              </button>
-            ))}
-        </nav>
+        <Tabs value={tabEscritorio} onValueChange={(v) => setTab(v as Tab)} className="hidden self-stretch lg:flex">
+          <TabsList variant="line" aria-label="Secciones de campo" className="h-full">
+            {tabsMovil
+              .filter((t) => t.id !== "visita")
+              .map((t) => (
+                <TabsTrigger key={t.id} value={t.id} className="h-16">
+                  {t.label}
+                  {t.id === "alertas" && alertas.length > 0 && (
+                    <span className="cifra bg-riesgo-critico px-1.5 text-[11px] font-semibold leading-5 text-white">
+                      {alertas.length}
+                    </span>
+                  )}
+                </TabsTrigger>
+              ))}
+          </TabsList>
+        </Tabs>
       </header>
 
       <RoleWelcomeBanner role="campo" />
 
-      {error && <div className="border-b border-red-200 bg-red-50 px-4 py-2 text-xs text-red-800">{error}</div>}
+      {error && (
+        <div role="alert" className="flex items-center gap-2 border-b border-hairline bg-[#fde8e8] px-4 py-2 text-xs text-negative-deep">
+          <Icon name="error" size={16} />
+          {error}
+        </div>
+      )}
 
       <main className="grid min-h-0 flex-1 lg:grid-cols-[minmax(0,1fr)_440px]">
         {/* Móvil: una pestaña a la vez. Escritorio: lista/mapa/alertas + la visita siempre a la derecha. */}
-        <section className={`min-h-0 overflow-y-auto pb-[64px] lg:block lg:pb-0 ${tab === "visita" ? "hidden" : ""}`}>
+        <section
+          className={`min-h-0 scroll-pb-20 overflow-y-auto pb-[calc(64px+env(safe-area-inset-bottom))] lg:block lg:pb-0 ${tab === "visita" ? "hidden" : ""}`}
+        >
           {tab === "visita" ? lista : principal}
         </section>
         <aside
-          className={`min-h-0 overflow-y-auto pb-[64px] lg:block lg:border-l lg:border-[#E5E7EB] lg:pb-0 ${
+          className={`min-h-0 scroll-pb-20 overflow-y-auto bg-canvas pb-[calc(64px+env(safe-area-inset-bottom))] lg:block lg:border-l lg:border-hairline lg:pb-0 ${
             tab === "visita" ? "" : "hidden"
           }`}
         >
@@ -426,31 +433,37 @@ export function CampoShell({
       </main>
 
       <nav
-        className="fixed inset-x-0 bottom-0 z-50 flex h-[64px] border-t border-[#E5E7EB] bg-white pb-[env(safe-area-inset-bottom)] lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-50 flex h-[calc(64px+env(safe-area-inset-bottom))] border-t border-hairline bg-canvas pb-[env(safe-area-inset-bottom)] lg:hidden"
         aria-label="Secciones de campo"
       >
-        {tabsMovil.map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            onClick={() => setTab(t.id)}
-            aria-current={tab === t.id ? "page" : undefined}
-            className={`campo-tarjeta relative flex flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${
-              tab === t.id ? "text-[#0F3D3A]" : "text-[#9CA3AF]"
-            }`}
-          >
-            <Icono id={t.id} />
-            {t.label}
-            {t.id === "visita" && idActivo && (
-              <span className="absolute right-[calc(50%-18px)] top-2 h-2 w-2 rounded-full bg-[#0F3D3A]" aria-hidden />
-            )}
-            {t.id === "alertas" && alertas.length > 0 && (
-              <span className="absolute right-[calc(50%-20px)] top-1.5 rounded-full bg-[#DC2626] px-1 text-[9px] font-bold leading-4 text-white">
-                {alertas.length}
+        {tabsMovil.map((t) => {
+          const activa = tab === t.id;
+          return (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => setTab(t.id)}
+              aria-current={activa ? "page" : undefined}
+              className={`relative flex flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${
+                activa ? "text-ink" : "text-mute"
+              }`}
+            >
+              {activa && <span className="absolute inset-x-5 top-0 h-[3px] bg-primary" aria-hidden />}
+              <span className="relative">
+                <Icon name={ICONO_TAB[t.id]} filled={activa} size={22} />
+                {t.id === "visita" && idActivo && (
+                  <span className="absolute -right-1 -top-0.5 size-2 rounded-full bg-ink-deep ring-2 ring-canvas" aria-hidden />
+                )}
+                {t.id === "alertas" && alertas.length > 0 && (
+                  <span className="cifra absolute -right-3 -top-1 min-w-4 rounded-full bg-riesgo-critico px-1 text-center text-[10px] font-bold leading-4 text-white">
+                    {alertas.length}
+                  </span>
+                )}
               </span>
-            )}
-          </button>
-        ))}
+              {t.label}
+            </button>
+          );
+        })}
       </nav>
     </div>
   );

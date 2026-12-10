@@ -73,7 +73,7 @@ function FitBounds({ geojson }: { geojson: FeatureCollection }) {
 
 function zonaStyle(feature?: Feature, seleccionada?: string | null): PathOptions {
   if (seleccionada && feature?.properties?.id_zona === seleccionada && feature?.properties?.elemento !== "cauce") {
-    return { color: "#0F3D3A", weight: 3, fillColor: "#0F3D3A", fillOpacity: 0.28 };
+    return { color: "#1f221c", weight: 3, fillColor: "#1f221c", fillOpacity: 0.16 };
   }
   const nivel = String(feature?.properties?.nivel_amenaza || "").toLowerCase();
   const elemento = String(feature?.properties?.elemento || "");

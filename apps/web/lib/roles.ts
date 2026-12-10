@@ -30,7 +30,7 @@ export const ROLES: Record<AppRole, RoleDefinition> = {
   monitoreo: {
     id: "monitoreo",
     label: "Monitoreo",
-    who: "Agencia de riesgos · admin de monitoreo",
+    who: "Agencia de riesgos, administración del monitoreo",
     mission: "Priorizar zonas, ver riesgos y costos, decidir qué prevenir",
     qvacCta: "¿Qué prevenir en esta zona?",
     qvacActor: "prevencion",
@@ -52,7 +52,7 @@ export const ROLES: Record<AppRole, RoleDefinition> = {
   ciudadania: {
     id: "ciudadania",
     label: "Familias",
-    who: "Persona natural · familia en zona de amenaza",
+    who: "Familias que viven en zona de amenaza",
     mission: "Consultar el riesgo de su zona y canales oficiales",
     qvacCta: "¿A qué canales debo conectarme?",
     qvacActor: "familias",
