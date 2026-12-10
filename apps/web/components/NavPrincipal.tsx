@@ -195,17 +195,17 @@ export function DialogoCodigo({
 }) {
   return (
     <Dialog open onOpenChange={(v) => !v && onCancelar()}>
-      <DialogContent className="max-w-sm">
-        <DialogHeader>
-          <span className="mb-1 flex size-10 items-center justify-center bg-canvas-soft text-ink">
-            <Icon name="lock" size={22} />
-          </span>
-          <DialogTitle>Acceso institucional</DialogTitle>
-          <DialogDescription>
-            Un solo código de tu entidad. Según tu rol entrarás a Monitoreo (gestión) o a Campo (brigada).
+      <DialogContent className="tema-bn max-w-md gap-0 border-hairline p-0 sm:rounded-none">
+        <DialogHeader className="space-y-2 border-b border-hairline px-6 py-5 text-left">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">Equipo institucional</p>
+          <DialogTitle className="font-display text-2xl tracking-[-0.02em] text-ink">Código de acceso</DialogTitle>
+          <DialogDescription className="text-sm leading-relaxed text-body">
+            Un código. Según tu rol entras a Monitoreo o a Campo.
           </DialogDescription>
         </DialogHeader>
-        <FormCodigo onValidado={onValidado} onCancelar={onCancelar} />
+        <div className="px-6 py-5">
+          <FormCodigo onValidado={onValidado} onCancelar={onCancelar} submitLabel="Entrar" />
+        </div>
       </DialogContent>
     </Dialog>
   );
