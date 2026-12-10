@@ -9,13 +9,13 @@
         {
           "type": "frame",
           "id": "ynZqx",
-          "x": 0,
-          "y": 0,
+          "x": -1519,
+          "y": 930,
           "name": "L3 · Portal Familias · Consulta y Alerta (Desktop)",
           "clip": true,
           "width": 1440,
           "height": 850,
-          "fill": "#FFFFFF",
+          "fill": "#F4F7F8",
           "layout": "vertical",
           "children": [
             {
@@ -25,7 +25,7 @@
               "width": "fill_container",
               "height": 70,
               "fill": "#FFFFFF",
-              "stroke": "#E5E7EB",
+              "stroke": "#E1E7EA",
               "strokeWidth": {
                 "bottom": 1
               },
@@ -49,8 +49,8 @@
                       "name": "Logo",
                       "width": 32,
                       "height": 32,
-                      "fill": "#111827",
-                      "cornerRadius": 6,
+                      "fill": "#1A4554",
+                      "cornerRadius": 10,
                       "layout": "vertical",
                       "justifyContent": "center",
                       "alignItems": "center",
@@ -146,8 +146,8 @@
                       "type": "frame",
                       "id": "j6XNW",
                       "name": "Install CTA",
-                      "fill": "#111827",
-                      "cornerRadius": 6,
+                      "fill": "#1A4554",
+                      "cornerRadius": 10,
                       "gap": 8,
                       "padding": [
                         9,
@@ -186,7 +186,7 @@
               "id": "ftQNs",
               "name": "Search Strip",
               "width": "fill_container",
-              "fill": "#F9FAFB",
+              "fill": "#F4F7F8",
               "stroke": "#E5E7EB",
               "strokeWidth": {
                 "bottom": 1
@@ -205,7 +205,7 @@
                   "name": "Search Input",
                   "width": 560,
                   "fill": "#FFFFFF",
-                  "cornerRadius": 8,
+                  "cornerRadius": 10,
                   "stroke": "#D1D5DB",
                   "strokeWidth": 1,
                   "gap": 10,
@@ -241,8 +241,8 @@
                       "type": "frame",
                       "id": "ANo8Z",
                       "name": "Search Btn",
-                      "fill": "#111827",
-                      "cornerRadius": 6,
+                      "fill": "#1A4554",
+                      "cornerRadius": 10,
                       "padding": [
                         6,
                         12
@@ -275,7 +275,7 @@
                       "id": "rJbrz",
                       "name": "PDF Btn",
                       "fill": "#FFFFFF",
-                      "cornerRadius": 6,
+                      "cornerRadius": 10,
                       "stroke": "#D1D5DB",
                       "strokeWidth": 1,
                       "gap": 8,
@@ -312,7 +312,7 @@
                       "id": "meqG0",
                       "name": "Push Btn",
                       "fill": "#FFFFFF",
-                      "cornerRadius": 6,
+                      "cornerRadius": 10,
                       "stroke": "#D1D5DB",
                       "strokeWidth": 1,
                       "gap": 8,
@@ -435,9 +435,10 @@
                           "textGrowth": "fixed-width",
                           "width": "fill_container",
                           "content": "Tu barrio está en zona de riesgo crítico por inundación",
+                          "lineHeight": 1.2,
                           "fontFamily": "Inter",
-                          "fontSize": 22,
-                          "fontWeight": "600"
+                          "fontSize": 28,
+                          "fontWeight": "700"
                         },
                         {
                           "type": "text",
@@ -447,9 +448,9 @@
                           "textGrowth": "fixed-width",
                           "width": "fill_container",
                           "content": "Con lluvia fuerte, el nivel del arroyo Don Juan puede subir rápido en este sector. Mantente atento a los avisos oficiales y sigue las tres acciones de preparación.",
-                          "lineHeight": 1.5,
+                          "lineHeight": 1.45,
                           "fontFamily": "Inter",
-                          "fontSize": 13,
+                          "fontSize": 15,
                           "fontWeight": "normal"
                         },
                         {
@@ -458,7 +459,7 @@
                           "name": "QVAC Voice Note",
                           "width": "fill_container",
                           "fill": "#F9FAFB",
-                          "cornerRadius": 8,
+                          "cornerRadius": 10,
                           "gap": 10,
                           "padding": [
                             12,
@@ -516,7 +517,7 @@
                           "name": "Prep Step 1",
                           "width": "fill_container",
                           "fill": "#FFFFFF",
-                          "cornerRadius": 8,
+                          "cornerRadius": 10,
                           "stroke": "#E5E7EB",
                           "strokeWidth": 1,
                           "gap": 14,
@@ -531,7 +532,7 @@
                               "name": "Step Num 1",
                               "width": 26,
                               "height": 26,
-                              "fill": "#111827",
+                              "fill": "#1A4554",
                               "cornerRadius": 99,
                               "layout": "vertical",
                               "justifyContent": "center",
@@ -592,7 +593,7 @@
                           "name": "Prep Step 2",
                           "width": "fill_container",
                           "fill": "#FFFFFF",
-                          "cornerRadius": 8,
+                          "cornerRadius": 10,
                           "stroke": "#E5E7EB",
                           "strokeWidth": 1,
                           "gap": 14,
@@ -607,7 +608,7 @@
                               "name": "Step Num 2",
                               "width": 26,
                               "height": 26,
-                              "fill": "#111827",
+                              "fill": "#1A4554",
                               "cornerRadius": 99,
                               "layout": "vertical",
                               "justifyContent": "center",
@@ -668,7 +669,7 @@
                           "name": "Prep Step 3",
                           "width": "fill_container",
                           "fill": "#FFFFFF",
-                          "cornerRadius": 8,
+                          "cornerRadius": 10,
                           "stroke": "#E5E7EB",
                           "strokeWidth": 1,
                           "gap": 14,
@@ -683,7 +684,7 @@
                               "name": "Step Num 3",
                               "width": 26,
                               "height": 26,
-                              "fill": "#111827",
+                              "fill": "#1A4554",
                               "cornerRadius": 99,
                               "layout": "vertical",
                               "justifyContent": "center",
@@ -804,7 +805,7 @@
                                   "width": 36,
                                   "height": 36,
                                   "fill": "#F3F4F6",
-                                  "cornerRadius": 8,
+                                  "cornerRadius": 10,
                                   "layout": "vertical",
                                   "justifyContent": "center",
                                   "alignItems": "center",
@@ -860,7 +861,7 @@
                                   "id": "wmwXe",
                                   "name": "Ch Action 1",
                                   "fill": "#FFFFFF",
-                                  "cornerRadius": 6,
+                                  "cornerRadius": 10,
                                   "stroke": "#E5E7EB",
                                   "strokeWidth": 1,
                                   "gap": 6,
@@ -917,7 +918,7 @@
                                   "width": 36,
                                   "height": 36,
                                   "fill": "#F3F4F6",
-                                  "cornerRadius": 8,
+                                  "cornerRadius": 10,
                                   "layout": "vertical",
                                   "justifyContent": "center",
                                   "alignItems": "center",
@@ -973,7 +974,7 @@
                                   "id": "PfkAY",
                                   "name": "Ch Action 2",
                                   "fill": "#FFFFFF",
-                                  "cornerRadius": 6,
+                                  "cornerRadius": 10,
                                   "stroke": "#E5E7EB",
                                   "strokeWidth": 1,
                                   "gap": 6,
@@ -1030,7 +1031,7 @@
                                   "width": 36,
                                   "height": 36,
                                   "fill": "#F3F4F6",
-                                  "cornerRadius": 8,
+                                  "cornerRadius": 10,
                                   "layout": "vertical",
                                   "justifyContent": "center",
                                   "alignItems": "center",
@@ -1086,7 +1087,7 @@
                                   "id": "DXzjt",
                                   "name": "Ch Action 3",
                                   "fill": "#FFFFFF",
-                                  "cornerRadius": 6,
+                                  "cornerRadius": 10,
                                   "stroke": "#E5E7EB",
                                   "strokeWidth": 1,
                                   "gap": 6,
@@ -1143,7 +1144,7 @@
                                   "width": 36,
                                   "height": 36,
                                   "fill": "#F3F4F6",
-                                  "cornerRadius": 8,
+                                  "cornerRadius": 10,
                                   "layout": "vertical",
                                   "justifyContent": "center",
                                   "alignItems": "center",
@@ -1199,7 +1200,7 @@
                                   "id": "X6Tyf",
                                   "name": "Ch Action 4",
                                   "fill": "#FFFFFF",
-                                  "cornerRadius": 6,
+                                  "cornerRadius": 10,
                                   "stroke": "#E5E7EB",
                                   "strokeWidth": 1,
                                   "gap": 6,
@@ -1290,7 +1291,7 @@
           "clip": true,
           "width": 390,
           "height": 844,
-          "fill": "#FFFFFF",
+          "fill": "#F4F7F8",
           "layout": "vertical",
           "children": [
             {
@@ -1323,8 +1324,8 @@
                       "name": "Logo",
                       "width": 28,
                       "height": 28,
-                      "fill": "#111827",
-                      "cornerRadius": 6,
+                      "fill": "#1A4554",
+                      "cornerRadius": 10,
                       "layout": "vertical",
                       "justifyContent": "center",
                       "alignItems": "center",
@@ -1378,7 +1379,7 @@
                   "name": "Search",
                   "width": "fill_container",
                   "fill": "#F7F8F9",
-                  "cornerRadius": 6,
+                  "cornerRadius": 10,
                   "gap": 8,
                   "padding": [
                     10,
@@ -1478,7 +1479,7 @@
                   "name": "Alert Card",
                   "width": "fill_container",
                   "fill": "#FFFFFF",
-                  "cornerRadius": 8,
+                  "cornerRadius": 10,
                   "stroke": "#E5E7EB",
                   "strokeWidth": 1,
                   "layout": "vertical",
@@ -1538,9 +1539,10 @@
                       "textGrowth": "fixed-width",
                       "width": "fill_container",
                       "content": "Tu barrio está en zona de riesgo crítico",
+                      "lineHeight": 1.25,
                       "fontFamily": "Inter",
-                      "fontSize": 16,
-                      "fontWeight": "600"
+                      "fontSize": 22,
+                      "fontWeight": "700"
                     },
                     {
                       "type": "text",
@@ -1574,7 +1576,7 @@
                   "name": "Prep Card",
                   "width": "fill_container",
                   "fill": "#F9FAFB",
-                  "cornerRadius": 8,
+                  "cornerRadius": 10,
                   "layout": "vertical",
                   "gap": 10,
                   "padding": 14,
@@ -1768,7 +1770,7 @@
                       "name": "Channel List",
                       "clip": true,
                       "width": "fill_container",
-                      "cornerRadius": 8,
+                      "cornerRadius": 10,
                       "stroke": "#E5E7EB",
                       "strokeWidth": 1,
                       "layout": "vertical",
@@ -1796,7 +1798,7 @@
                               "width": 32,
                               "height": 32,
                               "fill": "#F3F4F6",
-                              "cornerRadius": 6,
+                              "cornerRadius": 10,
                               "layout": "vertical",
                               "justifyContent": "center",
                               "alignItems": "center",
@@ -1882,7 +1884,7 @@
                               "width": 32,
                               "height": 32,
                               "fill": "#F3F4F6",
-                              "cornerRadius": 6,
+                              "cornerRadius": 10,
                               "layout": "vertical",
                               "justifyContent": "center",
                               "alignItems": "center",
@@ -1968,7 +1970,7 @@
                               "width": 32,
                               "height": 32,
                               "fill": "#F3F4F6",
-                              "cornerRadius": 6,
+                              "cornerRadius": 10,
                               "layout": "vertical",
                               "justifyContent": "center",
                               "alignItems": "center",
@@ -2054,7 +2056,7 @@
                               "width": 32,
                               "height": 32,
                               "fill": "#F3F4F6",
-                              "cornerRadius": 6,
+                              "cornerRadius": 10,
                               "layout": "vertical",
                               "justifyContent": "center",
                               "alignItems": "center",
@@ -2196,7 +2198,8 @@
                       "fill": "#6B7280",
                       "content": "Preparación",
                       "fontFamily": "Inter",
-                      "fontSize": 10
+                      "fontSize": 10,
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -2225,7 +2228,8 @@
                       "fill": "#6B7280",
                       "content": "Canales",
                       "fontFamily": "Inter",
-                      "fontSize": 10
+                      "fontSize": 10,
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -2252,6 +2256,3766 @@
                       "id": "F5ez5",
                       "name": "Nav Instalar Label",
                       "fill": "#6B7280",
+                      "content": "Instalar",
+                      "fontFamily": "Inter",
+                      "fontSize": 10,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "rREOH",
+          "x": 1990,
+          "y": 0,
+          "name": "L3 · Preparación (Móvil PWA)",
+          "clip": true,
+          "width": 390,
+          "height": 844,
+          "fill": "#F4F7F8",
+          "layout": "vertical",
+          "children": [
+            {
+              "type": "frame",
+              "id": "J9zbr",
+              "name": "Families Header",
+              "width": "fill_container",
+              "stroke": "#E5E7EB",
+              "strokeWidth": {
+                "bottom": 1
+              },
+              "layout": "vertical",
+              "gap": 12,
+              "padding": [
+                16,
+                20
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "Dic29",
+                  "name": "Brand Row",
+                  "width": "fill_container",
+                  "gap": 10,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "WrB6b",
+                      "name": "Logo",
+                      "width": 28,
+                      "height": 28,
+                      "fill": "#1A4554",
+                      "cornerRadius": 10,
+                      "layout": "vertical",
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "fcvaw",
+                          "name": "Logo Icon",
+                          "width": 15,
+                          "height": 15,
+                          "icon": "shield",
+                          "library": "lucide",
+                          "fill": "#FFFFFF"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "a3Nfug",
+                      "name": "Brand Text",
+                      "layout": "vertical",
+                      "gap": 1,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "mTMhh",
+                          "name": "Brand Title",
+                          "fill": "#111827",
+                          "content": "Territorio Previene",
+                          "fontFamily": "Inter",
+                          "fontSize": 14,
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "text",
+                          "id": "ihtAO",
+                          "name": "Brand Sub",
+                          "fill": "#6B7280",
+                          "content": "Portal ciudadano de autoprotección",
+                          "fontFamily": "Inter",
+                          "fontSize": 10,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "GwUWc",
+                  "name": "Search",
+                  "width": "fill_container",
+                  "fill": "#F7F8F9",
+                  "cornerRadius": 10,
+                  "gap": 8,
+                  "padding": [
+                    10,
+                    12
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "k5Yff",
+                      "name": "Search Icon",
+                      "width": 14,
+                      "height": 14,
+                      "icon": "search",
+                      "library": "lucide",
+                      "fill": "#6B7280"
+                    },
+                    {
+                      "type": "text",
+                      "id": "mM9Ku",
+                      "name": "Search Text",
+                      "fill": "#9CA3AF",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Busca tu barrio o código de inmueble",
+                      "fontFamily": "Inter",
+                      "fontSize": 12,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "O6kAX",
+              "name": "Families Body",
+              "clip": true,
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 12,
+              "padding": 16,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "o4MZAs",
+                  "name": "Prep Lead",
+                  "fill": "#111827",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Qué hacer en La Esperanza",
+                  "fontFamily": "Inter",
+                  "fontSize": 18,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "text",
+                  "id": "ggE7w",
+                  "name": "Prep Note",
+                  "fill": "#6B7280",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Son las mismas medidas de tu zona, dichas para la casa. Sin costos ni rutas de las brigadas.",
+                  "lineHeight": 1.4,
+                  "fontFamily": "Inter",
+                  "fontSize": 12,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "frame",
+                  "id": "jCenV",
+                  "name": "Prep 1",
+                  "width": "fill_container",
+                  "fill": "#FFFFFF",
+                  "cornerRadius": 16,
+                  "stroke": "#E5E7EB",
+                  "strokeWidth": 1,
+                  "gap": 12,
+                  "padding": 14,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "skGAf",
+                      "name": "Num",
+                      "width": 28,
+                      "height": 28,
+                      "fill": "#F9FAFB",
+                      "cornerRadius": 16,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "lWF6i",
+                          "name": "Num Text",
+                          "fill": "#111827",
+                          "content": "1",
+                          "fontFamily": "Inter",
+                          "fontSize": 13,
+                          "fontWeight": "700"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "oMGRp",
+                      "name": "Prep Copy",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "dVrTV",
+                          "name": "Prep Step Title",
+                          "fill": "#111827",
+                          "content": "Mochila lista",
+                          "fontFamily": "Inter",
+                          "fontSize": 14,
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "text",
+                          "id": "ZoCrs",
+                          "name": "Prep Step Body",
+                          "fill": "#374151",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Documentos, medicinas, linterna, agua y ropa seca en una bolsa cerrada.",
+                          "lineHeight": 1.4,
+                          "fontFamily": "Inter",
+                          "fontSize": 12,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "YaHeI",
+                  "name": "Prep 2",
+                  "width": "fill_container",
+                  "fill": "#FFFFFF",
+                  "cornerRadius": 16,
+                  "stroke": "#E5E7EB",
+                  "strokeWidth": 1,
+                  "gap": 12,
+                  "padding": 14,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "vU0uR",
+                      "name": "Num",
+                      "width": 28,
+                      "height": 28,
+                      "fill": "#F9FAFB",
+                      "cornerRadius": 16,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "nFkLH",
+                          "name": "Num Text",
+                          "fill": "#111827",
+                          "content": "2",
+                          "fontFamily": "Inter",
+                          "fontSize": 13,
+                          "fontWeight": "700"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "aAlBq",
+                      "name": "Prep Copy",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "ogeG8",
+                          "name": "Prep Step Title",
+                          "fill": "#111827",
+                          "content": "Ruta segura",
+                          "fontFamily": "Inter",
+                          "fontSize": 14,
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "text",
+                          "id": "mUZjt",
+                          "name": "Prep Step Body",
+                          "fill": "#374151",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "El punto de encuentro es la I.E. La Esperanza, a unas cuadras. No cruces el arroyo ni calles inundadas.",
+                          "lineHeight": 1.4,
+                          "fontFamily": "Inter",
+                          "fontSize": 12,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "GuYxw",
+                  "name": "Prep 3",
+                  "width": "fill_container",
+                  "fill": "#FFFFFF",
+                  "cornerRadius": 16,
+                  "stroke": "#E5E7EB",
+                  "strokeWidth": 1,
+                  "gap": 12,
+                  "padding": 14,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "D8xmQq",
+                      "name": "Num",
+                      "width": 28,
+                      "height": 28,
+                      "fill": "#F9FAFB",
+                      "cornerRadius": 16,
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "mNyMQ",
+                          "name": "Num Text",
+                          "fill": "#111827",
+                          "content": "3",
+                          "fontFamily": "Inter",
+                          "fontSize": 13,
+                          "fontWeight": "700"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "kEmPW",
+                      "name": "Prep Copy",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 4,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "V0QXDP",
+                          "name": "Prep Step Title",
+                          "fill": "#111827",
+                          "content": "Drenajes despejados",
+                          "fontFamily": "Inter",
+                          "fontSize": 14,
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "text",
+                          "id": "wqYs3",
+                          "name": "Prep Step Body",
+                          "fill": "#374151",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Quita basura de las rejillas frente a tu casa antes de que llueva.",
+                          "lineHeight": 1.4,
+                          "fontFamily": "Inter",
+                          "fontSize": 12,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "lSk09",
+                  "name": "If Now",
+                  "width": "fill_container",
+                  "fill": "#FEF2F2",
+                  "cornerRadius": 16,
+                  "layout": "vertical",
+                  "gap": 4,
+                  "padding": 14,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "SJWje",
+                      "name": "If Now Title",
+                      "fill": "#991B1B",
+                      "content": "Si el agua ya está subiendo",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "d3aPTn",
+                      "name": "If Now Body",
+                      "fill": "#7F1D1D",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Llama al 123. No esperes a ver el arroyo de cerca.",
+                      "fontFamily": "Inter",
+                      "fontSize": 12,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "iFR7I",
+              "name": "Families Nav",
+              "width": "fill_container",
+              "height": 58,
+              "fill": "#FFFFFF",
+              "stroke": "#E5E7EB",
+              "strokeWidth": {
+                "top": 1
+              },
+              "padding": [
+                6,
+                16
+              ],
+              "justifyContent": "space_around",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "Zlbff",
+                  "name": "Nav Inicio",
+                  "layout": "vertical",
+                  "gap": 3,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "sf317",
+                      "name": "Nav Inicio Icon",
+                      "width": 17,
+                      "height": 17,
+                      "icon": "house",
+                      "library": "lucide",
+                      "fill": "#111827"
+                    },
+                    {
+                      "type": "text",
+                      "id": "p6uRit",
+                      "name": "Nav Inicio Label",
+                      "fill": "#9CA3AF",
+                      "content": "Inicio",
+                      "fontFamily": "Inter",
+                      "fontSize": 10
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "iDA8v",
+                  "name": "Nav Preparación",
+                  "layout": "vertical",
+                  "gap": 3,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "ASUNK",
+                      "name": "Nav Preparación Icon",
+                      "width": 17,
+                      "height": 17,
+                      "icon": "list-checks",
+                      "library": "lucide",
+                      "fill": "#6B7280"
+                    },
+                    {
+                      "type": "text",
+                      "id": "jVZhe",
+                      "name": "Nav Preparación Label",
+                      "fill": "#111827",
+                      "content": "Preparación",
+                      "fontFamily": "Inter",
+                      "fontSize": 10,
+                      "fontWeight": "600"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "QaYKe",
+                  "name": "Nav Canales",
+                  "layout": "vertical",
+                  "gap": 3,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "TwUm4",
+                      "name": "Nav Canales Icon",
+                      "width": 17,
+                      "height": 17,
+                      "icon": "phone",
+                      "library": "lucide",
+                      "fill": "#6B7280"
+                    },
+                    {
+                      "type": "text",
+                      "id": "I5kHJ",
+                      "name": "Nav Canales Label",
+                      "fill": "#9CA3AF",
+                      "content": "Canales",
+                      "fontFamily": "Inter",
+                      "fontSize": 10
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "jjHDh",
+                  "name": "Nav Instalar",
+                  "layout": "vertical",
+                  "gap": 3,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "xiUNB",
+                      "name": "Nav Instalar Icon",
+                      "width": 17,
+                      "height": 17,
+                      "icon": "download",
+                      "library": "lucide",
+                      "fill": "#6B7280"
+                    },
+                    {
+                      "type": "text",
+                      "id": "OQqLs",
+                      "name": "Nav Instalar Label",
+                      "fill": "#9CA3AF",
+                      "content": "Instalar",
+                      "fontFamily": "Inter",
+                      "fontSize": 10
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "W2ReXn",
+          "x": 2460,
+          "y": 0,
+          "name": "L3 · Canales (Móvil PWA)",
+          "clip": true,
+          "width": 390,
+          "height": 844,
+          "fill": "#F4F7F8",
+          "layout": "vertical",
+          "children": [
+            {
+              "type": "frame",
+              "id": "W7KySE",
+              "name": "Families Header",
+              "width": "fill_container",
+              "stroke": "#E5E7EB",
+              "strokeWidth": {
+                "bottom": 1
+              },
+              "layout": "vertical",
+              "gap": 12,
+              "padding": [
+                16,
+                20
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "RGDZC",
+                  "name": "Brand Row",
+                  "width": "fill_container",
+                  "gap": 10,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "oWE0u",
+                      "name": "Logo",
+                      "width": 28,
+                      "height": 28,
+                      "fill": "#1A4554",
+                      "cornerRadius": 10,
+                      "layout": "vertical",
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "vwHu5",
+                          "name": "Logo Icon",
+                          "width": 15,
+                          "height": 15,
+                          "icon": "shield",
+                          "library": "lucide",
+                          "fill": "#FFFFFF"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "V9gte2",
+                      "name": "Brand Text",
+                      "layout": "vertical",
+                      "gap": 1,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "g30YAU",
+                          "name": "Brand Title",
+                          "fill": "#111827",
+                          "content": "Territorio Previene",
+                          "fontFamily": "Inter",
+                          "fontSize": 14,
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "text",
+                          "id": "dacjJ",
+                          "name": "Brand Sub",
+                          "fill": "#6B7280",
+                          "content": "Portal ciudadano de autoprotección",
+                          "fontFamily": "Inter",
+                          "fontSize": 10,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "WO1jL",
+                  "name": "Search",
+                  "width": "fill_container",
+                  "fill": "#F7F8F9",
+                  "cornerRadius": 10,
+                  "gap": 8,
+                  "padding": [
+                    10,
+                    12
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "jilhL",
+                      "name": "Search Icon",
+                      "width": 14,
+                      "height": 14,
+                      "icon": "search",
+                      "library": "lucide",
+                      "fill": "#6B7280"
+                    },
+                    {
+                      "type": "text",
+                      "id": "OY5Vq",
+                      "name": "Search Text",
+                      "fill": "#9CA3AF",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Busca tu barrio o código de inmueble",
+                      "fontFamily": "Inter",
+                      "fontSize": 12,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "I1fCTP",
+              "name": "Families Body",
+              "clip": true,
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 12,
+              "padding": 16,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "vuahq",
+                  "name": "Ch Lead",
+                  "fill": "#111827",
+                  "content": "A quién llamar",
+                  "fontFamily": "Inter",
+                  "fontSize": 18,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "text",
+                  "id": "R8YtLa",
+                  "name": "Ch Note",
+                  "fill": "#6B7280",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Solo números oficiales. Uno es para una emergencia. Los otros son información.",
+                  "lineHeight": 1.4,
+                  "fontFamily": "Inter",
+                  "fontSize": 12,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "frame",
+                  "id": "ilOTR",
+                  "name": "Call 123",
+                  "width": "fill_container",
+                  "fill": "#1A4554",
+                  "cornerRadius": 16,
+                  "layout": "vertical",
+                  "gap": 4,
+                  "padding": 14,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "ILDWm",
+                      "name": "Call Kicker",
+                      "fill": "#D1D5DB",
+                      "content": "Si está pasando ahora",
+                      "fontFamily": "Inter",
+                      "fontSize": 11,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "orCCT",
+                      "name": "Call Title",
+                      "fill": "#FFFFFF",
+                      "content": "Línea 123",
+                      "fontFamily": "Inter",
+                      "fontSize": 18,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "H7acnz",
+                      "name": "Call Body",
+                      "fill": "#E5E7EB",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Emergencias. Llamada gratuita, a cualquier hora.",
+                      "fontFamily": "Inter",
+                      "fontSize": 12,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "ymxWW",
+                  "name": "Canal Bomberos 119",
+                  "width": "fill_container",
+                  "fill": "#FFFFFF",
+                  "cornerRadius": 16,
+                  "stroke": "#E5E7EB",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "gap": 3,
+                  "padding": 12,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "yHaqz",
+                      "name": "Canal Top",
+                      "width": "fill_container",
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "EAT0e",
+                          "name": "Canal Name",
+                          "fill": "#111827",
+                          "content": "Bomberos 119",
+                          "fontFamily": "Inter",
+                          "fontSize": 14,
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "text",
+                          "id": "Zf0RS",
+                          "name": "Canal Kind",
+                          "fill": "#B91C1C",
+                          "content": "Emergencia",
+                          "fontFamily": "Inter",
+                          "fontSize": 11,
+                          "fontWeight": "600"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "egJf2",
+                      "name": "Canal Detail",
+                      "fill": "#374151",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Incendio, inundación o deslizamiento. Si no contestan, llama al 123.",
+                      "lineHeight": 1.35,
+                      "fontFamily": "Inter",
+                      "fontSize": 12,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "kGKCt",
+                  "name": "Canal Defensa Civil 144",
+                  "width": "fill_container",
+                  "fill": "#FFFFFF",
+                  "cornerRadius": 16,
+                  "stroke": "#E5E7EB",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "gap": 3,
+                  "padding": 12,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "YXdmB",
+                      "name": "Canal Top",
+                      "width": "fill_container",
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "PLmtm",
+                          "name": "Canal Name",
+                          "fill": "#111827",
+                          "content": "Defensa Civil 144",
+                          "fontFamily": "Inter",
+                          "fontSize": 14,
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "text",
+                          "id": "gPOCp",
+                          "name": "Canal Kind",
+                          "fill": "#B91C1C",
+                          "content": "Emergencia",
+                          "fontFamily": "Inter",
+                          "fontSize": 11,
+                          "fontWeight": "600"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "e4Nwu",
+                      "name": "Canal Detail",
+                      "fill": "#374151",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Apoyo en inundación y deslizamiento. La sede de Barranquilla atiende en horario de oficina.",
+                      "lineHeight": 1.35,
+                      "fontFamily": "Inter",
+                      "fontSize": 12,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "eF3RT",
+                  "name": "Canal Alcaldía 195",
+                  "width": "fill_container",
+                  "fill": "#FFFFFF",
+                  "cornerRadius": 16,
+                  "stroke": "#E5E7EB",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "gap": 3,
+                  "padding": 12,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "QLQAC",
+                      "name": "Canal Top",
+                      "width": "fill_container",
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "Tydoy",
+                          "name": "Canal Name",
+                          "fill": "#111827",
+                          "content": "Alcaldía 195",
+                          "fontFamily": "Inter",
+                          "fontSize": 14,
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "text",
+                          "id": "oDrcs",
+                          "name": "Canal Kind",
+                          "fill": "#1D4ED8",
+                          "content": "Información",
+                          "fontFamily": "Inter",
+                          "fontSize": 11,
+                          "fontWeight": "600"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "b0DWO",
+                      "name": "Canal Detail",
+                      "fill": "#374151",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Boletines y trámites, lunes a viernes de 8 a 16. No es una línea de emergencia.",
+                      "lineHeight": 1.35,
+                      "fontFamily": "Inter",
+                      "fontSize": 12,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "OCcBU",
+                  "name": "Canal Punto de encuentro",
+                  "width": "fill_container",
+                  "fill": "#FFFFFF",
+                  "cornerRadius": 16,
+                  "stroke": "#E5E7EB",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "gap": 3,
+                  "padding": 12,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "gfy55",
+                      "name": "Canal Top",
+                      "width": "fill_container",
+                      "justifyContent": "space_between",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "QQGdr",
+                          "name": "Canal Name",
+                          "fill": "#111827",
+                          "content": "Punto de encuentro",
+                          "fontFamily": "Inter",
+                          "fontSize": 14,
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "text",
+                          "id": "A9NTpD",
+                          "name": "Canal Kind",
+                          "fill": "#B91C1C",
+                          "content": "En tu zona",
+                          "fontFamily": "Inter",
+                          "fontSize": 11,
+                          "fontWeight": "600"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "Xg1CP",
+                      "name": "Canal Detail",
+                      "fill": "#374151",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "I.E. La Esperanza. Ve por la ruta segura, sin cruzar el arroyo.",
+                      "lineHeight": 1.35,
+                      "fontFamily": "Inter",
+                      "fontSize": 12,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "o9Ip6z",
+              "name": "Families Nav",
+              "width": "fill_container",
+              "height": 58,
+              "fill": "#FFFFFF",
+              "stroke": "#E5E7EB",
+              "strokeWidth": {
+                "top": 1
+              },
+              "padding": [
+                6,
+                16
+              ],
+              "justifyContent": "space_around",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "BNIrY",
+                  "name": "Nav Inicio",
+                  "layout": "vertical",
+                  "gap": 3,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "s5Ezl",
+                      "name": "Nav Inicio Icon",
+                      "width": 17,
+                      "height": 17,
+                      "icon": "house",
+                      "library": "lucide",
+                      "fill": "#111827"
+                    },
+                    {
+                      "type": "text",
+                      "id": "sTbBI",
+                      "name": "Nav Inicio Label",
+                      "fill": "#9CA3AF",
+                      "content": "Inicio",
+                      "fontFamily": "Inter",
+                      "fontSize": 10
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "nioME",
+                  "name": "Nav Preparación",
+                  "layout": "vertical",
+                  "gap": 3,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "KFi7i",
+                      "name": "Nav Preparación Icon",
+                      "width": 17,
+                      "height": 17,
+                      "icon": "list-checks",
+                      "library": "lucide",
+                      "fill": "#6B7280"
+                    },
+                    {
+                      "type": "text",
+                      "id": "F0e5xG",
+                      "name": "Nav Preparación Label",
+                      "fill": "#9CA3AF",
+                      "content": "Preparación",
+                      "fontFamily": "Inter",
+                      "fontSize": 10
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "uGXOl",
+                  "name": "Nav Canales",
+                  "layout": "vertical",
+                  "gap": 3,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "LTpEq",
+                      "name": "Nav Canales Icon",
+                      "width": 17,
+                      "height": 17,
+                      "icon": "phone",
+                      "library": "lucide",
+                      "fill": "#6B7280"
+                    },
+                    {
+                      "type": "text",
+                      "id": "ZYzVp",
+                      "name": "Nav Canales Label",
+                      "fill": "#111827",
+                      "content": "Canales",
+                      "fontFamily": "Inter",
+                      "fontSize": 10,
+                      "fontWeight": "600"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "g6D9yZ",
+                  "name": "Nav Instalar",
+                  "layout": "vertical",
+                  "gap": 3,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "LlRHx",
+                      "name": "Nav Instalar Icon",
+                      "width": 17,
+                      "height": 17,
+                      "icon": "download",
+                      "library": "lucide",
+                      "fill": "#6B7280"
+                    },
+                    {
+                      "type": "text",
+                      "id": "cXKSn",
+                      "name": "Nav Instalar Label",
+                      "fill": "#9CA3AF",
+                      "content": "Instalar",
+                      "fontFamily": "Inter",
+                      "fontSize": 10
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "gpWPc",
+          "x": 2930,
+          "y": 0,
+          "name": "L3 · Instalar (Móvil PWA)",
+          "clip": true,
+          "width": 390,
+          "height": 844,
+          "fill": "#F4F7F8",
+          "layout": "vertical",
+          "children": [
+            {
+              "type": "frame",
+              "id": "kL7gf",
+              "name": "Families Header",
+              "width": "fill_container",
+              "stroke": "#E5E7EB",
+              "strokeWidth": {
+                "bottom": 1
+              },
+              "layout": "vertical",
+              "gap": 12,
+              "padding": [
+                16,
+                20
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "AMWBh",
+                  "name": "Brand Row",
+                  "width": "fill_container",
+                  "gap": 10,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "QLuTH",
+                      "name": "Logo",
+                      "width": 28,
+                      "height": 28,
+                      "fill": "#1A4554",
+                      "cornerRadius": 10,
+                      "layout": "vertical",
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "MtCA4",
+                          "name": "Logo Icon",
+                          "width": 15,
+                          "height": 15,
+                          "icon": "shield",
+                          "library": "lucide",
+                          "fill": "#FFFFFF"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "JCawO",
+                      "name": "Brand Text",
+                      "layout": "vertical",
+                      "gap": 1,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "ewuO4",
+                          "name": "Brand Title",
+                          "fill": "#111827",
+                          "content": "Territorio Previene",
+                          "fontFamily": "Inter",
+                          "fontSize": 14,
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "text",
+                          "id": "zyJBT",
+                          "name": "Brand Sub",
+                          "fill": "#6B7280",
+                          "content": "Portal ciudadano de autoprotección",
+                          "fontFamily": "Inter",
+                          "fontSize": 10,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "reqFB",
+                  "name": "Search",
+                  "width": "fill_container",
+                  "fill": "#F7F8F9",
+                  "cornerRadius": 10,
+                  "gap": 8,
+                  "padding": [
+                    10,
+                    12
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "q169UZ",
+                      "name": "Search Icon",
+                      "width": 14,
+                      "height": 14,
+                      "icon": "search",
+                      "library": "lucide",
+                      "fill": "#6B7280"
+                    },
+                    {
+                      "type": "text",
+                      "id": "NHoI1",
+                      "name": "Search Text",
+                      "fill": "#9CA3AF",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Busca tu barrio o código de inmueble",
+                      "fontFamily": "Inter",
+                      "fontSize": 12,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "R17E5",
+              "name": "Families Body",
+              "clip": true,
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 12,
+              "padding": 16,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "YGjQS",
+                  "name": "Inst Title",
+                  "fill": "#111827",
+                  "content": "Tenerla a mano",
+                  "fontFamily": "Inter",
+                  "fontSize": 18,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "text",
+                  "id": "G6D9p",
+                  "name": "Inst Note",
+                  "fill": "#6B7280",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "La consulta sigue siendo anónima. No pedimos cédula para ver tu zona.",
+                  "lineHeight": 1.4,
+                  "fontFamily": "Inter",
+                  "fontSize": 12,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "frame",
+                  "id": "NyD5e",
+                  "name": "Inst Step 1",
+                  "width": "fill_container",
+                  "gap": 10,
+                  "padding": [
+                    8,
+                    0
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "K8OYqy",
+                      "name": "Inst Num",
+                      "fill": "#1D4ED8",
+                      "content": "1",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "Hnypp",
+                      "name": "Inst Text",
+                      "fill": "#374151",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Abre esta página en el celular",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "dbUnC",
+                  "name": "Inst Step 2",
+                  "width": "fill_container",
+                  "gap": 10,
+                  "padding": [
+                    8,
+                    0
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "WRMWo",
+                      "name": "Inst Num",
+                      "fill": "#1D4ED8",
+                      "content": "2",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "WST0v",
+                      "name": "Inst Text",
+                      "fill": "#374151",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Agrégala a la pantalla de inicio",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "RMfZi",
+                  "name": "Inst Step 3",
+                  "width": "fill_container",
+                  "gap": 10,
+                  "padding": [
+                    8,
+                    0
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "M1hdyY",
+                      "name": "Inst Num",
+                      "fill": "#1D4ED8",
+                      "content": "3",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "OvL8d",
+                      "name": "Inst Text",
+                      "fill": "#374151",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Si quieres avisos, acepta las notificaciones. Puedes decir que no.",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "WZ2H8",
+                  "name": "Add Button",
+                  "width": "fill_container",
+                  "fill": "#1A4554",
+                  "cornerRadius": 10,
+                  "padding": [
+                    15,
+                    16
+                  ],
+                  "justifyContent": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "yhtIH",
+                      "name": "Add Label",
+                      "fill": "#FFFFFF",
+                      "content": "Agregar a inicio",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "600"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "pYHAh",
+              "name": "Families Nav",
+              "width": "fill_container",
+              "height": 58,
+              "fill": "#FFFFFF",
+              "stroke": "#E5E7EB",
+              "strokeWidth": {
+                "top": 1
+              },
+              "padding": [
+                6,
+                16
+              ],
+              "justifyContent": "space_around",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "WfRl4",
+                  "name": "Nav Inicio",
+                  "layout": "vertical",
+                  "gap": 3,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "UgCJV",
+                      "name": "Nav Inicio Icon",
+                      "width": 17,
+                      "height": 17,
+                      "icon": "house",
+                      "library": "lucide",
+                      "fill": "#111827"
+                    },
+                    {
+                      "type": "text",
+                      "id": "FZ75M",
+                      "name": "Nav Inicio Label",
+                      "fill": "#9CA3AF",
+                      "content": "Inicio",
+                      "fontFamily": "Inter",
+                      "fontSize": 10
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "ulUU6",
+                  "name": "Nav Preparación",
+                  "layout": "vertical",
+                  "gap": 3,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "BOGPU",
+                      "name": "Nav Preparación Icon",
+                      "width": 17,
+                      "height": 17,
+                      "icon": "list-checks",
+                      "library": "lucide",
+                      "fill": "#6B7280"
+                    },
+                    {
+                      "type": "text",
+                      "id": "oI5Wv",
+                      "name": "Nav Preparación Label",
+                      "fill": "#9CA3AF",
+                      "content": "Preparación",
+                      "fontFamily": "Inter",
+                      "fontSize": 10
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "u02oAS",
+                  "name": "Nav Canales",
+                  "layout": "vertical",
+                  "gap": 3,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "Xpacw",
+                      "name": "Nav Canales Icon",
+                      "width": 17,
+                      "height": 17,
+                      "icon": "phone",
+                      "library": "lucide",
+                      "fill": "#6B7280"
+                    },
+                    {
+                      "type": "text",
+                      "id": "L4yx06",
+                      "name": "Nav Canales Label",
+                      "fill": "#9CA3AF",
+                      "content": "Canales",
+                      "fontFamily": "Inter",
+                      "fontSize": 10
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "N2c5L",
+                  "name": "Nav Instalar",
+                  "layout": "vertical",
+                  "gap": 3,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "Z2thbF",
+                      "name": "Nav Instalar Icon",
+                      "width": 17,
+                      "height": 17,
+                      "icon": "download",
+                      "library": "lucide",
+                      "fill": "#6B7280"
+                    },
+                    {
+                      "type": "text",
+                      "id": "A6KKn",
+                      "name": "Nav Instalar Label",
+                      "fill": "#111827",
+                      "content": "Instalar",
+                      "fontFamily": "Inter",
+                      "fontSize": 10,
+                      "fontWeight": "600"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "UXpIG",
+          "x": 3400,
+          "y": 0,
+          "name": "L3 · Tu zona (Móvil PWA)",
+          "clip": true,
+          "width": 390,
+          "height": 844,
+          "fill": "#F4F7F8",
+          "layout": "vertical",
+          "children": [
+            {
+              "type": "frame",
+              "id": "owTyq",
+              "name": "Families Header",
+              "width": "fill_container",
+              "stroke": "#E5E7EB",
+              "strokeWidth": {
+                "bottom": 1
+              },
+              "layout": "vertical",
+              "gap": 12,
+              "padding": [
+                16,
+                20
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "LcrZR",
+                  "name": "Brand Row",
+                  "width": "fill_container",
+                  "gap": 10,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "BtH84",
+                      "name": "Logo",
+                      "width": 28,
+                      "height": 28,
+                      "fill": "#1A4554",
+                      "cornerRadius": 10,
+                      "layout": "vertical",
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "RZXQV",
+                          "name": "Logo Icon",
+                          "width": 15,
+                          "height": 15,
+                          "icon": "shield",
+                          "library": "lucide",
+                          "fill": "#FFFFFF"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "f7CrB",
+                      "name": "Brand Text",
+                      "layout": "vertical",
+                      "gap": 1,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "XoZRx",
+                          "name": "Brand Title",
+                          "fill": "#111827",
+                          "content": "Territorio Previene",
+                          "fontFamily": "Inter",
+                          "fontSize": 14,
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "text",
+                          "id": "EY9XJ",
+                          "name": "Brand Sub",
+                          "fill": "#6B7280",
+                          "content": "Portal ciudadano de autoprotección",
+                          "fontFamily": "Inter",
+                          "fontSize": 10,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "h61G2",
+                  "name": "Search",
+                  "width": "fill_container",
+                  "fill": "#F7F8F9",
+                  "cornerRadius": 10,
+                  "gap": 8,
+                  "padding": [
+                    10,
+                    12
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "hdzMV",
+                      "name": "Search Icon",
+                      "width": 14,
+                      "height": 14,
+                      "icon": "search",
+                      "library": "lucide",
+                      "fill": "#6B7280"
+                    },
+                    {
+                      "type": "text",
+                      "id": "tpxoW",
+                      "name": "Search Text",
+                      "fill": "#9CA3AF",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Busca tu barrio o código de inmueble",
+                      "fontFamily": "Inter",
+                      "fontSize": 12,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "xwAz4",
+              "name": "Families Body",
+              "clip": true,
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 12,
+              "padding": 16,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "f0xuXq",
+                  "name": "Map Title",
+                  "fill": "#111827",
+                  "content": "Tu zona",
+                  "fontFamily": "Inter",
+                  "fontSize": 18,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "text",
+                  "id": "UHCeI",
+                  "name": "Map Sub",
+                  "fill": "#6B7280",
+                  "content": "La Esperanza · inundación",
+                  "fontFamily": "Inter",
+                  "fontSize": 12,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "frame",
+                  "id": "d18TqX",
+                  "name": "Zone Map",
+                  "clip": true,
+                  "width": "fill_container",
+                  "height": 280,
+                  "fill": "#E6F0F3",
+                  "cornerRadius": 16,
+                  "layout": "none",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "T6AvFe",
+                      "x": 70,
+                      "y": 50,
+                      "name": "Zone Shape",
+                      "width": 220,
+                      "height": 160,
+                      "fill": "#1F6A8433",
+                      "cornerRadius": 28,
+                      "stroke": "#1F6A84",
+                      "strokeWidth": 1.5
+                    },
+                    {
+                      "type": "text",
+                      "id": "DjBgb",
+                      "x": 118,
+                      "y": 112,
+                      "name": "Zone Label",
+                      "fill": "#1E3A8A",
+                      "content": "La Esperanza",
+                      "fontFamily": "Inter",
+                      "fontSize": 13,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "RFC89",
+                      "x": 0,
+                      "y": 106,
+                      "name": "Street H",
+                      "fill": "#C5D6DE",
+                      "width": 700,
+                      "height": 1
+                    },
+                    {
+                      "type": "rectangle",
+                      "id": "iAhYT",
+                      "x": 322,
+                      "y": 0,
+                      "name": "Street V",
+                      "fill": "#C5D6DE",
+                      "width": 1,
+                      "height": 280
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "UP6BY",
+                  "name": "Map Legend",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 4,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "Z9kco",
+                      "name": "Legend Level",
+                      "fill": "#B91C1C",
+                      "content": "Riesgo crítico por inundación",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "text",
+                      "id": "Wwgmz",
+                      "name": "Legend Plain",
+                      "fill": "#374151",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Con lluvia fuerte el arroyo puede subir. Aquí no aparecen casas de vecinos.",
+                      "lineHeight": 1.4,
+                      "fontFamily": "Inter",
+                      "fontSize": 12,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "oH4aa",
+              "name": "Families Nav",
+              "width": "fill_container",
+              "height": 58,
+              "fill": "#FFFFFF",
+              "stroke": "#E5E7EB",
+              "strokeWidth": {
+                "top": 1
+              },
+              "padding": [
+                6,
+                16
+              ],
+              "justifyContent": "space_around",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "olVuH",
+                  "name": "Nav Inicio",
+                  "layout": "vertical",
+                  "gap": 3,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "kgWTu",
+                      "name": "Nav Inicio Icon",
+                      "width": 17,
+                      "height": 17,
+                      "icon": "house",
+                      "library": "lucide",
+                      "fill": "#111827"
+                    },
+                    {
+                      "type": "text",
+                      "id": "r81wo",
+                      "name": "Nav Inicio Label",
+                      "fill": "#111827",
+                      "content": "Inicio",
+                      "fontFamily": "Inter",
+                      "fontSize": 10,
+                      "fontWeight": "600"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Up5el",
+                  "name": "Nav Preparación",
+                  "layout": "vertical",
+                  "gap": 3,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "zujDh",
+                      "name": "Nav Preparación Icon",
+                      "width": 17,
+                      "height": 17,
+                      "icon": "list-checks",
+                      "library": "lucide",
+                      "fill": "#6B7280"
+                    },
+                    {
+                      "type": "text",
+                      "id": "VXieR",
+                      "name": "Nav Preparación Label",
+                      "fill": "#9CA3AF",
+                      "content": "Preparación",
+                      "fontFamily": "Inter",
+                      "fontSize": 10
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "jLqRH",
+                  "name": "Nav Canales",
+                  "layout": "vertical",
+                  "gap": 3,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "gvWro",
+                      "name": "Nav Canales Icon",
+                      "width": 17,
+                      "height": 17,
+                      "icon": "phone",
+                      "library": "lucide",
+                      "fill": "#6B7280"
+                    },
+                    {
+                      "type": "text",
+                      "id": "Z9Z5G2",
+                      "name": "Nav Canales Label",
+                      "fill": "#9CA3AF",
+                      "content": "Canales",
+                      "fontFamily": "Inter",
+                      "fontSize": 10
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "dG1Aw",
+                  "name": "Nav Instalar",
+                  "layout": "vertical",
+                  "gap": 3,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "OuhVF",
+                      "name": "Nav Instalar Icon",
+                      "width": 17,
+                      "height": 17,
+                      "icon": "download",
+                      "library": "lucide",
+                      "fill": "#6B7280"
+                    },
+                    {
+                      "type": "text",
+                      "id": "oWUIQ",
+                      "name": "Nav Instalar Label",
+                      "fill": "#9CA3AF",
+                      "content": "Instalar",
+                      "fontFamily": "Inter",
+                      "fontSize": 10
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "k1vGH5",
+          "x": 0,
+          "y": 930,
+          "name": "L3 · Tu zona (Desktop)",
+          "clip": true,
+          "width": 1440,
+          "height": 850,
+          "fill": "#F4F7F8",
+          "layout": "vertical",
+          "children": [
+            {
+              "type": "frame",
+              "id": "S31iAj",
+              "name": "Top Bar",
+              "width": "fill_container",
+              "height": 70,
+              "fill": "#FFFFFF",
+              "stroke": "#E1E7EA",
+              "strokeWidth": {
+                "bottom": 1
+              },
+              "padding": [
+                0,
+                28
+              ],
+              "justifyContent": "space_between",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "AiBe5",
+                  "name": "Brand",
+                  "layout": "vertical",
+                  "gap": 2,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "gJzuQ",
+                      "name": "Brand Name",
+                      "fill": "#111827",
+                      "content": "Territorio Previene",
+                      "fontFamily": "Inter",
+                      "fontSize": 15,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "RBR7B",
+                      "name": "Brand Sub",
+                      "fill": "#6B7280",
+                      "content": "Familias · consulta anónima",
+                      "fontFamily": "Inter",
+                      "fontSize": 12,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "YvuJx",
+                  "name": "Section Nav",
+                  "gap": 22,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "GFt3m",
+                      "name": "Nav Tu zona",
+                      "fill": "#111827",
+                      "content": "Tu zona",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "hwgk9",
+                      "name": "Nav Preparación",
+                      "fill": "#6B7280",
+                      "content": "Preparación",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "text",
+                      "id": "yu6pR",
+                      "name": "Nav Canales",
+                      "fill": "#6B7280",
+                      "content": "Canales",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "text",
+                      "id": "EqmOS",
+                      "name": "Nav Alerta",
+                      "fill": "#6B7280",
+                      "content": "Alerta",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "500"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "P5eRq",
+                  "name": "Privacy Pill",
+                  "fill": "#F3F4F6",
+                  "cornerRadius": 99,
+                  "padding": [
+                    6,
+                    12
+                  ],
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "td5Bs",
+                      "name": "Privacy Label",
+                      "fill": "#6B7280",
+                      "content": "Sin registro",
+                      "fontFamily": "Inter",
+                      "fontSize": 12,
+                      "fontWeight": "600"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "g9BJJ",
+              "name": "Main",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 16,
+              "padding": 28,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "pOOGm",
+                  "name": "Zone Row",
+                  "width": "fill_container",
+                  "height": "fill_container",
+                  "gap": 20,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "d8Xxk",
+                      "name": "Zone Map",
+                      "clip": true,
+                      "width": "fill_container",
+                      "height": "fill_container",
+                      "fill": "#E6F0F3",
+                      "cornerRadius": 16,
+                      "layout": "none",
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "W4DLcw",
+                          "x": 180,
+                          "y": 120,
+                          "name": "Zone Shape",
+                          "width": 420,
+                          "height": 280,
+                          "fill": "#1F6A8433",
+                          "cornerRadius": 40,
+                          "stroke": "#1F6A84",
+                          "strokeWidth": 1.5
+                        },
+                        {
+                          "type": "text",
+                          "id": "fzCIc",
+                          "x": 330,
+                          "y": 240,
+                          "name": "Zone Name",
+                          "fill": "#1E3A8A",
+                          "content": "La Esperanza",
+                          "fontFamily": "Inter",
+                          "fontSize": 18,
+                          "fontWeight": "700"
+                        },
+                        {
+                          "type": "text",
+                          "id": "zhNJO",
+                          "x": 348,
+                          "y": 268,
+                          "name": "Zone Threat",
+                          "fill": "#1D4ED8",
+                          "content": "Inundación",
+                          "fontFamily": "Inter",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "rectangle",
+                          "id": "h6PMmk",
+                          "x": 0,
+                          "y": 152,
+                          "name": "Street H",
+                          "fill": "#C5D6DE",
+                          "width": 700,
+                          "height": 1
+                        },
+                        {
+                          "type": "rectangle",
+                          "id": "kwYGy",
+                          "x": 322,
+                          "y": 0,
+                          "name": "Street V",
+                          "fill": "#C5D6DE",
+                          "width": 1,
+                          "height": 400
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "t0Mad",
+                      "name": "Zone Aside",
+                      "width": 380,
+                      "fill": "#FFFFFF",
+                      "cornerRadius": 16,
+                      "stroke": "#E5E7EB",
+                      "strokeWidth": 1,
+                      "layout": "vertical",
+                      "gap": 12,
+                      "padding": 20,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "DUZtu",
+                          "name": "Level Badge",
+                          "fill": "#DC2626",
+                          "cornerRadius": 99,
+                          "padding": [
+                            4,
+                            10
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "GA8Go",
+                              "name": "Level Text",
+                              "fill": "#FFFFFF",
+                              "content": "Riesgo crítico",
+                              "fontFamily": "Inter",
+                              "fontSize": 12,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "text",
+                          "id": "z82hGn",
+                          "name": "Aside Title",
+                          "fill": "#111827",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Esta es tu zona",
+                          "fontFamily": "Inter",
+                          "fontSize": 22,
+                          "fontWeight": "700"
+                        },
+                        {
+                          "type": "text",
+                          "id": "eGySH",
+                          "name": "Aside Body",
+                          "fill": "#374151",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Con lluvia fuerte el arroyo Don Juan puede subir. El mapa muestra solo el barrio, no las casas de los vecinos.",
+                          "lineHeight": 1.45,
+                          "fontFamily": "Inter",
+                          "fontSize": 14,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "text",
+                          "id": "vv6cn",
+                          "name": "Aside Next",
+                          "fill": "#6B7280",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Siguiente: qué hacer en casa y a quién llamar.",
+                          "fontFamily": "Inter",
+                          "fontSize": 13,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "JwMnJ",
+          "x": 1520,
+          "y": 930,
+          "name": "L3 · Preparación (Desktop)",
+          "clip": true,
+          "width": 1440,
+          "height": 850,
+          "fill": "#F4F7F8",
+          "layout": "vertical",
+          "children": [
+            {
+              "type": "frame",
+              "id": "q2rfO",
+              "name": "Top Bar",
+              "width": "fill_container",
+              "height": 70,
+              "fill": "#FFFFFF",
+              "stroke": "#E1E7EA",
+              "strokeWidth": {
+                "bottom": 1
+              },
+              "padding": [
+                0,
+                28
+              ],
+              "justifyContent": "space_between",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "kuh8N",
+                  "name": "Brand",
+                  "layout": "vertical",
+                  "gap": 2,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "PeK6Q",
+                      "name": "Brand Name",
+                      "fill": "#111827",
+                      "content": "Territorio Previene",
+                      "fontFamily": "Inter",
+                      "fontSize": 15,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "Xwp3i",
+                      "name": "Brand Sub",
+                      "fill": "#6B7280",
+                      "content": "Familias · consulta anónima",
+                      "fontFamily": "Inter",
+                      "fontSize": 12,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "OwEXt",
+                  "name": "Section Nav",
+                  "gap": 22,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "r8lFJR",
+                      "name": "Nav Tu zona",
+                      "fill": "#6B7280",
+                      "content": "Tu zona",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "text",
+                      "id": "cOmvU",
+                      "name": "Nav Preparación",
+                      "fill": "#111827",
+                      "content": "Preparación",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "cRcTD",
+                      "name": "Nav Canales",
+                      "fill": "#6B7280",
+                      "content": "Canales",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "text",
+                      "id": "xX13e",
+                      "name": "Nav Alerta",
+                      "fill": "#6B7280",
+                      "content": "Alerta",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "500"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "kog1q",
+                  "name": "Privacy Pill",
+                  "fill": "#F3F4F6",
+                  "cornerRadius": 99,
+                  "padding": [
+                    6,
+                    12
+                  ],
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "TR1fT",
+                      "name": "Privacy Label",
+                      "fill": "#6B7280",
+                      "content": "Sin registro",
+                      "fontFamily": "Inter",
+                      "fontSize": 12,
+                      "fontWeight": "600"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "N4NQaI",
+              "name": "Main",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 16,
+              "padding": 28,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "s2Fa6",
+                  "name": "Prep Title",
+                  "fill": "#111827",
+                  "content": "Qué hacer en La Esperanza",
+                  "fontFamily": "Inter",
+                  "fontSize": 28,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "text",
+                  "id": "N3aUt",
+                  "name": "Prep Sub",
+                  "fill": "#6B7280",
+                  "content": "Tres acciones. Sin costos y sin el plan interno de las brigadas.",
+                  "fontFamily": "Inter",
+                  "fontSize": 14,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "frame",
+                  "id": "vaATl",
+                  "name": "Prep Cards",
+                  "width": "fill_container",
+                  "gap": 16,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "fcoT1",
+                      "name": "Prep 1",
+                      "width": "fill_container",
+                      "fill": "#FFFFFF",
+                      "cornerRadius": 16,
+                      "stroke": "#E5E7EB",
+                      "strokeWidth": 1,
+                      "layout": "vertical",
+                      "gap": 8,
+                      "padding": 20,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "n6qEv",
+                          "name": "Prep Num",
+                          "fill": "#1D4ED8",
+                          "content": "1",
+                          "fontFamily": "Inter",
+                          "fontSize": 13,
+                          "fontWeight": "700"
+                        },
+                        {
+                          "type": "text",
+                          "id": "XvCAe",
+                          "name": "Prep Name",
+                          "fill": "#111827",
+                          "content": "Mochila lista",
+                          "fontFamily": "Inter",
+                          "fontSize": 18,
+                          "fontWeight": "700"
+                        },
+                        {
+                          "type": "text",
+                          "id": "c90xUH",
+                          "name": "Prep Body",
+                          "fill": "#374151",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Documentos, medicinas, linterna, agua y ropa seca en una bolsa cerrada.",
+                          "lineHeight": 1.45,
+                          "fontFamily": "Inter",
+                          "fontSize": 14,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "az2ZE",
+                      "name": "Prep 2",
+                      "width": "fill_container",
+                      "fill": "#FFFFFF",
+                      "cornerRadius": 16,
+                      "stroke": "#E5E7EB",
+                      "strokeWidth": 1,
+                      "layout": "vertical",
+                      "gap": 8,
+                      "padding": 20,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "lzAy0",
+                          "name": "Prep Num",
+                          "fill": "#1D4ED8",
+                          "content": "2",
+                          "fontFamily": "Inter",
+                          "fontSize": 13,
+                          "fontWeight": "700"
+                        },
+                        {
+                          "type": "text",
+                          "id": "cdxOV",
+                          "name": "Prep Name",
+                          "fill": "#111827",
+                          "content": "Ruta segura",
+                          "fontFamily": "Inter",
+                          "fontSize": 18,
+                          "fontWeight": "700"
+                        },
+                        {
+                          "type": "text",
+                          "id": "O6V2D",
+                          "name": "Prep Body",
+                          "fill": "#374151",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Punto de encuentro: I.E. La Esperanza. No cruces el arroyo ni calles inundadas.",
+                          "lineHeight": 1.45,
+                          "fontFamily": "Inter",
+                          "fontSize": 14,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "WKHrg",
+                      "name": "Prep 3",
+                      "width": "fill_container",
+                      "fill": "#FFFFFF",
+                      "cornerRadius": 16,
+                      "stroke": "#E5E7EB",
+                      "strokeWidth": 1,
+                      "layout": "vertical",
+                      "gap": 8,
+                      "padding": 20,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "fnqeN",
+                          "name": "Prep Num",
+                          "fill": "#1D4ED8",
+                          "content": "3",
+                          "fontFamily": "Inter",
+                          "fontSize": 13,
+                          "fontWeight": "700"
+                        },
+                        {
+                          "type": "text",
+                          "id": "I3P7n",
+                          "name": "Prep Name",
+                          "fill": "#111827",
+                          "content": "Drenajes despejados",
+                          "fontFamily": "Inter",
+                          "fontSize": 18,
+                          "fontWeight": "700"
+                        },
+                        {
+                          "type": "text",
+                          "id": "SgRc9",
+                          "name": "Prep Body",
+                          "fill": "#374151",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Quita la basura de las rejillas frente a tu casa antes de la lluvia.",
+                          "lineHeight": 1.45,
+                          "fontFamily": "Inter",
+                          "fontSize": 14,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "ttaEA",
+                  "name": "Kit Photo",
+                  "metadata": {
+                    "type": "unsplash",
+                    "username": "luthiabags",
+                    "link": "https://unsplash.com/@luthiabags",
+                    "author": "Cynthia del Río"
+                  },
+                  "clip": true,
+                  "width": "fill_container",
+                  "height": 300,
+                  "fill": {
+                    "type": "image",
+                    "enabled": true,
+                    "url": "https://images.unsplash.com/photo-1462043103994-3eb31d19a057?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTY5MTQ0OTZ8&ixlib=rb-4.1.0&q=80&w=1080",
+                    "mode": "cover"
+                  },
+                  "cornerRadius": 16
+                },
+                {
+                  "type": "frame",
+                  "id": "d1xZ7d",
+                  "name": "If Now",
+                  "width": "fill_container",
+                  "fill": "#FEF2F2",
+                  "cornerRadius": 16,
+                  "padding": 16,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "S6LVX",
+                      "name": "If Now Text",
+                      "fill": "#991B1B",
+                      "content": "Si el agua ya está subiendo, llama al 123. No te acerques al arroyo.",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "600"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "omdUv",
+          "x": 3040,
+          "y": 930,
+          "name": "L3 · Canales (Desktop)",
+          "clip": true,
+          "width": 1440,
+          "height": 850,
+          "fill": "#F4F7F8",
+          "layout": "vertical",
+          "children": [
+            {
+              "type": "frame",
+              "id": "OMxjg",
+              "name": "Top Bar",
+              "width": "fill_container",
+              "height": 70,
+              "fill": "#FFFFFF",
+              "stroke": "#E1E7EA",
+              "strokeWidth": {
+                "bottom": 1
+              },
+              "padding": [
+                0,
+                28
+              ],
+              "justifyContent": "space_between",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "yQaKO",
+                  "name": "Brand",
+                  "layout": "vertical",
+                  "gap": 2,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "YJr8h",
+                      "name": "Brand Name",
+                      "fill": "#111827",
+                      "content": "Territorio Previene",
+                      "fontFamily": "Inter",
+                      "fontSize": 15,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "z2gGcx",
+                      "name": "Brand Sub",
+                      "fill": "#6B7280",
+                      "content": "Familias · consulta anónima",
+                      "fontFamily": "Inter",
+                      "fontSize": 12,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Aaf9L",
+                  "name": "Section Nav",
+                  "gap": 22,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "dXwix",
+                      "name": "Nav Tu zona",
+                      "fill": "#6B7280",
+                      "content": "Tu zona",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "text",
+                      "id": "ADKR2",
+                      "name": "Nav Preparación",
+                      "fill": "#6B7280",
+                      "content": "Preparación",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "text",
+                      "id": "c3bra",
+                      "name": "Nav Canales",
+                      "fill": "#111827",
+                      "content": "Canales",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "z77Vn6",
+                      "name": "Nav Alerta",
+                      "fill": "#6B7280",
+                      "content": "Alerta",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "500"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "HXdJm",
+                  "name": "Privacy Pill",
+                  "fill": "#F3F4F6",
+                  "cornerRadius": 99,
+                  "padding": [
+                    6,
+                    12
+                  ],
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "vLoOh",
+                      "name": "Privacy Label",
+                      "fill": "#6B7280",
+                      "content": "Sin registro",
+                      "fontFamily": "Inter",
+                      "fontSize": 12,
+                      "fontWeight": "600"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "TPC0D",
+              "name": "Main",
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 16,
+              "padding": 28,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "tIRUO",
+                  "name": "Ch Title",
+                  "fill": "#111827",
+                  "content": "A quién llamar",
+                  "fontFamily": "Inter",
+                  "fontSize": 28,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "text",
+                  "id": "JD182",
+                  "name": "Ch Sub",
+                  "fill": "#6B7280",
+                  "content": "Un número es para la emergencia. Los demás son información. No inventamos otros teléfonos.",
+                  "fontFamily": "Inter",
+                  "fontSize": 14,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "frame",
+                  "id": "WqHin",
+                  "name": "Channel Grid",
+                  "width": "fill_container",
+                  "gap": 16,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "dUcAG",
+                      "name": "Call 123",
+                      "width": 320,
+                      "fill": "#1A4554",
+                      "cornerRadius": 16,
+                      "layout": "vertical",
+                      "gap": 6,
+                      "padding": 20,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "Ijvo0",
+                          "name": "Call Kicker",
+                          "fill": "#D1D5DB",
+                          "content": "Si está pasando ahora",
+                          "fontFamily": "Inter",
+                          "fontSize": 12,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "text",
+                          "id": "XHQA1",
+                          "name": "Call Title",
+                          "fill": "#FFFFFF",
+                          "content": "Línea 123",
+                          "fontFamily": "Inter",
+                          "fontSize": 28,
+                          "fontWeight": "700"
+                        },
+                        {
+                          "type": "text",
+                          "id": "b3rGcc",
+                          "name": "Call Body",
+                          "fill": "#E5E7EB",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Emergencias. Llamada gratuita, a cualquier hora.",
+                          "fontFamily": "Inter",
+                          "fontSize": 14,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "UCJhv",
+                      "name": "Other Channels",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": 10,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "RESGm",
+                          "name": "Canal Bomberos 119",
+                          "width": "fill_container",
+                          "fill": "#FFFFFF",
+                          "cornerRadius": 16,
+                          "stroke": "#E5E7EB",
+                          "strokeWidth": 1,
+                          "gap": 16,
+                          "padding": [
+                            12,
+                            16
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "CKLVP",
+                              "name": "Canal Name",
+                              "fill": "#111827",
+                              "content": "Bomberos 119",
+                              "fontFamily": "Inter",
+                              "fontSize": 15,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "z2jyZE",
+                              "name": "Canal Kind",
+                              "fill": "#B91C1C",
+                              "content": "Emergencia",
+                              "fontFamily": "Inter",
+                              "fontSize": 12,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "Jxigv",
+                              "name": "Canal Detail",
+                              "fill": "#374151",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Incendio, inundación o deslizamiento. Si no contestan, llama al 123.",
+                              "fontFamily": "Inter",
+                              "fontSize": 13,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "M1z4GS",
+                          "name": "Canal Defensa Civil 144",
+                          "width": "fill_container",
+                          "fill": "#FFFFFF",
+                          "cornerRadius": 16,
+                          "stroke": "#E5E7EB",
+                          "strokeWidth": 1,
+                          "gap": 16,
+                          "padding": [
+                            12,
+                            16
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "pDz2A",
+                              "name": "Canal Name",
+                              "fill": "#111827",
+                              "content": "Defensa Civil 144",
+                              "fontFamily": "Inter",
+                              "fontSize": 15,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "pHOF6",
+                              "name": "Canal Kind",
+                              "fill": "#B91C1C",
+                              "content": "Emergencia",
+                              "fontFamily": "Inter",
+                              "fontSize": 12,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "XhG9O",
+                              "name": "Canal Detail",
+                              "fill": "#374151",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Apoyo en inundación y deslizamiento. La sede local atiende en horario de oficina.",
+                              "fontFamily": "Inter",
+                              "fontSize": 13,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "HR5WM",
+                          "name": "Canal Alcaldía 195",
+                          "width": "fill_container",
+                          "fill": "#FFFFFF",
+                          "cornerRadius": 16,
+                          "stroke": "#E5E7EB",
+                          "strokeWidth": 1,
+                          "gap": 16,
+                          "padding": [
+                            12,
+                            16
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "ngfxL",
+                              "name": "Canal Name",
+                              "fill": "#111827",
+                              "content": "Alcaldía 195",
+                              "fontFamily": "Inter",
+                              "fontSize": 15,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "B6wqVh",
+                              "name": "Canal Kind",
+                              "fill": "#1D4ED8",
+                              "content": "Información",
+                              "fontFamily": "Inter",
+                              "fontSize": 12,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "tKgk2",
+                              "name": "Canal Detail",
+                              "fill": "#374151",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "Boletines y trámites, lunes a viernes de 8 a 16. No es línea de emergencia.",
+                              "fontFamily": "Inter",
+                              "fontSize": 13,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "IP5mM",
+                          "name": "Canal Punto de encuentro",
+                          "width": "fill_container",
+                          "fill": "#FFFFFF",
+                          "cornerRadius": 16,
+                          "stroke": "#E5E7EB",
+                          "strokeWidth": 1,
+                          "gap": 16,
+                          "padding": [
+                            12,
+                            16
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "g3qOMY",
+                              "name": "Canal Name",
+                              "fill": "#111827",
+                              "content": "Punto de encuentro",
+                              "fontFamily": "Inter",
+                              "fontSize": 15,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "h73vU",
+                              "name": "Canal Kind",
+                              "fill": "#B91C1C",
+                              "content": "En tu zona",
+                              "fontFamily": "Inter",
+                              "fontSize": 12,
+                              "fontWeight": "600"
+                            },
+                            {
+                              "type": "text",
+                              "id": "laEiv",
+                              "name": "Canal Detail",
+                              "fill": "#374151",
+                              "textGrowth": "fixed-width",
+                              "width": "fill_container",
+                              "content": "I.E. La Esperanza. Llega por la ruta segura, sin cruzar el arroyo.",
+                              "fontFamily": "Inter",
+                              "fontSize": 13,
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "Wcapp",
+          "x": 4560,
+          "y": 930,
+          "name": "L3 · Alerta recibida (Desktop)",
+          "clip": true,
+          "width": 1440,
+          "height": 850,
+          "fill": "#F4F7F8",
+          "layout": "vertical",
+          "children": [
+            {
+              "type": "frame",
+              "id": "wXwXt",
+              "name": "Top Bar",
+              "width": "fill_container",
+              "height": 70,
+              "fill": "#FFFFFF",
+              "stroke": "#E1E7EA",
+              "strokeWidth": {
+                "bottom": 1
+              },
+              "padding": [
+                0,
+                28
+              ],
+              "justifyContent": "space_between",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "PXcOx",
+                  "name": "Brand",
+                  "layout": "vertical",
+                  "gap": 2,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "s6nRpQ",
+                      "name": "Brand Name",
+                      "fill": "#111827",
+                      "content": "Territorio Previene",
+                      "fontFamily": "Inter",
+                      "fontSize": 15,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "QLpAU",
+                      "name": "Brand Sub",
+                      "fill": "#6B7280",
+                      "content": "Familias · consulta anónima",
+                      "fontFamily": "Inter",
+                      "fontSize": 12,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "V5BRN",
+                  "name": "Section Nav",
+                  "gap": 22,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "OQba6",
+                      "name": "Nav Tu zona",
+                      "fill": "#6B7280",
+                      "content": "Tu zona",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "text",
+                      "id": "J1YRF",
+                      "name": "Nav Preparación",
+                      "fill": "#6B7280",
+                      "content": "Preparación",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "text",
+                      "id": "vUXU4",
+                      "name": "Nav Canales",
+                      "fill": "#6B7280",
+                      "content": "Canales",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "500"
+                    },
+                    {
+                      "type": "text",
+                      "id": "NCZne",
+                      "name": "Nav Alerta",
+                      "fill": "#111827",
+                      "content": "Alerta",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "700"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "crpj8",
+                  "name": "Privacy Pill",
+                  "fill": "#F3F4F6",
+                  "cornerRadius": 99,
+                  "padding": [
+                    6,
+                    12
+                  ],
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "akmZx",
+                      "name": "Privacy Label",
+                      "fill": "#6B7280",
+                      "content": "Sin registro",
+                      "fontFamily": "Inter",
+                      "fontSize": 12,
+                      "fontWeight": "600"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "vYzzy",
+              "name": "Main",
+              "width": "fill_container",
+              "height": "fill_container",
+              "gap": 48,
+              "padding": 28,
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "FfvWI",
+                  "name": "Alert Column",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 18,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "daQKt",
+                      "name": "Alert Kicker",
+                      "fill": "#B91C1C",
+                      "content": "Aviso de tu zona · hace 12 min",
+                      "fontFamily": "Inter",
+                      "fontSize": 12,
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "text",
+                      "id": "aAfKw",
+                      "name": "Alert Title",
+                      "fill": "#111827",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Alerta por creciente en La Esperanza",
+                      "lineHeight": 1.15,
+                      "fontFamily": "Inter",
+                      "fontSize": 40,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "IVmj5",
+                      "name": "Message",
+                      "width": "fill_container",
+                      "fill": "#FFFFFF",
+                      "cornerRadius": 16,
+                      "stroke": "#E1E7EA",
+                      "strokeWidth": 1,
+                      "layout": "vertical",
+                      "gap": 8,
+                      "padding": 24,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "YVKnS",
+                          "name": "Message Body",
+                          "fill": "#111827",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "No cruces las vías inundadas. Ten a mano tus documentos y ve al punto de encuentro del barrio.",
+                          "lineHeight": 1.45,
+                          "fontFamily": "Inter",
+                          "fontSize": 20,
+                          "fontWeight": "normal"
+                        },
+                        {
+                          "type": "text",
+                          "id": "HtNPj",
+                          "name": "Message From",
+                          "fill": "#6B7280",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Este es el aviso que publicó el equipo de monitoreo. No incluye datos de otras familias.",
+                          "fontFamily": "Inter",
+                          "fontSize": 12,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "P56kEh",
+                      "name": "Alert Actions",
+                      "gap": 12,
+                      "children": [
+                        {
+                          "type": "frame",
+                          "id": "LeUOw",
+                          "name": "Call Action",
+                          "fill": "#1A4554",
+                          "cornerRadius": 10,
+                          "padding": [
+                            12,
+                            16
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "BOFGB",
+                              "name": "Call Action Label",
+                              "fill": "#FFFFFF",
+                              "content": "Llamar al 123",
+                              "fontFamily": "Inter",
+                              "fontSize": 14,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        },
+                        {
+                          "type": "frame",
+                          "id": "tvNKW",
+                          "name": "Route Action",
+                          "fill": "#FFFFFF",
+                          "cornerRadius": 10,
+                          "stroke": "#E5E7EB",
+                          "strokeWidth": 1,
+                          "padding": [
+                            12,
+                            16
+                          ],
+                          "children": [
+                            {
+                              "type": "text",
+                              "id": "gGSA3",
+                              "name": "Route Action Label",
+                              "fill": "#111827",
+                              "content": "Ver el punto de encuentro",
+                              "fontFamily": "Inter",
+                              "fontSize": 14,
+                              "fontWeight": "600"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "U9j3yr",
+                  "name": "Barrio Photo",
+                  "metadata": {
+                    "type": "unsplash",
+                    "username": "gosmansaldivia",
+                    "link": "https://unsplash.com/@gosmansaldivia",
+                    "author": "gosman saldivia"
+                  },
+                  "clip": true,
+                  "width": 420,
+                  "height": 460,
+                  "fill": {
+                    "type": "image",
+                    "enabled": true,
+                    "url": "https://images.unsplash.com/photo-1672701829363-2e318c518c6b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w4NDM0ODN8MHwxfHJhbmRvbXx8fHx8fHx8fDE3OTY5MTQ0OTZ8&ixlib=rb-4.1.0&q=80&w=1080",
+                    "mode": "cover"
+                  },
+                  "cornerRadius": 16,
+                  "layout": "none"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "tRVn6",
+          "x": 3870,
+          "y": 0,
+          "name": "L3 · Alerta recibida (Móvil PWA)",
+          "clip": true,
+          "width": 390,
+          "height": 844,
+          "fill": "#F4F7F8",
+          "layout": "vertical",
+          "children": [
+            {
+              "type": "frame",
+              "id": "Q9eZy",
+              "name": "Families Header",
+              "width": "fill_container",
+              "stroke": "#E5E7EB",
+              "strokeWidth": {
+                "bottom": 1
+              },
+              "layout": "vertical",
+              "gap": 12,
+              "padding": [
+                16,
+                20
+              ],
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "x0vHM",
+                  "name": "Brand Row",
+                  "width": "fill_container",
+                  "gap": 10,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "M3102S",
+                      "name": "Logo",
+                      "width": 28,
+                      "height": 28,
+                      "fill": "#1A4554",
+                      "cornerRadius": 10,
+                      "layout": "vertical",
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "ZQ00x",
+                          "name": "Logo Icon",
+                          "width": 15,
+                          "height": 15,
+                          "icon": "shield",
+                          "library": "lucide",
+                          "fill": "#FFFFFF"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "lUgOs",
+                      "name": "Brand Text",
+                      "layout": "vertical",
+                      "gap": 1,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "TAaE0",
+                          "name": "Brand Title",
+                          "fill": "#111827",
+                          "content": "Territorio Previene",
+                          "fontFamily": "Inter",
+                          "fontSize": 14,
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "text",
+                          "id": "durL7",
+                          "name": "Brand Sub",
+                          "fill": "#6B7280",
+                          "content": "Portal ciudadano de autoprotección",
+                          "fontFamily": "Inter",
+                          "fontSize": 10,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "QWQSD",
+                  "name": "Search",
+                  "width": "fill_container",
+                  "fill": "#F7F8F9",
+                  "cornerRadius": 10,
+                  "gap": 8,
+                  "padding": [
+                    10,
+                    12
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "OLWCz",
+                      "name": "Search Icon",
+                      "width": 14,
+                      "height": 14,
+                      "icon": "search",
+                      "library": "lucide",
+                      "fill": "#6B7280"
+                    },
+                    {
+                      "type": "text",
+                      "id": "r7Exs",
+                      "name": "Search Text",
+                      "fill": "#9CA3AF",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Busca tu barrio o código de inmueble",
+                      "fontFamily": "Inter",
+                      "fontSize": 12,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "D5k7gP",
+              "name": "Families Body",
+              "clip": true,
+              "width": "fill_container",
+              "height": "fill_container",
+              "layout": "vertical",
+              "gap": 12,
+              "padding": 16,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "MoWJM",
+                  "name": "Alert When",
+                  "fill": "#B91C1C",
+                  "content": "Hace 12 min",
+                  "fontFamily": "Inter",
+                  "fontSize": 12,
+                  "fontWeight": "600"
+                },
+                {
+                  "type": "text",
+                  "id": "z0r4Q",
+                  "name": "Alert Title",
+                  "fill": "#111827",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Alerta por creciente en La Esperanza",
+                  "lineHeight": 1.25,
+                  "fontFamily": "Inter",
+                  "fontSize": 20,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "frame",
+                  "id": "B8Xuc",
+                  "name": "Message",
+                  "width": "fill_container",
+                  "fill": "#FFFFFF",
+                  "cornerRadius": 16,
+                  "stroke": "#E5E7EB",
+                  "strokeWidth": 1,
+                  "layout": "vertical",
+                  "gap": 8,
+                  "padding": 14,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "om0Lp",
+                      "name": "Message Body",
+                      "fill": "#111827",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "No cruces las vías inundadas. Ten a mano tus documentos y ve al punto de encuentro del barrio.",
+                      "lineHeight": 1.4,
+                      "fontFamily": "Inter",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "p5BuR",
+                      "name": "Message From",
+                      "fill": "#6B7280",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Aviso del equipo de monitoreo. No trae datos de otras familias.",
+                      "fontFamily": "Inter",
+                      "fontSize": 12,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "OYfwM",
+                  "name": "Call Action",
+                  "width": "fill_container",
+                  "fill": "#1A4554",
+                  "cornerRadius": 10,
+                  "padding": [
+                    15,
+                    16
+                  ],
+                  "justifyContent": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "PlhnM",
+                      "name": "Call Label",
+                      "fill": "#FFFFFF",
+                      "content": "Llamar al 123",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "600"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "PfDSc",
+                  "name": "Route Action",
+                  "width": "fill_container",
+                  "fill": "#FFFFFF",
+                  "cornerRadius": 10,
+                  "stroke": "#E5E7EB",
+                  "strokeWidth": 1,
+                  "padding": [
+                    15,
+                    16
+                  ],
+                  "justifyContent": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "w8A334",
+                      "name": "Route Label",
+                      "fill": "#111827",
+                      "content": "Ver el punto de encuentro",
+                      "fontFamily": "Inter",
+                      "fontSize": 14,
+                      "fontWeight": "600"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "qqwmp",
+              "name": "Families Nav",
+              "width": "fill_container",
+              "height": 58,
+              "fill": "#FFFFFF",
+              "stroke": "#E5E7EB",
+              "strokeWidth": {
+                "top": 1
+              },
+              "padding": [
+                6,
+                16
+              ],
+              "justifyContent": "space_around",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "c9EOgo",
+                  "name": "Nav Inicio",
+                  "layout": "vertical",
+                  "gap": 3,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "nup6M",
+                      "name": "Nav Inicio Icon",
+                      "width": 17,
+                      "height": 17,
+                      "icon": "house",
+                      "library": "lucide",
+                      "fill": "#111827"
+                    },
+                    {
+                      "type": "text",
+                      "id": "w5Jxk",
+                      "name": "Nav Inicio Label",
+                      "fill": "#9CA3AF",
+                      "content": "Inicio",
+                      "fontFamily": "Inter",
+                      "fontSize": 10
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "H2fCZy",
+                  "name": "Nav Preparación",
+                  "layout": "vertical",
+                  "gap": 3,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "AA5af",
+                      "name": "Nav Preparación Icon",
+                      "width": 17,
+                      "height": 17,
+                      "icon": "list-checks",
+                      "library": "lucide",
+                      "fill": "#6B7280"
+                    },
+                    {
+                      "type": "text",
+                      "id": "uMY9X",
+                      "name": "Nav Preparación Label",
+                      "fill": "#9CA3AF",
+                      "content": "Preparación",
+                      "fontFamily": "Inter",
+                      "fontSize": 10
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "i5bSS",
+                  "name": "Nav Canales",
+                  "layout": "vertical",
+                  "gap": 3,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "SkK9G",
+                      "name": "Nav Canales Icon",
+                      "width": 17,
+                      "height": 17,
+                      "icon": "phone",
+                      "library": "lucide",
+                      "fill": "#6B7280"
+                    },
+                    {
+                      "type": "text",
+                      "id": "XBnnq",
+                      "name": "Nav Canales Label",
+                      "fill": "#9CA3AF",
+                      "content": "Canales",
+                      "fontFamily": "Inter",
+                      "fontSize": 10
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "NurUp",
+                  "name": "Nav Instalar",
+                  "layout": "vertical",
+                  "gap": 3,
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "rCCf2",
+                      "name": "Nav Instalar Icon",
+                      "width": 17,
+                      "height": 17,
+                      "icon": "download",
+                      "library": "lucide",
+                      "fill": "#6B7280"
+                    },
+                    {
+                      "type": "text",
+                      "id": "PvLUI",
+                      "name": "Nav Instalar Label",
+                      "fill": "#9CA3AF",
                       "content": "Instalar",
                       "fontFamily": "Inter",
                       "fontSize": 10
