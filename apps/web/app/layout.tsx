@@ -28,6 +28,11 @@ export const metadata: Metadata = {
   description:
     "Raíz firme para prevenir antes de reconstruir. PWA de prevención del riesgo para Barranquilla con IA local QVAC.",
   manifest: "/manifest.webmanifest",
+  icons: {
+    icon: "/brand/ceiba-logo.png",
+    shortcut: "/brand/ceiba-logo.png",
+    apple: "/icons/icon-192.png",
+  },
   openGraph: {
     title: "Ceiba",
     description:
