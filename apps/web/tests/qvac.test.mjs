@@ -109,3 +109,21 @@ test("cliente: degrada sin token, apagado, y sin filtrar el token", async () => 
   assert.deepEqual(await preguntarFabric("s", "u", base), { ok: false, reason: "sin_token" });
   assert.deepEqual(await preguntarFabric("s", "u", { ...base, mode: "off", token: "t" }), { ok: false, reason: "desactivado" });
 });
+
+test("cliente: distingue respuesta cortada (finish_reason length) de respuesta vacía", async () => {
+  const http = await import("node:http");
+  const modos = { corta: { content: "Plan $617", finish_reason: "length" }, razona: { content: "", finish_reason: "length" } };
+  const srv = http.createServer((req, res) => { req.resume(); req.on("end", () => {
+    const m = modos[req.url.slice(1)];
+    res.setHeader("content-type", "application/json");
+    res.end(JSON.stringify({ model: "m", choices: [{ finish_reason: m.finish_reason, message: { content: m.content, reasoning_content: "pienso" } }] }));
+  }); });
+  await new Promise((ok) => srv.listen(0, "127.0.0.1", ok));
+  const base = { mode: "fabric", token: "t", timeoutMs: 2000, maxTokens: 10 };
+  const url = (k) => `http://127.0.0.1:${srv.address().port}/${k}`;
+  const corta = await preguntarFabric("s", "u", { ...base, url: url("corta") });
+  const razona = await preguntarFabric("s", "u", { ...base, url: url("razona") });
+  srv.close();
+  assert.equal(corta.ok, true); assert.equal(corta.truncada, true);
+  assert.deepEqual(razona, { ok: false, reason: "sin_tokens" });
+});

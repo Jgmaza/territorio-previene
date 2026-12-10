@@ -15,9 +15,9 @@ Transcripción + skill: [`../FLUJO_MVP.md`](../FLUJO_MVP.md) · [`.cursor/skills
 
 | Actor | Interfaz | Archivo | Viewport |
 |-------|----------|---------|----------|
-| **Equipo de prevención de riesgo** (centro de mando y planeación) | Escritorio / web | [`L1_mapa_prevencion.pen`](L1_mapa_prevencion.pen) | 1280×800 (+ detalle móvil 390×844) |
-| **Funcionario de campo** (inspección móvil ágil) | Móvil PWA | [`L2_campo_pwa.pen`](L2_campo_pwa.pen) | 390×844 (2 pantallas) |
-| **Familias en zonas de riesgo** (portal ciudadano de autoprotección) | Móvil PWA | [`L3_familias_pwa.pen`](L3_familias_pwa.pen) | 390×844 |
+| **Admin / Gestión (monitoreo)** (centro de mando y planeación) | Escritorio + Móvil PWA | [`L1_admin_gestion.pen`](L1_admin_gestion.pen) | 1440×850 + 390×844 |
+| **Funcionario de campo** (inspección y cola de visitas) | Escritorio + Móvil PWA | [`L2_funcionario_campo.pen`](L2_funcionario_campo.pen) | 1440×850 + 390×844 (2 pantallas) |
+| **Familias** (portal ciudadano de autoprotección) | Escritorio + Móvil PWA | [`L3_familias.pen`](L3_familias.pen) | 1440×850 + 390×844 |
 
 > Las tres interfaces comparten paleta, tipografía y color por nivel, pero muestran información distinta según el rol. Capa 2 (app nativa) queda fuera de MVP L1.
 
@@ -61,7 +61,7 @@ Transcripción + skill: [`../FLUJO_MVP.md`](../FLUJO_MVP.md) · [`.cursor/skills
 4. **Abre el detalle de un inmueble** (punto) para ver dirección, estado estructural, eventos previos y personas del hogar (agregadas).
 5. **Revisa el plan de la zona** (medida y orden), que se alimenta de `plan_zonas` cuando esté publicado.
 
-**Pantallas:** `L1_mapa_prevencion.pen` (escritorio y detalle).
+**Pantallas:** `L1_admin_gestion.pen` (escritorio y móvil PWA).
 
 ### 2. Funcionario de campo (móvil PWA)
 
@@ -73,7 +73,7 @@ Transcripción + skill: [`../FLUJO_MVP.md`](../FLUJO_MVP.md) · [`.cursor/skills
 4. **Abre el checklist** y marca cada punto (estado estructural, drenaje o cauce, socialización de la medida, evidencia).
 5. **Escribe una observación** breve y **guarda la visita**. El reporte no incluye nombres ni teléfonos.
 
-**Pantallas:** `L2_campo_pwa.pen` (mapa de visita y checklist/reporte).
+**Pantallas:** `L2_funcionario_campo.pen` (escritorio, mapa de visita y checklist/reporte).
 
 ### 3. Familias en zonas de riesgo (móvil PWA)
 
@@ -85,7 +85,7 @@ Transcripción + skill: [`../FLUJO_MVP.md`](../FLUJO_MVP.md) · [`.cursor/skills
 4. **Toca un canal oficial** (Línea 123 / NUSE, Defensa Civil o Bomberos, Alcaldía / OGRD, puntos de encuentro) para llamar o abrir la información.
 5. **Instala la PWA** desde la barra inferior para tenerla a mano.
 
-**Pantallas:** `L3_familias_pwa.pen`.
+**Pantallas:** `L3_familias.pen` (escritorio y móvil PWA).
 
 **Privacidad:** la consulta es anónima. No se muestran datos de vecinos ni composición nominal de hogares (Ley 1581).
 
@@ -97,3 +97,4 @@ Transcripción + skill: [`../FLUJO_MVP.md`](../FLUJO_MVP.md) · [`.cursor/skills
 - Los polígonos y flags de visita (`nunca_visitado`, `nueva_sin_visita`) provienen de `data/clean/`.
 - Los canales de la vista de familias siguen `prompts/familia_canales.md`.
 - Roles PWA en código: Monitoreo / Campo / Familias (`apps/web/lib/roles.ts`); QVAC = Fabric interpreta score + worker (`docs/QVAC_TOPOLOGY.md`).
+- **Spec producto por rol (aceptación UI):** [`../FUNCIONALIDADES_POR_ROL.md`](../FUNCIONALIDADES_POR_ROL.md) (#52).

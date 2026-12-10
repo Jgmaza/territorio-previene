@@ -24,6 +24,8 @@ El chat interpretativo ya corre por **Fabric** (`/api/qvac`). Este documento def
 
 Hoy `/api/qvac` decide solo entre Fabric y el respaldo local (plantillas sin IA). Para el SDK se agrega un tercer nivel **sin cambiar el contrato** de la PWA: `{ actor, id_zona, id_inmueble, visita }` → `{ message, source }`.
 
+**Datos:** L1 = context injection por id (backend → BD/archivos). L2 = tools server-side (`get_inmueble`, etc.) + push a dispositivos vinculados a **cédula** (hash) cuando hay `incidente_potencial` / riesgo — ver `docs/SCHEMA_BD.md`.
+
 ```text
 PWA campo ──► /api/qvac ──► 1) Fabric (servidor del evento)
                        └──► 2) respaldo local (plantillas)   ← hoy
