@@ -22,6 +22,10 @@ export interface RiesgoInmueble {
   personas_discapacidad: number;
   factores_top: string;
   rank: number;
+  /** Medida del plan para este inmueble (puede diferir de la medida de la zona). */
+  medida?: PlanMedida;
+  puntaje_despues?: number;
+  nivel_despues?: RiskLevel;
 }
 
 export interface PlanZona {

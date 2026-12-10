@@ -35,6 +35,9 @@ export async function loadRiesgoInmuebles(): Promise<RiesgoInmueble[]> {
     personas_discapacidad: num(r.personas_discapacidad),
     factores_top: r.factores_top || "",
     rank: num(r.rank),
+    medida: r.medida ? (r.medida as PlanMedida) : undefined,
+    puntaje_despues: r.puntaje_despues ? num(r.puntaje_despues) : undefined,
+    nivel_despues: r.nivel_despues ? (r.nivel_despues as RiskLevel) : undefined,
   }));
 }
 

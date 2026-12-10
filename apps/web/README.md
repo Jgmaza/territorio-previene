@@ -26,10 +26,23 @@ Copia espejo en `../../data/derived/`.
 
 Roles UI: `monitoreo` | `campo` | `ciudadania` (`lib/roles.ts`). Gate al entrar; Familias no ve puntos/costos.
 
-`POST /api/qvac` con `{ "actor": "prevencion"|"campo"|"familias", "context": {...} }` (mapeo desde el rol).
+`POST /api/qvac` con `{ "actor": "prevencion"|"campo"|"familias", "id_zona"?, "id_inmueble"?, "visita"? }` (mapeo desde el rol).
 
-- Con `QVAC_API_TOKEN` → Fabric
-- Si falla → fallback local (la demo no se cae)
+El navegador solo dice **qué** zona o inmueble consulta. El **servidor arma el contexto** desde el score (`public/data`), el worker (`data/raw/ingest`) y los canales verificados (`prompts/canales_verificados.json`), y aplica la privacidad por rol (`lib/qvacContext.ts`):
+
+| Actor | Recibe | No recibe |
+|---|---|---|
+| `prevencion` | plan de la zona (cobertura, meta, costos), críticos top, indicadores globales, lluvia y UNGRD | datos de hogares |
+| `campo` | ficha del inmueble, plan sin costos, visita (checklist y notas), lluvia | costos, coordenadas |
+| `familias` | agregados de la zona y canales verificados | inmuebles, hogares, costos, conteos de vulnerables |
+
+- Con `QVAC_API_TOKEN` → Fabric (`lib/qvacClient.ts`: timeout 30 s, un reintento en error de red/5xx/429, el razonamiento `<think>` del modelo se descarta).
+- Si falla (`sin_token`, `timeout`, `http_500`, `tls`, `respuesta_vacia`…) → respaldo local con plantillas, y la respuesta trae `source` y `degraded` (la demo no se cae).
+- `QVAC_MODE=off` fuerza el respaldo; con `QVAC_API_URL` a localhost el token es opcional.
+
+Pruebas del contexto, la privacidad y el cliente: `node --test apps/web/tests/qvac.test.mjs` (Node ≥ 22).
+
+Modo **campo**: cola de "Siguientes visitas" (críticos y altos por orden de zona) y checklist por amenaza con notas, guardados en el dispositivo (`lib/visitas.ts`).
 
 Token solo server-side.
 

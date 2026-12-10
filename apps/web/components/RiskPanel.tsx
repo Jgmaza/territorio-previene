@@ -1,21 +1,32 @@
 "use client";
 
 import { useState } from "react";
-import type { SelectionContext } from "@/lib/types";
+import type { PlanZona, RiesgoInmueble, SelectionContext } from "@/lib/types";
 import { formatCop, levelLabel } from "@/lib/format";
 import { ROLES, type AppRole } from "@/lib/roles";
+import { checklistPara, visitaParaQvac, type VisitaLocal } from "@/lib/visitas";
+import { VisitaCampo } from "./VisitaCampo";
+import { ColaVisitas } from "./ColaVisitas";
 
 export function RiskPanel({
   role,
   selection,
+  inmuebles = [],
+  planByZona = {},
+  onSelect,
 }: {
   role: AppRole;
   selection: SelectionContext | null;
+  inmuebles?: RiesgoInmueble[];
+  planByZona?: Record<string, PlanZona>;
+  onSelect?: (s: SelectionContext) => void;
 }) {
   const def = ROLES[role];
   const [advice, setAdvice] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [source, setSource] = useState("");
+  const [visita, setVisita] = useState<VisitaLocal | null>(null);
 
   const plan = selection?.plan;
   const inm = selection?.inmueble;
@@ -25,37 +36,27 @@ export function RiskPanel({
     setLoading(true);
     setError("");
     setAdvice("");
+    setSource("");
     try {
+      // El servidor arma el contexto (score, plan, worker) y aplica la privacidad por rol:
+      // aquí solo se dice qué zona o inmueble se consulta.
       const res = await fetch("/api/qvac", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           actor: def.qvacActor,
-          context: {
-            role: def.id,
-            who: def.who,
-            id_zona: selection.id_zona,
-            id_inmueble: def.canSeeInmuebles ? selection.id_inmueble : undefined,
-            plan: plan
-              ? {
-                  ...plan,
-                  // ciudadanía: sin costos operativos detallados
-                  ...(def.canSeeCosts
-                    ? {}
-                    : {
-                        costo_mitigar_cop: undefined,
-                        costo_reubicar_cop: undefined,
-                        costo_oportunidad_estimado_cop: undefined,
-                      }),
-                }
+          id_zona: selection.id_zona,
+          id_inmueble: def.canSeeInmuebles ? selection.id_inmueble : undefined,
+          visita:
+            role === "campo" && inm && visita
+              ? visitaParaQvac(visita, checklistPara(inm.tipo_amenaza))
               : undefined,
-            inmueble: def.canSeeInmuebles ? inm : undefined,
-          },
         }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Error QVAC");
       setAdvice(data.message || "");
+      setSource(data.source === "qvac-fabric" ? "QVAC Fabric" : "Respaldo local (sin IA)");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Error al consultar QVAC");
     } finally {
@@ -152,6 +153,14 @@ export function RiskPanel({
         </div>
       )}
 
+      {role === "campo" && inm && (
+        <VisitaCampo idInmueble={inm.id_inmueble} tipoAmenaza={inm.tipo_amenaza} onChange={setVisita} />
+      )}
+
+      {role === "campo" && !inm && onSelect && (
+        <ColaVisitas inmuebles={inmuebles} planByZona={planByZona} onSelect={onSelect} />
+      )}
+
       <button
         type="button"
         disabled={!selection || loading}
@@ -165,6 +174,7 @@ export function RiskPanel({
       {advice && (
         <div className="rounded-lg border border-teal-200 bg-teal-50 p-3 text-sm whitespace-pre-wrap text-stone-800">
           {advice}
+          {source && <p className="mt-2 text-[10px] uppercase tracking-wide text-teal-700">{source}</p>}
         </div>
       )}
     </aside>

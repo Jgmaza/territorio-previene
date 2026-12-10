@@ -169,7 +169,13 @@ export function AppShell() {
           )}
         </div>
         <div className="min-h-[40vh] lg:min-h-0">
-          <RiskPanel role={role} selection={selection} />
+          <RiskPanel
+            role={role}
+            selection={selection}
+            inmuebles={inmuebles}
+            planByZona={planByZona}
+            onSelect={setSelection}
+          />
         </div>
       </div>
     </div>

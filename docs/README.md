@@ -35,6 +35,9 @@ Fuentes binarias (referencia): `.docx` y `.pdf` en esta carpeta.
 | [`INVESTIGACION_DATOS.md`](INVESTIGACION_DATOS.md) | Investigación de datos |
 | [`VALIDACION_GESTORES.md`](VALIDACION_GESTORES.md) | Hallazgos con gestores |
 | [`MODELO_RIESGO.md`](MODELO_RIESGO.md) | Modelo de riesgo: variables, pesos, niveles, plan por zona y costos |
+| [`CANALES_OFICIALES_FAMILIAS.md`](CANALES_OFICIALES_FAMILIAS.md) | Canales oficiales verificados para familias (#16) |
+| [`CAPAS_GIS_POPUP.md`](CAPAS_GIS_POPUP.md) | Capas GIS de Barranquilla y campos del popup del polígono (#18) |
+| [`QVAC_SDK_PLAN.md`](QVAC_SDK_PLAN.md) | Plan del QVAC SDK para campo y familias (#22, #38) |
 | [`JUSTIFICACION_MODELO_RIESGO.md`](JUSTIFICACION_MODELO_RIESGO.md) | Justificación técnica de la fórmula ponderada, con ecuaciones y validación |
 
 ## Equipo
