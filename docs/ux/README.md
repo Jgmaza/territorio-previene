@@ -1,5 +1,7 @@
 # UX — diseño y flujos de interacción (MVP L1)
 
+
+> **Nota:** los `.pen` de Pencil no van en git (GitGuardian marca `fileToken` como secreto). Quedan locales / Drive del equipo; ver `.gitignore` y `.gitguardian.yaml`.
 **Owner:** @turriago · Issue [#23](https://github.com/Jgmaza/territorio-previene/issues/23) · Plan: `docs/PLANES/turriago.md`
 
 Este documento describe **quién usa cada interfaz, qué información ve y cómo interactúa**. La información técnica (datos, modelo, integración) vive en los issues de datos y de la PWA.
