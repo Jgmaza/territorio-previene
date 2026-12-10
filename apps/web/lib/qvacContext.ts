@@ -221,6 +221,17 @@ export type Resultado =
   | { ok: true; context: Record<string, unknown>; fuentes: Record<string, unknown> }
   | { ok: false; status: 400 | 404; error: string };
 
+/**
+ * La medida de la zona es la más intensa que necesita alguna vivienda crítica, no la de cada familia. Se lo
+ * decimos al modelo junto a la medida, para que no le diga a toda la zona "el plan indica reubicarse".
+ */
+export function alcanceMedidaFamilias(medida: string): string {
+  const base = "Es lo que la autoridad prevé para la zona según las viviendas de mayor riesgo; no es una instrucción para cada familia.";
+  return medida === "reubicar"
+    ? `${base} La reubicación se evalúa vivienda por vivienda, solo para unas pocas de mayor riesgo, y la comunica la autoridad.`
+    : base;
+}
+
 export function construirContexto(actor: QvacActor, d: Datos, req: Peticion): Resultado {
   const inm = req.id_inmueble ? d.inmuebles.find((i) => i.id_inmueble === req.id_inmueble) : undefined;
   if (req.id_inmueble && (!ID_INMUEBLE.test(req.id_inmueble) || !inm)) {
@@ -290,7 +301,7 @@ export function construirContexto(actor: QvacActor, d: Datos, req: Peticion): Re
     ok: true, fuentes,
     context: {
       actor, zona: { id_zona: plan.id_zona, tipo_amenaza: plan.tipo_amenaza, barrios, riesgo_zona: riesgoZona(plan),
-                     medida_plan: plan.medida },
+                     medida_plan: plan.medida, medida_plan_alcance: alcanceMedidaFamilias(plan.medida) },
       senales: { lluvia: senalLluvia(d, plan.id_zona), incidentes: incidentesZona(d, plan.id_zona) },
       canales_verificados: canales,
       canales_nota: canales.length
