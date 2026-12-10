@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Worker de Territorio Previene: fetch de fuentes + plan de mejoramiento por inmueble con cola.
+"""Worker de Ceiba: fetch de fuentes + plan de mejoramiento por inmueble con cola.
 
 Cada ciclo:
   1. FETCH     lluvia IDEAM (cada ciclo) y UNGRD (1 vez al día) -> data/raw/ingest/*.json  (ingest.py)

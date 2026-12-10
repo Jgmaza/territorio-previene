@@ -1,4 +1,4 @@
-# Territorio Previene — PWA (`apps/web`)
+# Ceiba — PWA (`apps/web`)
 
 Next.js App Router + Leaflet + modos Prevención / Campo / Familias + `/api/qvac` (Fabric).
 

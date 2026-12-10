@@ -1,4 +1,4 @@
--- Territorio Previene — push por zona sin cédula (issue #68)
+-- Ceiba — push por zona sin cédula (issue #68)
 --
 -- Por qué: `usuario_dispositivo` exige un `usuario` (cédula, #105), que aún no existe. Para el MVP el opt-in es
 -- por ZONA desde la consulta ciudadana anónima: el navegador guarda su suscripción Web Push y la zona elegida.

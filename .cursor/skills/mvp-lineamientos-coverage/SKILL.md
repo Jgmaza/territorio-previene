@@ -1,7 +1,7 @@
 ---
 name: mvp-lineamientos-coverage
 description: >-
-  Scores Territorio Previene MVP coverage (%) against LINEAMIENTOS_TERRITORIO_PREVIENE.md
+  Scores Ceiba MVP coverage (%) against LINEAMIENTOS_TERRITORIO_PREVIENE.md
   and LINEAMIENTOS_QVAC.md, lists gaps, and prioritizes remaining work for demo/L2.
   Use when the user asks coverage, porcentaje, gap L1, qué falta vs lineamientos,
   requisitos del reto, o priorización antes de capa 2 / pitch.
@@ -25,7 +25,7 @@ Do **not** invent repo state: use `git status`, file reads, `gh issue list`, and
 
 Score each checklist item: **0** missing · **0.5** partial/demo-only · **1** done and demoable.
 
-### A — Territorio Previene (weight 60% of headline %)
+### A — Ceiba (weight 60% of headline %)
 
 **Obligatorio (each item equal weight within A-obligatorio):**
 

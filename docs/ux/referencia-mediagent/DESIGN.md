@@ -1,4 +1,4 @@
-> **Copia de referencia para Territorio Previene** (desde MediAgent / `turnos-agent`).  
+> **Copia de referencia para Ceiba** (desde MediAgent / `turnos-agent`).  
 > Cómo usarla en este repo: [`README.md`](README.md). La implementación real de tokens está en [`globals.mediagent.css`](globals.mediagent.css) (radios 0 px, palette soft).
 
 ## Overview

@@ -25,6 +25,8 @@ El reto pide llevar esa idea a una herramienta concreta de planeación de la pre
 
 ## El reto: "Territorio Previene"
 
+> **Producto en este repo:** **Ceiba** (marca del equipo). El nombre oficial del reto del hackatón sigue siendo *Territorio Previene*.
+
 > ¿Cómo podemos usar los datos de amenaza, inmuebles y hogares de un territorio para que el equipo responsable de la prevención del riesgo construya un **plan de prevención por zona**, que defina qué inmuebles intervenir, con qué medida (**mitigar, reubicar, vigilar o comunicar**) y en qué orden, **antes** de que ocurra un desastre?
 
 Cada equipo construye, en dos días, una herramienta web que:

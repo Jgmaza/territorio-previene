@@ -1,4 +1,6 @@
-# Ceiba *(antes Territorio Previene)*
+# Ceiba
+
+Producto del reto **Territorio Previene** (Tether Caribe Hack 2026).
 
 > **Raíz firme para prevenir antes de reconstruir.**
 

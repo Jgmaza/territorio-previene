@@ -1,4 +1,4 @@
-# Docs — Territorio Previene
+# Docs — Ceiba
 
 Índice de documentación del hackatón **Tether Caribe Hack 2026** × **Territorios Inteligentes**.
 
@@ -15,7 +15,7 @@ Fuentes binarias (referencia): `.docx` y `.pdf` en esta carpeta.
 
 | Doc | Contenido |
 |-----|-----------|
-| [`RETO.md`](RETO.md) | Reto combinado (Territorio Previene + QVAC) |
+| [`RETO.md`](RETO.md) | Reto combinado (Ceiba + QVAC) |
 | [`MVP_L1.md`](MVP_L1.md) | Alcance del MVP L1 + **corte / DoD / pendiente demo** |
 | [`FLUJO_MVP.md`](FLUJO_MVP.md) | Flujo end-to-end + gap |
 | [`DESPLIEGUE.md`](DESPLIEGUE.md) | Release `main` + Fabric + checklist demo |

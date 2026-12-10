@@ -107,7 +107,7 @@ Las soluciones que sean observadas enrutando cargas de inferencia a API en la nu
 
 ## Aplicación en este repo
 
-Producto: **Territorio Previene** — ver [`RETO.md`](RETO.md) y [`QVAC_TOPOLOGY.md`](QVAC_TOPOLOGY.md).
+Producto: **Ceiba** — ver [`RETO.md`](RETO.md) y [`QVAC_TOPOLOGY.md`](QVAC_TOPOLOGY.md).
 
 QVAC **no reemplaza** el modelo de riesgo. Asiste a:
 

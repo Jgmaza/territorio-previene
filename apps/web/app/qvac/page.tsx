@@ -10,7 +10,7 @@ import type { PlanMedida } from "@/lib/types";
 const MEDIDAS_VALIDAS: PlanMedida[] = ["reubicar", "mitigar", "vigilar", "comunicar"];
 
 export const metadata: Metadata = {
-  title: "Orientación ciudadana QVAC | Territorio Previene",
+  title: "Orientación ciudadana QVAC | Ceiba",
   description:
     "Consulta el diagnóstico preventivo de tu zona en Barranquilla, conversa con la IA local QVAC y conoce los canales oficiales verificados.",
 };

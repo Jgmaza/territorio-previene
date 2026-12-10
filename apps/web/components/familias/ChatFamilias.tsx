@@ -289,7 +289,7 @@ export function ChatFamilias({
       <header className="border-b border-hairline bg-canvas">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-5 lg:h-16 lg:px-8">
           <Link href="/" className="font-display text-lg tracking-tight text-ink">
-            Territorio Previene
+            Ceiba
           </Link>
           <div className="flex items-center gap-2">
             {zonaActiva && !mostrarConsulta && (
@@ -553,7 +553,7 @@ export function ChatFamilias({
 
       <footer className="border-t border-hairline">
         <div className="mx-auto flex max-w-6xl flex-col gap-6 px-5 py-8 text-sm text-body lg:flex-row lg:items-start lg:justify-between lg:px-8">
-          <span className="font-display text-lg tracking-tight text-ink">Territorio Previene</span>
+          <span className="font-display text-lg tracking-tight text-ink">Ceiba</span>
           <p className="flex flex-wrap gap-x-5 gap-y-1">
             <span className="text-mute">En una emergencia:</span>
             <a href="tel:123" className="font-semibold text-negative-deep hover:underline">

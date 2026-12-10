@@ -1,4 +1,4 @@
-# Referencia UX/UI — theme MediAgent → Territorio Previene
+# Referencia UX/UI — theme MediAgent → Ceiba
 
 **Propósito:** material de referencia para una **actualización gráfica** de la PWA. No sustituye los `.pen` de @turriago ni la lógica por rol; propone tokens, tipografía y superficie para que el front se vea más claro y “producto”.
 
