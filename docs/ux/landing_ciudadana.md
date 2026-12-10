@@ -44,7 +44,7 @@ Escritorio (1440). En móvil las dos columnas de cada bloque se apilan en el mis
 
 | Bloque | Quién | Sistema |
 |--------|-------|---------|
-| Consulta rápida (cédula dueño inmueble) | Familias / ciudadanía | Sin auth; resultado por zona + canales |
+| Consulta (cédula dueño inmueble) → chat | Familias / ciudadanía | Sin auth; **loading gigante** → chat QVAC `familias` (interpreta riesgo + canales/entidades o prevenciones de zona). **Sin sidebar ni chrome de sesión** (#101 @Drave18) |
 | Acceso institucional → login | Monitoreo y Campo | Auth / usuarios; luego shell #88 |
 
 ## Cifras: fuente y fórmula
