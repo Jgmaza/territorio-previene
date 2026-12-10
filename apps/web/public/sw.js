@@ -1,4 +1,4 @@
-/* Territorio Previene: service worker solo para avisos push (#68). No cachea nada. */
+/* Ceiba: service worker solo para avisos push (#68). No cachea nada. */
 
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
@@ -11,7 +11,7 @@ self.addEventListener("push", (e) => {
     d = { cuerpo: e.data ? e.data.text() : "" };
   }
   e.waitUntil(
-    self.registration.showNotification(d.titulo || "Territorio Previene", {
+    self.registration.showNotification(d.titulo || "Ceiba", {
       body: d.cuerpo || "",
       icon: "/icons/icon-192.png",
       badge: "/icons/icon-192.png",

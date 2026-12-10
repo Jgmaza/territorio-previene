@@ -73,7 +73,7 @@ if [[ -f "$UNIT_SRC" ]]; then
 else
   sudo tee "$UNIT_DST" >/dev/null <<EOF
 [Unit]
-Description=QVAC Fabric (Territorio Previene)
+Description=QVAC Fabric (Ceiba)
 After=network-online.target
 Wants=network-online.target
 

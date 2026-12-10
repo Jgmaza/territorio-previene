@@ -13,7 +13,7 @@ Escritorio (1440). En móvil las dos columnas de cada bloque se apilan en el mis
 
 ```
 ┌──────────────────────────────────────────────────────────────────────────┐
-│ Territorio Previene                                 [Acceso institucional]│
+│ Ceiba                                 [Acceso institucional]│
 ├──────────────────────────────────────────────────────────────────────────┤
 │ Saber a tiempo que tu casa está        ┌──────────────────────────────┐   │
 │ en riesgo cambia lo que pasa           │  ▶  video 16:9               │   │

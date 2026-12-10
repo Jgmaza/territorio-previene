@@ -1,4 +1,4 @@
-# MVP Capa 1 — Territorio Previene (PWA real)
+# MVP Capa 1 — Ceiba (PWA real)
 
 Este es el **MVP que el equipo construye primero**. La capa 2 (app nativa) queda fuera hasta que L1 esté demoable.
 

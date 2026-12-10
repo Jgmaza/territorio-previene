@@ -1,4 +1,4 @@
-# Plan integral — Territorio Previene
+# Plan integral — Ceiba
 
 Documento vivo del producto: cómo la **PWA multi-rol**, el **pipeline de datos** y las **conexiones estatales** forman un sistema de prevención continua (dato fresco → modelo actualizable → plan → recomendaciones por actor).
 

@@ -37,7 +37,7 @@ Notas:
 | Calidad LLM | 0.6B (o 7B si cabe) | 0.6B–2B | 7B–27B | 7B–27B |
 | Riesgo ops | Mac dormida / Wi‑Fi | Estabilidad buena | Apagar pod = $0 | Coste continuo |
 
-**Veredicto para Territorio Previene (reto):**
+**Veredicto para Ceiba (reto):**
 
 1. **Ahora / demo en sala:** Mac M2 + `qvac serve` + túnel. Ya cumple Fabric propio; ~2–3 s por respuesta L1 con 0.6B.
 2. **Si jueces piden calidad tipo evento (27B) o Mac no puede estar up:** GPU 4090 spot/community unas horas → **<$10** el día del pitch.

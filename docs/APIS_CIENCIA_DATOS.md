@@ -4,7 +4,7 @@
 **Fuente viva del inventario:** [`DATOS_ONLINE_API.md`](DATOS_ONLINE_API.md)  
 **Regla:** el worker solo debe consultar fuentes que **sí se refrescan** con periodicidad útil. Capas GIS “congeladas” se cachean una vez; no van en el loop vivo.
 
-Amenazas del reto (Territorio Previene): **inundación**, **deslizamiento / remoción en masa**, **incendio de cobertura vegetal**.  
+Amenazas del reto Territorio Previene (producto **Ceiba**): **inundación**, **deslizamiento / remoción en masa**, **incendio de cobertura vegetal**.  
 Columna **Riesgo que previene / colabora** = a cuál de esas (u otras) aporta cada API.
 
 ## Tabla maestra (links + riesgo)
