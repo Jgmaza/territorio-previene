@@ -61,7 +61,7 @@ function Encabezado() {
             <a href="/app">Acceso institucional</a>
           </Button>
           <Button asChild size="sm">
-            <a href="/app">Abrir la app</a>
+            <a href="#consulta">Consultar mi barrio</a>
           </Button>
         </div>
       </div>
@@ -289,8 +289,8 @@ function ComoFunciona({ datos }: { datos: DatosLanding }) {
 
 const PERFILES = [
   { id: "ciudadania" as const, href: "#consulta", cta: "Consultar mi barrio" },
-  { id: "campo" as const, href: "/app", cta: "Entrar a Campo" },
-  { id: "monitoreo" as const, href: "/app", cta: "Entrar a Monitoreo" },
+  { id: "campo" as const, href: "/app", cta: "Acceso institucional" },
+  { id: "monitoreo" as const, href: "/app", cta: "Acceso institucional" },
 ];
 
 function ParaQuien() {

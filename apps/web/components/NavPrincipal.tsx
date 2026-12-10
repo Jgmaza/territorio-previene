@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { FormCodigo } from "./FormCodigo";
+import { FormLogin } from "./FormLogin";
 import { Icon } from "./Icon";
 import { Logo } from "./Logo";
 import { Button } from "@/components/ui/button";
@@ -120,9 +120,9 @@ function ListaDestinos({
                   <span className="flex items-center gap-1.5 text-sm font-semibold">
                     {d.label}
                     {bloqueado && (
-                      <span className="inline-flex text-mute-soft" title="Requiere código institucional">
+                      <span className="inline-flex text-mute-soft" title="Requiere inicio de sesión">
                         <Icon name="lock" size={14} />
-                        <span className="sr-only">(requiere código institucional)</span>
+                        <span className="sr-only">(requiere inicio de sesión)</span>
                       </span>
                     )}
                   </span>
@@ -218,30 +218,24 @@ export function BotonMenu({ onClick }: { onClick: () => void }) {
   );
 }
 
-/** Diálogo para entrar a un destino institucional sin sesión. */
-export function DialogoCodigo({
-  destino,
+/** Diálogo de login institucional: usuario + contraseña. */
+export function DialogoLogin({
   onValidado,
   onCancelar,
 }: {
-  destino: "monitoreo" | "campo";
-  onValidado: () => void;
+  onValidado: (rol: "monitoreo" | "campo") => void;
   onCancelar: () => void;
 }) {
-  const def = DESTINOS.find((d) => d.id === destino)!;
   return (
     <Dialog open onOpenChange={(v) => !v && onCancelar()}>
-      <DialogContent className="max-w-sm">
-        <DialogHeader>
-          <span className="mb-1 flex size-10 items-center justify-center bg-canvas-soft text-ink">
-            <Icon name="lock" size={22} />
-          </span>
-          <DialogTitle>Entrar a {def.label}</DialogTitle>
-          <DialogDescription>
-            {def.descripcion}. Es solo para personal institucional: escribe el código que te dio tu entidad.
-          </DialogDescription>
+      <DialogContent className="tema-bn max-w-sm gap-0 border-hairline p-0 sm:rounded-none">
+        <DialogHeader className="space-y-1 border-b border-hairline px-6 py-5 text-left">
+          <DialogTitle className="font-display text-xl tracking-tight text-ink">Acceso institucional</DialogTitle>
+          <DialogDescription className="text-sm text-body">Usuario y contraseña</DialogDescription>
         </DialogHeader>
-        <FormCodigo rol={destino} onValidado={onValidado} onCancelar={onCancelar} />
+        <div className="px-6 py-5">
+          <FormLogin onValidado={onValidado} onCancelar={onCancelar} />
+        </div>
       </DialogContent>
     </Dialog>
   );

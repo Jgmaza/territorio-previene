@@ -17,7 +17,7 @@ export interface DefDestino {
   id: Destino;
   label: string;
   descripcion: string;
-  /** Requiere código institucional validado por el servidor. */
+  /** Requiere sesión institucional (usuario + contraseña) validada por el servidor. */
   institucional: boolean;
 }
 

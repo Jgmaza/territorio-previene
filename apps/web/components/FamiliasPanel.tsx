@@ -1,5 +1,6 @@
 "use client";
 
+import { AvisosZona } from "./AvisosZona";
 import { Icon } from "./Icon";
 import { nombreAmenaza } from "@/lib/format";
 import {
@@ -35,6 +36,8 @@ export function FamiliasPanel({ plan }: { plan: PlanZona }) {
           Acción de la autoridad: <span className="font-semibold text-ink">{plan.medida}</span>.
         </p>
       </div>
+
+      <AvisosZona idZona={plan.id_zona} tipoAmenaza={plan.tipo_amenaza} />
 
       <div>
         <h3 className="text-sm font-semibold text-ink">Tres cosas que puedes hacer hoy</h3>
