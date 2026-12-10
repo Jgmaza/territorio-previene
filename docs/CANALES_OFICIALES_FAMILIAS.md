@@ -1,6 +1,6 @@
 # Canales oficiales para recomendar a familias (issue #16)
 
-**Fecha de consulta:** 2026-12-09.
+**Fecha de consulta:** 2026-12-09 (la Alcaldía se verificó después, desde un navegador, porque bloquea las consultas automáticas).
 **Alcance:** inundación, deslizamiento (remoción en masa) e incendio de cobertura vegetal en Barranquilla / Atlántico.
 **Regla:** "verificado" significa que el dato se leyó en una página oficial (dominio institucional) abierta en esta consulta. Todo lo demás es "sin verificar" y NO se usa como dato en prompts.
 
@@ -17,30 +17,31 @@
 | 7 | WhatsApp del IDEAM | IDEAM | La página indica "Canal de WhatsApp no disponible" temporalmente y remite al Chatbot Simón. | Todas | verificado como NO disponible: no recomendar | https://www.ideam.gov.co/ |
 | 8 | Línea telefónica nacional **018005198534** y tel. 601 794 6566 (sede Bogotá) | Cruz Roja Colombiana | Contacto general nacional. No hay línea de emergencia publicada en la portada. | Todas (asistencia post-evento) | verificado como contacto general, NO emergencia | https://www.cruzrojacolombiana.org/ |
 | 9 | Seccional Atlántico: (605) 369 5320; Calle 65 No. 34-33, Barranquilla; comunicaatlantico@cruzrojacolombiana.org | Cruz Roja Colombiana | Contacto local para ayuda humanitaria y consultas. | Todas (asistencia post-evento) | verificado | https://www.cruzrojacolombiana.org/conocenos/ |
-| 10 | Línea **195** (Línea Única del Distrito) | Alcaldía de Barranquilla | Atención ciudadana del Distrito. El Universal (2024) cita a la Alcaldía diciendo que sirve para notificar emergencias a la Oficina de Gestión del Riesgo; El Heraldo (2021) la describe como línea de consultas. | Todas | sin verificar en fuente oficial (barranquilla.gov.co devolvió 403) | https://www.eluniversal.com.co/regional/2024/09/16/fuerte-vendaval-y-lluvias-causan-estragos-en-barranquilla-autoridades-emiten-alerta/ y https://www.elheraldo.co/barranquilla/distrito-lanza-linea-unica-de-atencion-ciudadanos-843235 (prensa, no oficial) |
-| 11 | Oficina Distrital de Gestión del Riesgo, tel. 3701314 | Alcaldía de Barranquilla | Folleto "Plan familiar de emergencia" del Distrito, citado por buscador. | Todas | sin verificar (no pude abrir el PDF oficial) y probablemente desactualizado | https://barranquilla.gov.co/documento/folleto-del-plan-familiar-de-emergencia (403) |
-| 12 | Línea **119** / Cuerpo de Bomberos Barranquilla | Bomberos Barranquilla | Reporte de incendios. | Incendio de cobertura vegetal | sin verificar. Prensa contradictoria: Publimetro (abr. 2025) dice que la 119 está "temporalmente fuera de servicio" y que se llame al 123; El Heraldo (feb. 2024) da "119 o 3441033". La página oficial barranquilla.gov.co "nueva línea temporal de Bomberos" aparece en buscador pero devolvió 403. | https://www.publimetro.co/barranquilla/2025/04/28/impresionantes-imagenes-del-incendio-de-una-bodega-de-reciclaje-en-barranquilla/ y https://www.elheraldo.co/barranquilla/fenomeno-de-el-nino-extienden-recomendaciones-para-prevenir-incendios-y-emergencias-en (prensa) |
-| 13 | Línea **3441033** (Bomberos) | Bomberos Barranquilla | Solo aparece en nota de El Heraldo de 2024. | Incendio | sin verificar | El Heraldo (arriba) |
-| 14 | WhatsApp, app o redes oficiales de la Alcaldía / Gestión del Riesgo de Barranquilla | Alcaldía de Barranquilla | No se encontró ningún número de WhatsApp ni cuenta oficial confirmada. | Todas | sin verificar (tipo de canal: WhatsApp / redes verificadas del Distrito) | no hay fuente |
+| 10 | Línea **195** y teléfonos 605 401 0205 / 605 316 1400 | Alcaldía de Barranquilla | Atención al ciudadano del Distrito (L-V 8:00-16:00). No es línea de emergencia. | Todas | **verificado** (página oficial, actualizada 18-nov-2025) | https://barranquilla.gov.co/secgobierno/lineas-de-atencion |
+| 11 | Oficina Distrital de Gestión del Riesgo, tel. 3701314 | Alcaldía de Barranquilla | Solo en un resumen de buscador del folleto del Distrito. | Todas | sin verificar: el PDF del folleto no tiene texto legible desde el navegador y el número no aparece en las páginas oficiales leídas | https://barranquilla.gov.co/documento/folleto-del-plan-familiar-de-emergencia |
+| 12 | Línea **119** y teléfonos (5) 3442345, 3442421, 3446052, 3446445 | Cuerpo Oficial de Bomberos de Barranquilla | Reportar emergencias: incendios, inundaciones y deslizamientos. | Todas, incluido incendio de cobertura vegetal | **verificado** (página oficial, actualizada 18-nov-2025). Ojo: el 6-sep-2024 la 119 estuvo "temporalmente fuera de servicio" y el 123 recibía esas llamadas ([aviso oficial](https://barranquilla.gov.co/gobierno/nueva-linea-temporal-de-bomberos-para-atencion-de-emergencias)); la página de líneas ya la lista otra vez. Si no contesta, 123. | https://barranquilla.gov.co/secgobierno/lineas-de-atencion |
+| 13 | Línea 3441033 (Bomberos) | Bomberos Barranquilla | Solo en una nota de prensa de 2024; no figura en la página oficial. | Incendio | sin verificar: usar los teléfonos de la fila 12 | El Heraldo (prensa) |
+| 14 | WhatsApp de atención al ciudadano **+57 3122195227** | Alcaldía de Barranquilla | Consultas y atención por WhatsApp. No es canal de emergencias. | Todas | **verificado** (página oficial). No se encontró un WhatsApp ni una cuenta específica de Gestión del Riesgo o de Bomberos | https://barranquilla.gov.co/secgobierno/lineas-de-atencion |
 | 15 | Sitio oficial de Bomberos Barranquilla | Bomberos Barranquilla | bomberosbarranquilla.gov.co no resolvió (error de conexión). | Incendio | sin verificar | https://www.bomberosbarranquilla.gov.co (sin respuesta) |
 
 ## 2. Qué NO inventar
 
-- No dar como dato 119, 3441033, 3701314 ni 195 como línea de emergencia hasta confirmarlos con la Alcaldía o en barranquilla.gov.co. Hoy solo constan en prensa o en buscadores.
-- No dar ningún WhatsApp, app, cuenta de X, Instagram o Facebook de la Alcaldía, Gestión del Riesgo o Bomberos. Tipo de canal esperado: WhatsApp o redes verificadas del Distrito. Decir "consulta con el funcionario de tu zona".
+- No dar la línea 3701314 (Gestión del Riesgo) ni la 3441033 (Bomberos): no aparecen en ninguna página oficial leída.
+- No dar ningún WhatsApp, app o cuenta de redes específica de Gestión del Riesgo o de Bomberos. El único WhatsApp oficial verificado es el de atención al ciudadano de la Alcaldía, y no es de emergencias.
+- No presentar la línea 195 ni el WhatsApp de la Alcaldía como línea de emergencia.
+- No prometer que la 119 siempre contesta: ya estuvo fuera de servicio (sep-2024). Siempre acompañarla del 123.
 - No decir que Defensa Civil Atlántico atiende 24 h: la página solo da horario de oficina.
-- No recomendar el WhatsApp del IDEAM (marcado como no disponible) ni presentar IDEAM, UNGRD o Cruz Roja como líneas de emergencia (son canales de información o asistencia).
-- No usar el 132 para Cruz Roja: no apareció en ninguna fuente oficial consultada.
-- No usar el 3212139525 (WhatsApp de Cruz Roja en un comunicado de sismo): solo lo vi en un resumen de buscador, no abrí esa página, y era para un evento puntual.
-- No dar datos de funcionarios ni personas (por ejemplo el director de la seccional).
+- No recomendar el WhatsApp del IDEAM (marcado como no disponible) ni presentar IDEAM, UNGRD o Cruz Roja como líneas de emergencia.
+- No usar el 132 ni el 3212139525 para Cruz Roja: ninguna fuente oficial los confirma.
+- No dar datos de funcionarios ni personas.
 
 ## 3. Amenaza a canales en orden de uso
 
 | Amenaza | 1.º | 2.º | 3.º (información / después del evento) | Pendiente de verificar |
 |---------|-----|-----|-----------------------------------------|------------------------|
-| Inundación | 123 (fila 1) | Defensa Civil 144 o seccional 3118084403 (filas 2-3) | IDEAM pronóstico y alertas (fila 6); Cruz Roja Atlántico (fila 9); UNGRD (filas 4-5) | Línea 195, Oficina de Gestión del Riesgo, canal digital del Distrito |
+| Inundación | 123 (fila 1) | Defensa Civil 144 o seccional 3118084403 (filas 2-3) | IDEAM pronóstico y alertas (fila 6); Cruz Roja Atlántico (fila 9); UNGRD (filas 4-5) | Oficina de Gestión del Riesgo (3701314) |
 | Deslizamiento / remoción en masa | 123 | Defensa Civil 144 / seccional | IDEAM; Cruz Roja; UNGRD | Igual que arriba |
-| Incendio de cobertura vegetal | 123 (la 119 de Bomberos Barranquilla está sin verificar y la prensa la reporta fuera de servicio) | Bomberos: solo "tipo de canal", sin número | IDEAM (condiciones secas); Cruz Roja | 119, 3441033, sitio y redes de Bomberos |
+| Incendio de cobertura vegetal | 123 | Bomberos 119 (si no contesta, 123) | IDEAM (condiciones secas); Cruz Roja | 3441033, sitio y redes de Bomberos |
 
 ## 4. Cómo debe usarlo el prompt de familias
 
@@ -51,11 +52,10 @@ Reglas para `prompts/familia_canales.md`:
 3. Los canales "sin verificar" se nombran por tipo ("línea de Bomberos", "WhatsApp o redes verificadas de la Alcaldía") sin dígitos, usuario ni URL, más la frase "consulta con el funcionario de tu zona".
 4. El modelo no debe completar números de memoria. Si el canal no está en esta lista con estado "verificado", no se escribe el número.
 5. Para Defensa Civil Atlántico, mostrar el horario de oficina y no prometer 24 h.
-6. Antes de la demo, actualizar este archivo: pedir a la Alcaldía la lista vigente (195, Gestión del Riesgo, Bomberos, WhatsApp) y reemplazar los "sin verificar" por "verificado" con fuente oficial.
+6. Antes de la demo, revisar de nuevo la página de líneas de atención de la Alcaldía (puede cambiar) y pedir el número de la oficina de Gestión del Riesgo.
 
 ## 5. Observaciones sobre fuentes
 
-- barranquilla.gov.co respondió 403 a todas las consultas automáticas. No se intentó eludir el bloqueo, por eso sus páginas quedan sin verificar.
-- Contradicción en Bomberos Barranquilla: 119 fuera de servicio (2025) frente a 119 / 3441033 (2024).
+- `barranquilla.gov.co` responde 403 a consultas automáticas, pero sus páginas abren en un navegador. La Alcaldía se verificó así, sin eludir ningún bloqueo.
+- La contradicción sobre Bomberos 119 se resolvió: aviso oficial de sep-2024 (fuera de servicio temporal) frente a la página de líneas, actualizada en nov-2025, que la lista como activa.
 - La página de contacto de Defensa Civil (nacional) trae marcadores de conflicto de fusión sin resolver, con dos versiones del contacto. Los datos del Atlántico y el 144 coinciden en ambas versiones.
-- La fuente oficial de Defensa Civil (otra página de seccional) dio a un buscador un horario distinto (L-V 8-18 h, "Emergencias 24 horas"). No se confirmó al abrir la página de contacto.
