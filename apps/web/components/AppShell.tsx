@@ -9,8 +9,7 @@ import { LandingCiudadana } from "./LandingCiudadana";
 import { QvacDrawer } from "./QvacDrawer";
 import { L1Shell } from "./L1Shell";
 import { BotonMenu, DialogoCodigo, NavDrawer, NavLateral } from "./NavPrincipal";
-import { L2AlertasView, L2ColaView, L2ReportesView } from "./L2Views";
-import type { FiltroCampo } from "@/lib/campoFiltros";
+import { CampoShell } from "./CampoShell";
 import { getTerritorioDataSource } from "@/lib/dataSource";
 import {
   clearStoredRole,
@@ -40,23 +39,6 @@ const MapView = dynamic(
   },
 );
 
-type NavTab = "mapa" | "prevencion" | "alertas" | "cola" | "reportes";
-
-const ROLE_TABS: Record<AppRole, { id: NavTab; label: string; alert?: boolean }[]> = {
-  monitoreo: [
-    { id: "mapa", label: "Mapa" },
-    { id: "prevencion", label: "Prevención" },
-    { id: "alertas", label: "Alertas" },
-  ],
-  campo: [
-    { id: "cola", label: "Cola de visitas" },
-    { id: "mapa", label: "Mapa de campo" },
-    { id: "reportes", label: "Reportes" },
-    { id: "alertas", label: "Alertas", alert: true },
-  ],
-  ciudadania: [{ id: "mapa", label: "Mi zona y canales" }],
-};
-
 /** Qué superficie se ve. "mapa-ciudadano" es el mapa anónimo de zonas al que se llega desde la landing. */
 type Vista = "ciudadano" | "mapa-ciudadano" | "monitoreo" | "campo";
 
@@ -78,7 +60,6 @@ export function AppShell() {
   // La vista y la sesión institucional van por separado: ir a la consulta ciudadana no cierra la sesión.
   const [vista, setVista] = useState<Vista>("ciudadano");
   const [sesion, setSesion] = useState<SesionAcceso>(SIN_SESION);
-  const [tab, setTab] = useState<NavTab>("mapa");
   const [qvacOpen, setQvacOpen] = useState(false);
   const [hydrated, setHydrated] = useState(false);
   const [gateAbierto, setGateAbierto] = useState(false);
@@ -88,7 +69,6 @@ export function AppShell() {
   const [inmuebles, setInmuebles] = useState<RiesgoInmueble[]>([]);
   const [planes, setPlanes] = useState<PlanZona[]>([]);
   const [selection, setSelection] = useState<SelectionContext | null>(null);
-  const [campoFiltro, setCampoFiltro] = useState<FiltroCampo>("sin_visita");
   const [error, setError] = useState("");
   const [ready, setReady] = useState(false);
 
@@ -99,10 +79,8 @@ export function AppShell() {
       const guardada = loadStoredRole();
       setSesion(s);
       if (guardada === "ciudadania") setVista("mapa-ciudadano");
-      else if (guardada && puedeEntrar(guardada, s)) {
-        setVista(guardada);
-        if (guardada === "campo") setTab("cola");
-      } else clearStoredRole();
+      else if (guardada && puedeEntrar(guardada, s)) setVista(guardada);
+      else clearStoredRole();
       setHydrated(true);
     })();
   }, []);
@@ -134,8 +112,6 @@ export function AppShell() {
     return m;
   }, [planes]);
 
-  const criticos = inmuebles.filter((i) => i.nivel === "critico").length;
-
   function abrirVista(next: Vista) {
     const rol = VISTA_A_ROL[next];
     if (rol) storeRole(rol);
@@ -144,7 +120,6 @@ export function AppShell() {
     setGateAbierto(false);
     setSelection(null);
     setQvacOpen(false);
-    setTab(next === "campo" ? "cola" : "mapa");
   }
 
   /** Tras validar el código en el servidor: relee la sesión (cookie nueva) y entra. */
@@ -232,67 +207,48 @@ export function AppShell() {
     );
   }
 
-  const role: AppRole = vista === "campo" ? "campo" : "ciudadania";
-  const def = ROLES[role];
-  const tabs = ROLE_TABS[role];
+  if (vista === "campo") {
+    return envolver(
+      <CampoShell
+        geojson={geojson}
+        inmuebles={inmuebles}
+        planes={planes}
+        planByZona={planByZona}
+        error={error}
+        onAbrirMenu={abrirMenu}
+      />,
+    );
+  }
+
+  // Mapa anónimo de zonas para la ciudadanía (desde la landing).
+  const def = ROLES.ciudadania;
 
   return envolver(
     <div className="flex h-dvh flex-col bg-white text-[#111827]">
-      <header className="flex min-h-[68px] flex-wrap items-center justify-between gap-3 border-b border-[#E5E7EB] bg-white px-5 py-2.5">
-        <div className="flex items-center gap-5">
+      <header className="flex min-h-[64px] items-center justify-between gap-3 border-b border-[#E5E7EB] bg-white px-4 py-2.5 lg:px-5">
+        <div className="flex min-w-0 items-center gap-2">
           <BotonMenu onClick={abrirMenu} />
-          <div>
-            <p className="text-sm font-bold tracking-tight text-[#111827]">Territorio Previene</p>
-            <p className="text-[11px] text-[#6B7280]">{def.who}</p>
+          <div className="min-w-0">
+            <p className="truncate text-sm font-bold tracking-tight text-[#111827]">Mapa de zonas</p>
+            <p className="truncate text-[11px] text-[#6B7280]">{def.who}</p>
           </div>
-
-          <div className="hidden h-6 w-px bg-[#E5E7EB] sm:block" />
-
-          <nav className="flex items-center gap-4" aria-label="Secciones">
-            {tabs.map((t) => {
-              const active = tab === t.id;
-              return (
-                <button
-                  key={t.id}
-                  type="button"
-                  onClick={() => setTab(t.id)}
-                  className={`text-[13px] transition ${
-                    active
-                      ? t.alert
-                        ? "font-bold text-[#DC2626]"
-                        : "font-semibold text-[#111827]"
-                      : t.alert
-                        ? "font-semibold text-[#DC2626]/80 hover:text-[#DC2626]"
-                        : "font-normal text-[#6B7280] hover:text-[#111827]"
-                  }`}
-                >
-                  {t.label}
-                </button>
-              );
-            })}
-          </nav>
         </div>
 
         <div className="flex items-center gap-3">
-          <div className="hidden text-right text-xs text-[#6B7280] md:block">
-            {ready
-              ? role === "ciudadania"
-                ? `${planes.length} zonas · Consulta anónima (Ley 1581)`
-                : `${inmuebles.length} predios · ${criticos} críticos · ${planes.length} zonas`
-              : "Cargando…"}
-          </div>
-
-
+          <p className="hidden text-right text-xs text-[#6B7280] md:block">
+            {ready ? `${planes.length} zonas · Consulta anónima (Ley 1581)` : "Cargando…"}
+          </p>
           <button
             type="button"
             onClick={() => setQvacOpen((v) => !v)}
+            aria-pressed={qvacOpen}
             className={`rounded-md border px-3 py-1.5 text-xs font-semibold transition ${
               qvacOpen
                 ? "border-[#111827] bg-[#111827] text-white"
                 : "border-[#E5E7EB] bg-[#F9FAFB] text-[#111827] hover:bg-[#F3F4F6]"
             }`}
           >
-            + {role === "campo" ? "QVAC Campo" : "QVAC IA"}
+            QVAC IA
           </button>
         </div>
       </header>
@@ -305,35 +261,12 @@ export function AppShell() {
 
       <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[1fr_420px]">
         <div className="relative min-h-[50vh] overflow-hidden lg:min-h-0">
-          {role === "campo" && tab === "cola" ? (
-            <L2ColaView
-              inmuebles={inmuebles}
-              planByZona={planByZona}
-              selectedInmId={selection?.id_inmueble}
-              onSelect={setSelection}
-              onOpenAlertas={() => setTab("alertas")}
-            />
-          ) : role === "campo" && tab === "reportes" ? (
-            <L2ReportesView
-              inmuebles={inmuebles}
-              planByZona={planByZona}
-              onSelect={setSelection}
-            />
-          ) : role === "campo" && tab === "alertas" ? (
-            <L2AlertasView
-              planes={planes}
-              onGoToMap={(p) => {
-                setSelection({ kind: "zona", id_zona: p.id_zona, plan: p });
-                setTab("mapa");
-              }}
-            />
-          ) : geojson ? (
+          {geojson ? (
             <MapView
-              role={role}
+              role="ciudadania"
               geojson={geojson}
               inmuebles={inmuebles}
               planByZona={planByZona}
-              campoFiltro={role === "campo" ? campoFiltro : "todos"}
               onSelect={setSelection}
             />
           ) : (
@@ -344,24 +277,18 @@ export function AppShell() {
         </div>
         <div className="min-h-[40vh] overflow-hidden lg:min-h-0">
           {qvacOpen ? (
-            <QvacDrawer
-              role={role}
-              selection={selection}
-              onClose={() => setQvacOpen(false)}
-            />
+            <QvacDrawer role="ciudadania" selection={selection} onClose={() => setQvacOpen(false)} />
           ) : (
             <RiskPanel
-              role={role}
+              role="ciudadania"
               selection={selection}
               inmuebles={inmuebles}
               planByZona={planByZona}
-              campoFiltro={campoFiltro}
-              onCampoFiltroChange={setCampoFiltro}
               onSelect={setSelection}
             />
           )}
         </div>
       </div>
-    </div>
+    </div>,
   );
 }

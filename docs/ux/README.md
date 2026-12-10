@@ -81,6 +81,8 @@ Tabla de riesgos con costos y señales, mapa con badges y chat por zona: [`monit
 
 **Pantallas:** `L2_funcionario_campo.pen` (escritorio, mapa de visita y checklist/reporte).
 
+Superficie móvil actual (Lista · Mapa · Visita · Alertas), regla de la cola y hooks QVAC de capa 2: [`campo.md`](campo.md) (#90).
+
 ### 3. Familias en zonas de riesgo (móvil PWA)
 
 > Entrada actual de la PWA: [landing ciudadana](landing_ciudadana.md) (#87), con video, cifras de pitch, consulta por barrio/cédula y chat QVAC.

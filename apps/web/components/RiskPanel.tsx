@@ -22,6 +22,7 @@ export function RiskPanel({
   campoFiltro = "sin_visita",
   onCampoFiltroChange,
   onSelect,
+  onVisitaChange,
 }: {
   role: AppRole;
   selection: SelectionContext | null;
@@ -30,6 +31,8 @@ export function RiskPanel({
   campoFiltro?: FiltroCampo;
   onCampoFiltroChange?: (f: FiltroCampo) => void;
   onSelect?: (s: SelectionContext) => void;
+  /** Avisa cuando la visita guardada cambia (la cola de campo relee los estados). */
+  onVisitaChange?: (v: VisitaLocal) => void;
 }) {
   const def = ROLES[role];
   const [advice, setAdvice] = useState("");
@@ -192,10 +195,17 @@ export function RiskPanel({
         <MonitoreoPanel planes={Object.values(planByZona)} onSelect={onSelect} />
       )}
 
-      {inm && def.canSeeInmuebles && <PlanInmuebleCard idInmueble={inm.id_inmueble} />}
+      {inm && def.canSeeInmuebles && <PlanInmuebleCard idInmueble={inm.id_inmueble} mostrarCostos={def.canSeeCosts} />}
 
       {role === "campo" && inm && (
-        <VisitaCampo idInmueble={inm.id_inmueble} tipoAmenaza={inm.tipo_amenaza} onChange={setVisita} />
+        <VisitaCampo
+          idInmueble={inm.id_inmueble}
+          tipoAmenaza={inm.tipo_amenaza}
+          onChange={(v) => {
+            setVisita(v);
+            onVisitaChange?.(v);
+          }}
+        />
       )}
 
       {role === "campo" && !inm && onSelect && (

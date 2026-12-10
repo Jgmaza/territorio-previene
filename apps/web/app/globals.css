@@ -228,3 +228,9 @@ body {
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.35);
   cursor: pointer;
 }
+
+/* Campo (#90): foco visible en tarjetas, chips y pestañas. */
+.campo-tarjeta:focus-visible {
+  outline: 3px solid #3c7a6f;
+  outline-offset: 2px;
+}
