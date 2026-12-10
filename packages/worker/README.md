@@ -50,6 +50,7 @@ Cliente en `bd.py` (PostgREST por HTTPS, solo stdlib). Pruebas: `python3 package
 - Los JSON de `data/raw/ingest/` siguen siendo la fuente y el fallback: si la BD falla no se borran y el comando termina con exit 1; se reintenta con `--bd`.
 - Cada corrida entra a `ingest_run` con `ok=false` y pasa a `ok=true` solo cuando sus filas hijas quedaron completas, así `v_lluvia_zona_actual` nunca lee una corrida a medias.
 - `incidente_potencial`: cada corrida de lluvia da por superadas las alertas vigentes anteriores (`vigente=false`) y crea una por zona en `vigilancia` o `sobre_umbral` (el título dice cuántas horas de retraso trae el dato). Los eventos UNGRD solo generan incidente si son de los últimos 30 días; los históricos quedan en `ungrd_evento`.
+- **Avisos push (#68):** con `PUSH_DESPACHO_URL` y `PUSH_DESPACHO_SECRETO` en el entorno, al terminar de guardar la lluvia el worker llama a `POST /api/push/despachar` de la web, que avisa a las suscripciones de las zonas en alerta (`avisos.py`, [`docs/PUSH.md`](../../docs/PUSH.md)). Sin esas variables no hace nada; si el despacho falla la lluvia ya quedó guardada y el comando termina con exit 1.
 - La hora de IDEAM llega sin zona horaria; se guarda como hora de Colombia (`-05:00`), la misma con la que el worker calcula `retraso_horas`.
 
 ## Lo que hay que saber de las fuentes

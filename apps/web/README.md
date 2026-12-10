@@ -74,19 +74,17 @@ Token solo server-side.
 
 El pie de cada PDF indica la versión del modelo, de dónde salieron los datos y el retraso de la lluvia (IDEAM no es tiempo real). Pruebas: `node --test apps/web/tests/pdf.test.mjs`.
 
-## Acceso institucional (código, stopgap hasta #68)
+## Acceso institucional (usuario + contraseña)
 
-Monitoreo y campo piden un **código institucional** al entrar. Se valida en el servidor (`/api/acceso`, `lib/acceso.ts`), que emite una cookie `httpOnly` firmada (HMAC, 12 h). `/api/qvac` y `/api/pdf` ya no confían en el `actor` del body: lo comparan con la sesión (`lib/autorizar.ts`).
+Monitoreo y campo piden **usuario y contraseña** contra la tabla `usuario` en BD (`POST /api/acceso`). Cookie `httpOnly` firmada (HMAC, 12 h). Demo: `admin`/`admin` → monitoreo; `campo`/`campo` → campo. `/api/qvac` y `/api/pdf` no confían en el `actor` del body: lo comparan con la sesión (`lib/autorizar.ts`).
 
 | Actor pedido | Quién puede |
 |---|---|
-| `familias` | cualquiera (sin código) |
+| `familias` | cualquiera (sin login) |
 | `campo` | sesión de campo o de monitoreo |
 | `prevencion` | solo sesión de monitoreo |
 
-Variables (`.env.example`): `ACCESO_CODIGO_MONITOREO`, `ACCESO_CODIGO_CAMPO`, `SESION_SECRETO` (≥ 16 caracteres, aleatorio). Sin ningún código: en desarrollo queda **abierto** (`/api/acceso` devuelve `abierto: true` y la UI no pide nada); con `NODE_ENV=production` se niega todo salvo familias. Un rol sin código no se puede desbloquear. Hay límite de 5 intentos fallidos por IP en 5 min (y 30 en total, porque `x-forwarded-for` es falsificable).
-
-Límites conocidos: es un código compartido, no identifica personas ni deja auditoría por usuario (eso es #68: cédula + sesión + RLS), y el límite de intentos vive en memoria de un solo proceso. Pruebas: `node --test apps/web/tests/acceso.test.mjs`.
+Variables: `SUPABASE_*`, `SESION_SECRETO` (≥ 16). Sin BD: en desarrollo modo abierto (mismos usuarios demo en memoria); en producción se niega. Límite de 5 intentos fallidos por IP en 5 min. Pruebas: `node --test apps/web/tests/acceso.test.mjs`.
 
 ## Plan de mejoramiento por inmueble (worker)
 
