@@ -109,7 +109,7 @@ export function VisitaCampo({
                   ? e.id === "no_se_pudo"
                     ? "bg-warning text-warning-content"
                     : e.id === "realizada"
-                      ? "bg-primary text-ink-deep"
+                      ? "bg-ink text-white"
                       : "bg-ink text-white"
                   : "bg-canvas text-body hover:bg-canvas-soft"
               }`}
@@ -164,7 +164,7 @@ export function VisitaCampo({
                 <span
                   className={`mt-px flex size-5 shrink-0 items-center justify-center border ${
                     a === true
-                      ? "border-ink-deep bg-primary text-ink-deep"
+                      ? "border-ink bg-ink text-white"
                       : a === false
                         ? "border-negative bg-negative text-white"
                         : "border-hairline-strong bg-canvas text-transparent"

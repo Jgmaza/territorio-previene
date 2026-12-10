@@ -121,7 +121,7 @@ export function RoleGate({ onSelect }: RoleGateProps) {
                     <ul className="mt-5 space-y-2 border-t border-hairline pt-4 text-sm text-body">
                       {card.incluye.map((item) => (
                         <li key={item} className="flex items-start gap-2">
-                          <Icon name="check" size={16} className="mt-0.5 text-positive" />
+                          <Icon name="check" size={16} className="mt-0.5 text-ink" />
                           <span>{item}</span>
                         </li>
                       ))}

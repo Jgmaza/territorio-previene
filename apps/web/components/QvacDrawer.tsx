@@ -76,7 +76,7 @@ export function QvacDrawer({
     <aside className="flex h-full flex-col bg-canvas text-ink" aria-label="Asistente QVAC">
       <div className="flex items-center justify-between gap-2 border-b border-hairline px-5 py-3">
         <div className="flex min-w-0 items-center gap-2.5">
-          <span className="flex size-8 shrink-0 items-center justify-center bg-ink text-primary" aria-hidden>
+          <span className="flex size-8 shrink-0 items-center justify-center bg-ink text-white" aria-hidden>
             <Icon name="neurology" size={18} />
           </span>
           <div className="min-w-0">

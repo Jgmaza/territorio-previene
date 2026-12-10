@@ -762,7 +762,7 @@ export function ExportarModal({
                 name="formato"
                 checked={formato === op.id}
                 onChange={() => setFormato(op.id)}
-                className="mt-1 size-4 accent-[#163300]"
+                className="mt-1 size-4 accent-[#0a0a0a]"
               />
               <span>
                 <span className="block font-semibold text-ink">{op.titulo}</span>
@@ -777,7 +777,7 @@ export function ExportarModal({
             type="checkbox"
             checked={sinCriticos}
             onChange={(e) => setSinCriticos(e.target.checked)}
-            className="size-4 accent-[#163300]"
+            className="size-4 accent-[#0a0a0a]"
           />
           <span>
             <span className="block font-semibold text-ink">Incluir zonas sin críticos</span>

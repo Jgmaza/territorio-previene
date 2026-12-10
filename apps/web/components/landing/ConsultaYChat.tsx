@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cedulaValida } from "@/lib/landingStats";
+import { EVENTO_ELEGIR_ZONA } from "@/lib/mapa3d/datos";
 import type { PlanZona } from "@/lib/types";
 
 /**
@@ -25,13 +26,39 @@ export function ConsultaYChat({
   const [cedula, setCedula] = useState("");
   const [barrio, setBarrio] = useState("");
   const [error, setError] = useState("");
-  const [resultado, setResultado] = useState<{ barrio: string; plan: PlanZona } | null>(null);
+  /** `lugar`: "Barrio X" si vino del formulario, "Zona de X, Y" si tocó la zona en el mapa 3D del hero. */
+  const [resultado, setResultado] = useState<{ lugar: string; plan: PlanZona } | null>(null);
   const [chatPlan, setChatPlan] = useState<PlanZona | null>(null);
   const resultadoRef = useRef<HTMLDivElement>(null);
+  const desdeMapa = useRef(false);
 
   useEffect(() => {
-    if (resultado) resultadoRef.current?.focus();
+    const el = resultadoRef.current;
+    if (!resultado || !el) return;
+    if (desdeMapa.current) {
+      // Viene del mapa 3D del hero: baja con suavidad hasta el resultado y luego le pasa el foco.
+      desdeMapa.current = false;
+      const reducir = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      el.scrollIntoView({ behavior: reducir ? "auto" : "smooth", block: "start" });
+      el.focus({ preventScroll: true });
+    } else {
+      el.focus();
+    }
   }, [resultado]);
+
+  useEffect(() => {
+    const alElegir = (e: Event) => {
+      const id = (e as CustomEvent<string>).detail;
+      const plan = planPorZona.get(id);
+      if (!plan) return;
+      const nombres = barrios.filter((b) => b.id_zona === id).map((b) => b.barrio);
+      setError("");
+      desdeMapa.current = true;
+      setResultado({ lugar: nombres.length ? `Zona de ${nombres.join(", ")}` : "Tu zona", plan });
+    };
+    window.addEventListener(EVENTO_ELEGIR_ZONA, alElegir);
+    return () => window.removeEventListener(EVENTO_ELEGIR_ZONA, alElegir);
+  }, [planPorZona, barrios]);
 
   const zonaChat = chatPlan ?? [...planes].sort((a, b) => a.orden - b.orden)[0] ?? null;
 
@@ -49,7 +76,7 @@ export function ConsultaYChat({
     }
     setError("");
     setCedula(""); // no se guarda ni se envía: en L1 solo demuestra el flujo (#68)
-    setResultado({ barrio: b.barrio, plan });
+    setResultado({ lugar: `Barrio ${b.barrio}`, plan });
   }
 
   function preguntar(plan: PlanZona) {
@@ -59,16 +86,13 @@ export function ConsultaYChat({
 
   return (
     <>
-      <section id="consulta" className="scroll-mt-16 py-20 lg:py-28" aria-labelledby="consulta-titulo">
+      <section id="consulta" className="scroll-mt-16 border-t border-hairline py-20 lg:py-28" aria-labelledby="consulta-titulo">
         <div className="mx-auto grid max-w-6xl gap-12 px-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:px-8">
           <div className="lp-aparece">
             <h2 id="consulta-titulo" className="font-display text-4xl leading-[1.05] tracking-[-0.02em] text-ink sm:text-5xl">
               Consulta tu barrio
             </h2>
-            <p className="mt-4 max-w-md text-[17px] leading-relaxed text-body">
-              Mira si tu barrio está en zona de inundación, deslizamiento o incendio, qué puedes hacer desde hoy y a
-              qué líneas oficiales llamar. Sin registro.
-            </p>
+            <p className="mt-4 max-w-md text-[17px] leading-relaxed text-body">Sin registro.</p>
 
             <form onSubmit={consultar} className="mt-8 max-w-md space-y-5" noValidate>
               <div className="space-y-1.5">
@@ -115,8 +139,7 @@ export function ConsultaYChat({
                 />
                 <p id="cedula-ayuda" className="flex gap-1.5 text-xs leading-relaxed text-mute">
                   <Icon name="lock" size={14} className="mt-px" />
-                  Tu cédula no se envía ni se guarda en esta versión. La verificación del predio por cédula llega en
-                  la siguiente fase.
+                  Tu cédula no se envía ni se guarda.
                 </p>
               </div>
 
@@ -133,12 +156,12 @@ export function ConsultaYChat({
             </form>
           </div>
 
-          <div ref={resultadoRef} tabIndex={-1} className="outline-none" aria-live="polite">
+          <div ref={resultadoRef} tabIndex={-1} className="scroll-mt-20 outline-none" aria-live="polite">
             {resultado ? (
               <div className="lp-resultado border border-hairline bg-canvas p-5 sm:p-7">
                 <p className="flex items-center gap-1.5 text-sm text-mute">
                   <Icon name="location_on" size={18} />
-                  Barrio {resultado.barrio}
+                  {resultado.lugar}
                 </p>
                 <div className="mt-3">
                   <FamiliasPanel plan={resultado.plan} />
@@ -157,58 +180,23 @@ export function ConsultaYChat({
                 </div>
               </div>
             ) : (
-              <div className="flex h-full min-h-64 flex-col justify-center border border-dashed border-hairline-strong p-6 sm:p-10">
-                <Icon name="travel_explore" size={32} className="text-mute" />
-                <p className="mt-5 font-display text-xl text-ink">Aquí verás el resultado</p>
-                <p className="mt-2 max-w-sm text-sm leading-relaxed text-body">
-                  El nivel de riesgo de tu zona, tres cosas que puedes hacer hoy y las líneas oficiales a las que
-                  llamar. Nunca mostramos datos de tus vecinos.
-                </p>
-              </div>
+              <p className="max-w-sm pt-2 text-sm leading-relaxed text-mute">
+                Elige tu barrio o toca una zona en el mapa de arriba.
+              </p>
             )}
           </div>
         </div>
       </section>
 
-      <section id="qvac" className="scroll-mt-16 border-y border-hairline bg-canvas py-20 lg:py-28" aria-labelledby="qvac-titulo">
+      <section id="qvac" className="scroll-mt-16 border-t border-hairline py-20 lg:py-28" aria-labelledby="qvac-titulo">
         <div className="mx-auto grid max-w-6xl gap-12 px-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:px-8">
           <div className="lp-aparece">
             <h2 id="qvac-titulo" className="font-display text-4xl leading-[1.05] tracking-[-0.02em] text-ink sm:text-5xl">
               Pregúntale a QVAC
             </h2>
-            <p className="mt-4 max-w-md text-[17px] leading-relaxed text-body">
-              QVAC es la plataforma de IA local de Tether. Aquí te explica en palabras simples el riesgo de tu zona,
-              con el puntaje del modelo y la lluvia más reciente, y te dice a qué líneas oficiales llamar.
-            </p>
-            <ul className="mt-7 max-w-md space-y-3 text-sm leading-relaxed text-body">
-              <li className="flex gap-3">
-                <Icon name="dns" size={20} className="mt-px text-ink" />
-                <span>
-                  <strong className="font-semibold text-ink">Corre en servidores propios.</strong> Ningún dato de
-                  hogares pasa por servicios de IA en la nube.
-                </span>
-              </li>
-              <li className="flex gap-3">
-                <Icon name="fact_check" size={20} className="mt-px text-ink" />
-                <span>
-                  <strong className="font-semibold text-ink">Explica, no decide.</strong> El puntaje lo calcula un
-                  modelo auditable; QVAC lo pone en palabras para cada persona.
-                </span>
-              </li>
-              <li className="flex gap-3">
-                <Icon name="verified" size={20} className="mt-px text-ink" />
-                <span>
-                  <strong className="font-semibold text-ink">Solo canales verificados.</strong> Recomienda líneas
-                  leídas en páginas oficiales de cada entidad.
-                </span>
-              </li>
-            </ul>
-            <p className="mt-7 flex max-w-md gap-2 border-l-[3px] border-negative bg-canvas-soft px-3.5 py-3 text-sm leading-relaxed text-body">
-              <Icon name="call" size={18} className="mt-px text-negative-deep" />
-              <span>
-                Ante una emergencia en curso, llama al <strong className="font-semibold text-ink">123</strong>. Si el
-                asistente no responde, verás una respuesta de respaldo con la misma información básica.
-              </span>
+            <p className="mt-4 max-w-md text-sm leading-relaxed text-body">
+              IA local: explica, no decide, y solo recomienda canales verificados. En una emergencia, llama al{" "}
+              <strong className="font-semibold text-ink">123</strong>.
             </p>
           </div>
           <div className="h-[560px] overflow-hidden border border-hairline bg-canvas">
