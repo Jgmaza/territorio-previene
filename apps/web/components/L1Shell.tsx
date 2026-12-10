@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { FeatureCollection } from "geojson";
 import { QvacDrawer } from "./QvacDrawer";
 import { BotonMenu } from "./NavPrincipal";
@@ -20,6 +20,7 @@ import {
   type AlertaL1,
 } from "@/lib/l1Ui";
 import type { PlanZona, RiesgoInmueble, SelectionContext } from "@/lib/types";
+import type { SenalesTerritorio } from "@/lib/senales";
 
 const MapView = dynamic(() => import("./MapView").then((m) => m.MapView), {
   ssr: false,
@@ -109,6 +110,15 @@ export function L1Shell({
   const [modal, setModal] = useState<Modal>(null);
   const [asignadas, setAsignadas] = useState<Set<string>>(() => new Set());
   const [manuales, setManuales] = useState<AlertaL1[]>([]);
+  const [senales, setSenales] = useState<SenalesTerritorio | null>(null);
+
+  useEffect(() => {
+    // Lluvia vs umbral e incidentes por zona (worker). Si falla, la tabla muestra "—" en la columna Señal.
+    fetch("/api/senales")
+      .then((r) => (r.ok ? r.json() : null))
+      .then(setSenales)
+      .catch(() => setSenales(null));
+  }, []);
 
   const zonaActivaId = zonaId ?? ordenadas[0]?.id_zona ?? null;
   const planActivo = ordenadas.find((p) => p.id_zona === zonaActivaId);
@@ -160,7 +170,7 @@ export function L1Shell({
 
   /* Panel derecho desktop */
   const panelDerecho = qvacOpen && selectionCtx ? (
-    <QvacDrawer role="monitoreo" selection={selectionCtx} onClose={() => setQvacOpen(false)} />
+    <QvacDrawer key={selectionCtx.id_zona} role="monitoreo" selection={selectionCtx} onClose={() => setQvacOpen(false)} />
   ) : tab === "alertas" && alertaActiva ? (
     <AlertaDetalle
       alerta={alertaActiva}
@@ -174,6 +184,8 @@ export function L1Shell({
       inmuebles={inmuebles}
       asignada={asignadas.has(planActivo.id_zona)}
       tieneAlerta={alertas.some((a) => a.id_zona === planActivo.id_zona)}
+      senal={senales?.zonas[planActivo.id_zona]}
+      onPreguntarQvac={() => setQvacOpen(true)}
       onAsignar={() => asignar(planActivo.id_zona)}
       onVerAlerta={() => {
         const a = alertas.find((x) => x.id_zona === planActivo.id_zona);
@@ -199,6 +211,8 @@ export function L1Shell({
           inmuebles={inmuebles}
           asignada={asignadas.has(planActivo.id_zona)}
           tieneAlerta={alertas.some((a) => a.id_zona === planActivo.id_zona)}
+          senal={senales?.zonas[planActivo.id_zona]}
+          onPreguntarQvac={() => setQvacOpen(true)}
           onAsignar={() => asignar(planActivo.id_zona)}
           onVerAlerta={() => {
             const a = alertas.find((x) => x.id_zona === planActivo.id_zona);
@@ -288,7 +302,7 @@ export function L1Shell({
       </header>
 
       {/* Cuerpo */}
-      <main className="grid min-h-0 flex-1 lg:grid-cols-[minmax(0,1fr)_480px] lg:grid-rows-[minmax(0,1fr)]">
+      <main className="grid min-h-0 flex-1 lg:grid-cols-[minmax(0,1fr)_400px] 2xl:grid-cols-[minmax(0,1fr)_480px] lg:grid-rows-[minmax(0,1fr)]">
         <section className="min-h-0 overflow-y-auto pb-[58px] lg:pb-0">
           {tab === "mapa" && (
             <div className="relative isolate h-[44dvh] lg:h-full">
@@ -299,6 +313,8 @@ export function L1Shell({
                   inmuebles={inmuebles}
                   planByZona={planByZona}
                   onSelect={seleccionarDesdeMapa}
+                  selectedZonaId={zonaActivaId}
+                  senales={senales}
                 />
               ) : (
                 <div className="flex h-full items-center justify-center text-xs text-[#6B7280]">
@@ -309,12 +325,29 @@ export function L1Shell({
           )}
 
           {tab === "prevencion" && (
-            <L1PrevencionView
-              planes={planes}
-              selectedZonaId={zonaActivaId}
-              asignadas={asignadas}
-              onSelect={(p) => seleccionarZona(p.id_zona)}
-            />
+            <>
+              {/* Escritorio: mapa con badges de alerta sobre la tabla, sincronizados por la zona activa (#89). */}
+              <div className="relative isolate hidden h-[38dvh] border-b border-[#E5E7EB] lg:block">
+                {geojson && (
+                  <MapView
+                    role="monitoreo"
+                    geojson={geojson}
+                    inmuebles={inmuebles}
+                    planByZona={planByZona}
+                    onSelect={seleccionarDesdeMapa}
+                    selectedZonaId={zonaActivaId}
+                    senales={senales}
+                  />
+                )}
+              </div>
+              <L1PrevencionView
+                planes={planes}
+                selectedZonaId={zonaActivaId}
+                asignadas={asignadas}
+                senales={senales}
+                onSelect={(p) => seleccionarZona(p.id_zona)}
+              />
+            </>
           )}
 
           {tab === "alertas" && (
@@ -353,7 +386,7 @@ export function L1Shell({
       {/* Móvil: QVAC a pantalla completa */}
       {qvacOpen && selectionCtx && (
         <div className="fixed inset-0 z-40 bg-white pb-[58px] lg:hidden">
-          <QvacDrawer role="monitoreo" selection={selectionCtx} onClose={() => setQvacOpen(false)} />
+          <QvacDrawer key={selectionCtx.id_zona} role="monitoreo" selection={selectionCtx} onClose={() => setQvacOpen(false)} />
         </div>
       )}
 
