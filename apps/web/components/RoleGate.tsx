@@ -21,13 +21,18 @@ export function RoleGate({
   // Monitoreo y campo piden el código institucional (se valida en el servidor, lib/acceso.ts).
   const [abierto, setAbierto] = useState(false);
   const [pidiendo, setPidiendo] = useState<AppRole | null>(null);
+  // Cédula mock (#53/#68): solo UI, dígitos; no se guarda ni se envía.
+  const [cedulas, setCedulas] = useState<Partial<Record<AppRole, string>>>({});
 
   useEffect(() => {
     fetch("/api/acceso").then((r) => r.json()).then((s) => setAbierto(!!s.abierto)).catch(() => {});
   }, []);
 
   function entrar(id: AppRole) {
-    if (id === "ciudadania" || abierto) return onSelect(id);
+    if (id === "ciudadania" || abierto) {
+      setCedulas({});
+      return onSelect(id);
+    }
     setPidiendo(id);
   }
 
@@ -73,17 +78,48 @@ export function RoleGate({
                   <p className="mt-3 text-sm leading-relaxed text-[#4B5563]">{r.mission}</p>
                 </div>
 
+                {id !== "ciudadania" && (
+                  <div className="mt-5">
+                    <label
+                      htmlFor={`cedula-${id}`}
+                      className="block text-[11px] font-semibold text-[#374151]"
+                    >
+                      Cédula · <span className="font-normal text-[#6B7280]">opcional (vista previa #68)</span>
+                    </label>
+                    <input
+                      id={`cedula-${id}`}
+                      type="text"
+                      inputMode="numeric"
+                      autoComplete="off"
+                      maxLength={12}
+                      placeholder="Solo dígitos (no se guarda)"
+                      value={cedulas[id] ?? ""}
+                      onChange={(e) => {
+                        const soloDigitos = e.target.value.replace(/\D/g, "");
+                        setCedulas((prev) => ({ ...prev, [id]: soloDigitos }));
+                      }}
+                      className="mt-1 w-full rounded-lg border border-[#D1D5DB] px-3 py-1.5 text-xs text-[#111827] placeholder:text-[#9CA3AF]"
+                    />
+                  </div>
+                )}
+
                 <button
                   type="button"
                   onClick={() => entrar(id)}
-                  className="mt-6 w-full rounded-lg bg-[#111827] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#1F2937]"
+                  className="mt-4 w-full rounded-lg bg-[#111827] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#1F2937]"
                 >
                   {meta.cta}
                 </button>
 
                 {pidiendo === id && id !== "ciudadania" && (
                   <div className="mt-3">
-                    <FormCodigo rol={id} onValidado={() => onSelect(id)} />
+                    <FormCodigo
+                      rol={id}
+                      onValidado={() => {
+                        setCedulas({});
+                        onSelect(id);
+                      }}
+                    />
                   </div>
                 )}
               </div>

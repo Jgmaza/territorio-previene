@@ -19,6 +19,7 @@ import {
   resumenEncabezado,
   type AlertaL1,
 } from "@/lib/l1Ui";
+import { estadoLluvia, type LluviaSnapshot } from "@/lib/lluviaView";
 import type { PlanZona, RiesgoInmueble, SelectionContext } from "@/lib/types";
 import type { SenalesTerritorio } from "@/lib/senales";
 
@@ -87,11 +88,13 @@ export function L1Shell({
   geojson,
   inmuebles,
   planes,
+  lluvia,
   onAbrirMenu,
 }: {
   geojson: FeatureCollection | null;
   inmuebles: RiesgoInmueble[];
   planes: PlanZona[];
+  lluvia: LluviaSnapshot | null;
   /** Abre el drawer de navegación principal en móvil (#88). */
   onAbrirMenu: () => void;
 }) {
@@ -129,6 +132,7 @@ export function L1Shell({
   const alertaActiva = alertas.find((a) => a.id === alertaId) ?? alertas[0];
   const planDeAlerta = alertaActiva ? planByZona[alertaActiva.id_zona] : undefined;
   const resumen = resumenEncabezado(inmuebles, planes);
+  const estadoLluviaZona = estadoLluvia(lluvia, zonaActivaId ?? "");
 
   const selectionCtx: SelectionContext | null = planActivo
     ? { kind: "zona", id_zona: planActivo.id_zona, plan: planActivo }
@@ -184,6 +188,7 @@ export function L1Shell({
       inmuebles={inmuebles}
       asignada={asignadas.has(planActivo.id_zona)}
       tieneAlerta={alertas.some((a) => a.id_zona === planActivo.id_zona)}
+      lluvia={estadoLluviaZona}
       senal={senales?.zonas[planActivo.id_zona]}
       onPreguntarQvac={() => setQvacOpen(true)}
       onAsignar={() => asignar(planActivo.id_zona)}
@@ -211,6 +216,7 @@ export function L1Shell({
           inmuebles={inmuebles}
           asignada={asignadas.has(planActivo.id_zona)}
           tieneAlerta={alertas.some((a) => a.id_zona === planActivo.id_zona)}
+          lluvia={estadoLluviaZona}
           senal={senales?.zonas[planActivo.id_zona]}
           onPreguntarQvac={() => setQvacOpen(true)}
           onAsignar={() => asignar(planActivo.id_zona)}

@@ -15,7 +15,9 @@ import {
 import { derivarAlertasBrigada } from "@/lib/campoFiltros";
 import { levelColor, levelLabel } from "@/lib/format";
 import { estadoGuardado, type EstadoVisita } from "@/lib/visitas";
+import { estadoLluvia, type LluviaSnapshot } from "@/lib/lluviaView";
 import type { PlanZona, RiesgoInmueble, SelectionContext } from "@/lib/types";
+import { LluviaBadge } from "./LluviaBadge";
 
 const MapView = dynamic(() => import("./MapView").then((m) => m.MapView), {
   ssr: false,
@@ -102,6 +104,7 @@ export function CampoShell({
   inmuebles,
   planes,
   planByZona,
+  lluvia,
   error,
   onAbrirMenu,
 }: {
@@ -109,6 +112,7 @@ export function CampoShell({
   inmuebles: RiesgoInmueble[];
   planes: PlanZona[];
   planByZona: Record<string, PlanZona>;
+  lluvia: LluviaSnapshot | null;
   error?: string;
   onAbrirMenu: () => void;
 }) {
@@ -374,6 +378,12 @@ export function CampoShell({
               {pendientes} por visitar · {criticosSinVisita} críticos
             </p>
           </div>
+          <LluviaBadge
+            estado={estadoLluvia(
+              lluvia,
+              seleccion?.id_zona ?? visibles[0]?.inmueble.id_zona ?? "",
+            )}
+          />
         </div>
         <nav className="hidden items-center gap-5 lg:flex" aria-label="Secciones de campo">
           {tabsMovil

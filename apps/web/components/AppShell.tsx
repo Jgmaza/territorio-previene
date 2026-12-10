@@ -26,6 +26,7 @@ import {
   type SesionAcceso,
 } from "@/lib/navegacion";
 import type { PlanZona, RiesgoInmueble, SelectionContext } from "@/lib/types";
+import type { LluviaSnapshot } from "@/lib/lluviaView";
 
 const MapView = dynamic(
   () => import("./MapView").then((m) => m.MapView),
@@ -68,6 +69,7 @@ export function AppShell() {
   const [geojson, setGeojson] = useState<FeatureCollection | null>(null);
   const [inmuebles, setInmuebles] = useState<RiesgoInmueble[]>([]);
   const [planes, setPlanes] = useState<PlanZona[]>([]);
+  const [lluvia, setLluvia] = useState<LluviaSnapshot | null>(null);
   const [selection, setSelection] = useState<SelectionContext | null>(null);
   const [error, setError] = useState("");
   const [ready, setReady] = useState(false);
@@ -94,6 +96,7 @@ export function AppShell() {
         setGeojson(snapshot.geojson);
         setInmuebles(snapshot.inmuebles);
         setPlanes(snapshot.planes);
+        setLluvia(snapshot.lluvia);
         setReady(true);
       } catch (e) {
         if (!cancelled) {
@@ -203,7 +206,13 @@ export function AppShell() {
 
   if (vista === "monitoreo") {
     return envolver(
-      <L1Shell geojson={geojson} inmuebles={inmuebles} planes={planes} onAbrirMenu={abrirMenu} />,
+      <L1Shell
+        geojson={geojson}
+        inmuebles={inmuebles}
+        planes={planes}
+        lluvia={lluvia}
+        onAbrirMenu={abrirMenu}
+      />,
     );
   }
 
@@ -214,6 +223,7 @@ export function AppShell() {
         inmuebles={inmuebles}
         planes={planes}
         planByZona={planByZona}
+        lluvia={lluvia}
         error={error}
         onAbrirMenu={abrirMenu}
       />,

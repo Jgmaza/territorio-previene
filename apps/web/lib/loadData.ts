@@ -1,5 +1,6 @@
 import Papa from "papaparse";
 import type { PlanZona, RiesgoInmueble, RiskLevel, PlanMedida } from "./types";
+import type { LluviaSnapshot } from "./lluviaView";
 
 async function fetchText(path: string): Promise<string> {
   const res = await fetch(path);
@@ -66,6 +67,17 @@ export async function loadPlanZonas(): Promise<PlanZona[]> {
     costo_no_actuar_cop: num(r.costo_no_actuar_cop),
     justificacion: r.justificacion || "",
   }));
+}
+
+/** Señal de lluvia opcional: si no está publicada, la app sigue funcionando sin badge. */
+export async function loadLluviaZonas(): Promise<LluviaSnapshot | null> {
+  try {
+    const res = await fetch("/data/lluvia_zonas.json");
+    if (!res.ok) return null;
+    return (await res.json()) as LluviaSnapshot;
+  } catch {
+    return null;
+  }
 }
 
 export async function loadZonasGeoJSON(): Promise<{
