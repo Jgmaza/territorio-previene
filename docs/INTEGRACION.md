@@ -1,6 +1,6 @@
 # Documento de integración (≤3 páginas)
 
-**Proyecto:** Territorio Previene  
+**Proyecto:** Ceiba *(nombre de trabajo: Territorio Previene)* — *«Raíz firme para prevenir antes de reconstruir.»*  
 **Hackatón:** Tether Caribe Hack 2026 / Territorios Inteligentes  
 **Versión:** 0.2 — borrador listo para pulir a entrega (owner pitch/integración: **@Jgmaza**, corte 2026-12-10)  
 **Companion:** [`PLAN_INTEGRAL.md`](PLAN_INTEGRAL.md) · prototipo: `apps/web` · inferencia: QVAC Fabric (`ops/qvac-fabric`)
