@@ -26,3 +26,211 @@ body {
   font: inherit;
   background: #e7e5e4;
 }
+
+/* Respuestas QVAC (Markdown) */
+.qvac-md {
+  font-size: 0.75rem;
+  line-height: 1.55;
+  color: inherit;
+  overflow-wrap: anywhere;
+}
+.qvac-md > :first-child {
+  margin-top: 0;
+}
+.qvac-md > :last-child {
+  margin-bottom: 0;
+}
+.qvac-md p {
+  margin: 0.45em 0;
+}
+.qvac-md h1,
+.qvac-md h2,
+.qvac-md h3,
+.qvac-md h4 {
+  margin: 0.7em 0 0.35em;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #111827;
+}
+.qvac-md h1 {
+  font-size: 1.05rem;
+}
+.qvac-md h2 {
+  font-size: 0.95rem;
+}
+.qvac-md h3,
+.qvac-md h4 {
+  font-size: 0.85rem;
+}
+.qvac-md ul,
+.qvac-md ol {
+  margin: 0.4em 0;
+  padding-left: 1.25em;
+}
+.qvac-md ul {
+  list-style: disc;
+}
+.qvac-md ol {
+  list-style: decimal;
+}
+.qvac-md li {
+  margin: 0.2em 0;
+}
+.qvac-md li > ul,
+.qvac-md li > ol {
+  margin: 0.15em 0;
+}
+.qvac-md strong {
+  font-weight: 700;
+  color: #111827;
+}
+.qvac-md em {
+  font-style: italic;
+}
+.qvac-md a {
+  color: #0f766e;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.qvac-md code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.92em;
+  background: #eef2f7;
+  border-radius: 0.25rem;
+  padding: 0.1em 0.35em;
+}
+.qvac-md pre {
+  margin: 0.5em 0;
+  padding: 0.65em 0.75em;
+  overflow-x: auto;
+  border-radius: 0.5rem;
+  background: #111827;
+  color: #f3f4f6;
+}
+.qvac-md pre code {
+  background: transparent;
+  padding: 0;
+  color: inherit;
+  font-size: 0.7rem;
+}
+.qvac-md blockquote {
+  margin: 0.5em 0;
+  padding: 0.25em 0 0.25em 0.75em;
+  border-left: 3px solid #cbd5e1;
+  color: #4b5563;
+}
+.qvac-md hr {
+  margin: 0.75em 0;
+  border: 0;
+  border-top: 1px solid #e5e7eb;
+}
+.qvac-md table {
+  width: 100%;
+  margin: 0.5em 0;
+  border-collapse: collapse;
+  font-size: 0.7rem;
+}
+.qvac-md th,
+.qvac-md td {
+  border: 1px solid #e5e7eb;
+  padding: 0.35em 0.5em;
+  text-align: left;
+}
+.qvac-md th {
+  background: #f3f4f6;
+  font-weight: 600;
+}
+
+/* Landing ciudadana (#87): un solo momento de movimiento (la barra del plan crece al cargar) y foco visible. */
+.landing-boton,
+.landing-campo,
+.landing-enlace {
+  transition: filter 120ms ease, background-color 120ms ease;
+}
+.landing-boton:hover:not(:disabled) {
+  filter: brightness(0.94);
+}
+.landing-boton:focus-visible,
+.landing-campo:focus-visible,
+.landing-enlace:focus-visible {
+  outline: 3px solid #3c7a6f;
+  outline-offset: 2px;
+}
+.landing-barra {
+  transform-origin: left center;
+  animation: landing-crece 900ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes landing-crece {
+  from {
+    transform: scaleX(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing-barra {
+    animation: none;
+  }
+}
+
+/* Navegación principal (#88): foco visible y el drawer entra desde la izquierda al abrirlo. */
+.nav-destino:focus-visible {
+  outline: 3px solid #3c7a6f;
+  outline-offset: 1px;
+}
+.nav-drawer {
+  animation: nav-entra 180ms ease-out both;
+}
+@keyframes nav-entra {
+  from {
+    transform: translateX(-100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-drawer {
+    animation: none;
+  }
+}
+
+/* Monitoreo (#89): filas de la tabla navegables con teclado. */
+.l1-fila:focus-visible {
+  outline: 2px solid #0f3d3a;
+  outline-offset: -2px;
+}
+.mapa-badge {
+  display: inline-block;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  border-radius: 999px;
+  border: 1.5px solid var(--c);
+  background: #fff;
+  color: var(--c);
+  padding: 2px 8px;
+  font: 600 11px/1.4 var(--font-inter), system-ui, sans-serif;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25);
+  cursor: pointer;
+}
+.mapa-badge-activo {
+  background: var(--c);
+  color: #fff;
+}
+.mapa-badge-punto {
+  display: inline-flex;
+  min-width: 20px;
+  height: 20px;
+  transform: translate(-50%, -50%);
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 2px solid #fff;
+  background: var(--c);
+  color: #fff;
+  padding: 0 4px;
+  font: 700 10px/1 var(--font-inter), system-ui, sans-serif;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.35);
+  cursor: pointer;
+}
+
+/* Campo (#90): foco visible en tarjetas, chips y pestañas. */
+.campo-tarjeta:focus-visible {
+  outline: 3px solid #3c7a6f;
+  outline-offset: 2px;
+}

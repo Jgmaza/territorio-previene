@@ -9,7 +9,17 @@ type Vista = Omit<PlanInmueble, "costo_estimado_cop"> & { costo_estimado_cop?: n
 const PRIORIDAD: Record<string, string> = { urgente: "Urgente", alta: "Alta", media: "Media", baja: "Baja" };
 
 /** Plan de mejoramiento del inmueble (lo genera el worker). La base es determinista; la explicación puede venir de QVAC. */
-export function PlanInmuebleCard({ idInmueble }: { idInmueble: string }) {
+export function PlanInmuebleCard({
+  idInmueble,
+  mostrarCostos = true,
+}: {
+  idInmueble: string;
+  /**
+   * Costos de referencia por acción. El servidor ya los quita a una sesión de campo; esto los oculta también
+   * cuando la pantalla es de campo y la sesión es de monitoreo (o modo desarrollo abierto).
+   */
+  mostrarCostos?: boolean;
+}) {
   const [plan, setPlan] = useState<Vista | null>(null);
   const [estado, setEstado] = useState<"cargando" | "ok" | "sin_plan">("cargando");
 
@@ -40,8 +50,10 @@ export function PlanInmuebleCard({ idInmueble }: { idInmueble: string }) {
           <li key={a.id} className="rounded border border-stone-100 bg-stone-50 p-2 text-xs">
             <span className="font-medium text-stone-800">{a.titulo}</span>
             <span className="block text-stone-600">{a.detalle}</span>
-            {a.costo_ref_cop !== undefined && <span className="text-stone-500">Costo de referencia: {formatCop(a.costo_ref_cop)}</span>}
-            {a.costo_nota && <span className="text-stone-500">{a.costo_nota}</span>}
+            {mostrarCostos && a.costo_ref_cop !== undefined && (
+              <span className="text-stone-500">Costo de referencia: {formatCop(a.costo_ref_cop)}</span>
+            )}
+            {mostrarCostos && a.costo_nota && <span className="text-stone-500">{a.costo_nota}</span>}
           </li>
         ))}
       </ul>

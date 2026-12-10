@@ -140,10 +140,37 @@ export function resumenPlan(p: Row, conCostos: boolean) {
   };
 }
 
+/** Componentes 0–1 del score `ponderado-v1` (sample/monorepo). Sin lat/lon. */
+export function componentesScore(i: Row) {
+  const amenaza = n(i.amenaza);
+  const vul_fisica = n(i.vul_fisica);
+  const vul_social = n(i.vul_social);
+  const exposicion = n(i.exposicion);
+  // Misma fórmula que packages/risk-engine/score.py (W_FISICA = W_SOCIAL = 0.5).
+  const puntaje_recalc = Math.round(1000 * amenaza * (0.5 * vul_fisica + 0.5 * vul_social) * exposicion) / 10;
+  return {
+    amenaza, vul_fisica, vul_social, exposicion,
+    formula: "100 · Amenaza × (0.5·Vul_física + 0.5·Vul_social) × Exposición",
+    puntaje_recalc,
+  };
+}
+
+/** Metadatos del modelo publicados en score_meta.json (lo que “hicimos nosotros”). */
+export function resumenModelo(meta: Record<string, unknown> | null) {
+  if (!meta) return null;
+  return {
+    model_version: meta.model_version ?? null,
+    formula: meta.formula ?? null,
+    pesos: meta.pesos ?? null,
+    cortes: meta.cortes ?? null,
+  };
+}
+
 export function ficha(i: Row) {
   return {
     id_inmueble: i.id_inmueble, barrio: i.barrio, localidad: i.localidad, tipo_amenaza: i.tipo_amenaza,
     puntaje: n(i.puntaje), nivel: i.nivel, rank: n(i.rank), factores_top: i.factores_top,
+    score: componentesScore(i),
     medida: i.medida, puntaje_despues: n(i.puntaje_despues), nivel_despues: i.nivel_despues,
     personas: n(i.num_personas), hogares: n(i.num_hogares),
     vulnerables: { menores_5: n(i.menores_5), adultos_mayores: n(i.adultos_mayores), discapacidad: n(i.personas_discapacidad) },
@@ -178,18 +205,24 @@ export function construirContexto(actor: QvacActor, d: Datos, req: Peticion): Re
     ungrd: d.ungrd ? { generado_en: d.ungrd.generado_en } : null,
   };
 
+  const modelo = resumenModelo(d.meta);
+
   if (actor === "prevencion") {
     if (!plan) {
-      return { ok: true, fuentes, context: { actor, modelo: d.meta?.model_version, global: d.meta?.indicadores ?? null } };
+      return { ok: true, fuentes, context: { actor, modelo, global: d.meta?.indicadores ?? null } };
     }
     const criticos = d.inmuebles
       .filter((i) => i.id_zona === plan.id_zona && i.nivel === "critico")
       .sort((a, b) => n(a.rank) - n(b.rank)).slice(0, 5)
-      .map((i) => ({ id_inmueble: i.id_inmueble, puntaje: n(i.puntaje), factores_top: i.factores_top, medida: i.medida }));
+      .map((i) => ({
+        id_inmueble: i.id_inmueble, barrio: i.barrio, puntaje: n(i.puntaje), nivel: i.nivel,
+        factores_top: i.factores_top, medida: i.medida, score: componentesScore(i),
+        puntaje_despues: n(i.puntaje_despues), nivel_despues: i.nivel_despues,
+      }));
     return {
       ok: true, fuentes,
       context: {
-        actor, modelo: d.meta?.model_version, zona: resumenPlan(plan, true), criticos_top: criticos,
+        actor, modelo, zona: resumenPlan(plan, true), criticos_top: criticos,
         global: d.meta?.indicadores ?? null,
         senales: { lluvia: senalLluvia(d, plan.id_zona), incidentes: incidentesZona(d, plan.id_zona), historico_ungrd: historicoUngrd(d, plan.tipo_amenaza) },
       },
@@ -201,7 +234,7 @@ export function construirContexto(actor: QvacActor, d: Datos, req: Peticion): Re
     return {
       ok: true, fuentes,
       context: {
-        actor, modelo: d.meta?.model_version, zona: resumenPlan(plan, false),
+        actor, modelo, zona: resumenPlan(plan, false),
         inmueble: inm ? ficha(inm) : null, visita: limpiarVisita(req.visita),
         // Plan base del worker, sin costos y sin su narrativa (no se le pasa al LLM lo que ya escribió otro LLM).
         plan_mejoramiento: inm && d.planesInmueble?.[inm.id_inmueble] ? vistaPlan(d.planesInmueble[inm.id_inmueble], false, false) : null,

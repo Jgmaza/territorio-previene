@@ -95,7 +95,7 @@ function fabricFalso(respuestas) {
   });
   return new Promise((ok) => srv.listen(0, "127.0.0.1", () => ok({
     pedidos, cierra: () => srv.close(),
-    cfg: { mode: "fabric", url: `http://127.0.0.1:${srv.address().port}/v1/chat/completions`, token: "", timeoutMs: 3000, maxTokens: 100 },
+    cfg: { mode: "fabric", url: `http://127.0.0.1:${srv.address().port}/v1/chat/completions`, token: "", fallbackUrl: "", fallbackToken: "", timeoutMs: 3000, maxTokens: 100 },
   })));
 }
 const llamadaTool = { choices: [{ finish_reason: "tool_calls", message: { role: "assistant", content: null, reasoning_content: "SECRETO",

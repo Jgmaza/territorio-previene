@@ -1,0 +1,4 @@
+# Excepción acotada a la política minimumReleaseAge de pnpm (ver #53 / bloqueo de instalación).
+# Solo array-includes@3.2.1 (dependencia transitiva de eslint-config-next), publicada el 9-dic-2026 07:50 UTC.
+minimumReleaseAgeExclude:
+  - array-includes@3.2.1

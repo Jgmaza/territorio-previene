@@ -62,6 +62,22 @@ test("prevencion: plan con cobertura, meta, costos, lluvia y UNGRD", () => {
   assert.equal(r.fuentes.model_version, "ponderado-v1");
 });
 
+test("prevencion/campo: cruzan score ponderado-v1 del sample (fórmula + componentes)", () => {
+  const prev = ok(construirContexto("prevencion", datos, { id_zona: "ZI-05" })).context;
+  assert.equal(prev.modelo.model_version, "ponderado-v1");
+  assert.match(String(prev.modelo.formula), /Amenaza/);
+  assert.equal(prev.modelo.cortes.critico, 55);
+  const top = prev.criticos_top[0];
+  assert.ok(top.score.amenaza > 0 && top.score.vul_fisica > 0 && top.score.exposicion > 0);
+  assert.ok(Math.abs(top.score.puntaje_recalc - top.puntaje) < 0.2);
+
+  const campo = ok(construirContexto("campo", datos, { id_inmueble: "INM-00291" })).context;
+  assert.equal(campo.inmueble.id_inmueble, "INM-00291");
+  assert.equal(campo.modelo.model_version, "ponderado-v1");
+  assert.equal(campo.inmueble.puntaje, 77.1);
+  assert.ok(Math.abs(campo.inmueble.score.puntaje_recalc - 77.1) < 0.2);
+});
+
 test("entradas inválidas o inexistentes se rechazan", () => {
   assert.equal(construirContexto("campo", datos, { id_inmueble: "INM-99999" }).status, 404);
   assert.equal(construirContexto("campo", datos, { id_inmueble: "'; DROP" }).status, 404);
@@ -105,7 +121,7 @@ test("cliente: limpia el razonamiento <think> y no usa reasoning_content", () =>
 });
 
 test("cliente: degrada sin token, apagado, y sin filtrar el token", async () => {
-  const base = { mode: "fabric", url: "https://64.226.114.64/v1/chat/completions", token: "", timeoutMs: 500, maxTokens: 10 };
+  const base = { mode: "fabric", url: "https://64.226.114.64/v1/chat/completions", token: "", fallbackUrl: "", fallbackToken: "", timeoutMs: 500, maxTokens: 10 };
   assert.deepEqual(await preguntarFabric("s", "u", base), { ok: false, reason: "sin_token" });
   assert.deepEqual(await preguntarFabric("s", "u", { ...base, mode: "off", token: "t" }), { ok: false, reason: "desactivado" });
 });
@@ -119,11 +135,46 @@ test("cliente: distingue respuesta cortada (finish_reason length) de respuesta v
     res.end(JSON.stringify({ model: "m", choices: [{ finish_reason: m.finish_reason, message: { content: m.content, reasoning_content: "pienso" } }] }));
   }); });
   await new Promise((ok) => srv.listen(0, "127.0.0.1", ok));
-  const base = { mode: "fabric", token: "t", timeoutMs: 2000, maxTokens: 10 };
+  const base = { mode: "fabric", token: "t", fallbackUrl: "", fallbackToken: "", timeoutMs: 2000, maxTokens: 10 };
   const url = (k) => `http://127.0.0.1:${srv.address().port}/${k}`;
   const corta = await preguntarFabric("s", "u", { ...base, url: url("corta") });
   const razona = await preguntarFabric("s", "u", { ...base, url: url("razona") });
   srv.close();
-  assert.equal(corta.ok, true); assert.equal(corta.truncada, true);
+  assert.equal(corta.ok, true); assert.equal(corta.truncada, true); assert.equal(corta.endpoint, "primary");
   assert.deepEqual(razona, { ok: false, reason: "sin_tokens" });
+});
+
+test("cliente: si el primario da 503 usa QVAC_API_URL_FALLBACK", async () => {
+  const http = await import("node:http");
+  let hits = { primary: 0, fallback: 0 };
+  const srv = http.createServer((req, res) => {
+    req.resume();
+    req.on("end", () => {
+      if (req.url === "/primary") {
+        hits.primary++;
+        res.statusCode = 503;
+        res.end("busy");
+        return;
+      }
+      hits.fallback++;
+      res.setHeader("content-type", "application/json");
+      res.end(JSON.stringify({ model: "local", choices: [{ finish_reason: "stop", message: { content: "ok-fallback" } }] }));
+    });
+  });
+  await new Promise((ok) => srv.listen(0, "127.0.0.1", ok));
+  const port = srv.address().port;
+  const r = await preguntarFabric("s", "u", {
+    mode: "fabric",
+    url: `http://127.0.0.1:${port}/primary`,
+    token: "t",
+    fallbackUrl: `http://127.0.0.1:${port}/fallback`,
+    fallbackToken: "",
+    timeoutMs: 2000,
+    maxTokens: 32,
+  });
+  srv.close();
+  assert.equal(r.ok, true);
+  assert.equal(r.message, "ok-fallback");
+  assert.equal(r.endpoint, "fallback");
+  assert.ok(hits.primary >= 1 && hits.fallback >= 1);
 });

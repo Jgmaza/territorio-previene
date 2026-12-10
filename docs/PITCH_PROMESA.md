@@ -1,7 +1,8 @@
 # Promesa de pitch (5 min) — validación MVP
 
 **Owner:** @Jgmaza  
-**Estado:** borrador validado (ronda 1)
+**Estado:** borrador validado (ronda 1) · **foco mañana:** ensayar pitch 5+5 + cerrar `INTEGRACION.md`  
+**Guion minuto a minuto:** [`GUION_DEMO.md`](GUION_DEMO.md)
 
 ## Intención del equipo (cruda)
 

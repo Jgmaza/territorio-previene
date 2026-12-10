@@ -1,0 +1,38 @@
+name: CI web
+
+on:
+  pull_request:
+    paths:
+      - "apps/web/**"
+      - ".github/workflows/ci-web.yml"
+  push:
+    branches: [dev, main]
+    paths:
+      - "apps/web/**"
+      - ".github/workflows/ci-web.yml"
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: apps/web/pnpm-lock.yaml
+      - name: Install
+        run: pnpm install --frozen-lockfile
+      - name: Unit tests (QVAC context / client)
+        run: node --test tests/qvac.test.mjs tests/qvacTools.test.mjs tests/landing.test.mjs tests/navegacion.test.mjs tests/monitoreo_senales.test.mjs tests/cola_campo.test.mjs
+      - name: Build
+        run: pnpm build
+        env:
+          QVAC_MODE: "off"
+          NEXT_TELEMETRY_DISABLED: "1"
