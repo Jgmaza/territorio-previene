@@ -6,7 +6,7 @@ import type { FeatureCollection } from "geojson";
 import { ModeSwitcher } from "./ModeSwitcher";
 import { RiskPanel } from "./RiskPanel";
 import { RoleGate } from "./RoleGate";
-import { loadPlanZonas, loadRiesgoInmuebles, loadZonasGeoJSON } from "@/lib/loadData";
+import { getTerritorioDataSource } from "@/lib/dataSource";
 import {
   clearStoredRole,
   loadStoredRole,
@@ -47,15 +47,11 @@ export function AppShell() {
     let cancelled = false;
     (async () => {
       try {
-        const [g, r, p] = await Promise.all([
-          loadZonasGeoJSON(),
-          loadRiesgoInmuebles(),
-          loadPlanZonas(),
-        ]);
+        const snapshot = await getTerritorioDataSource().loadSnapshot();
         if (cancelled) return;
-        setGeojson(g as FeatureCollection);
-        setInmuebles(r);
-        setPlanes(p);
+        setGeojson(snapshot.geojson);
+        setInmuebles(snapshot.inmuebles);
+        setPlanes(snapshot.planes);
         setReady(true);
       } catch (e) {
         if (!cancelled) {
