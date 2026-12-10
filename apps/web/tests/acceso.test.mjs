@@ -1,6 +1,7 @@
 // Ejecutar: node --test apps/web/tests/acceso.test.mjs   (Node >= 22)
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { randomBytes } from "node:crypto";
 import {
   crearLimitador,
   crearToken,
@@ -47,20 +48,24 @@ test("matriz de permisos: familias público, campo ve campo, prevención solo mo
   assert.equal(puedeActuar("monitoreo", "campo"), true);
 });
 
+// Contraseñas de prueba generadas en cada ejecución (nunca literales en el repo).
+const PW_ADMIN = randomBytes(16).toString("base64url");
+const PW_CAMPO = randomBytes(16).toString("base64url");
+
 test("password scrypt: hash y verify", () => {
-  const h = hashPassword("admin");
+  const h = hashPassword(PW_ADMIN);
   assert.ok(h.startsWith("scrypt$"));
-  assert.equal(verifyPassword("admin", h), true);
+  assert.equal(verifyPassword(PW_ADMIN, h), true);
   assert.equal(verifyPassword("otro", h), false);
-  assert.equal(verifyPassword("admin", "basura"), false);
+  assert.equal(verifyPassword(PW_ADMIN, "basura"), false);
 });
 
 test("credencial login en cedula_hash", () => {
-  const h = hashPassword("campo");
+  const h = hashPassword(PW_CAMPO);
   const packed = `login:campo:${h}`;
   const cred = parseCredencialLogin(packed);
   assert.deepEqual(cred, { login: "campo", passwordHash: h });
-  assert.equal(verifyPassword("campo", cred.passwordHash), true);
+  assert.equal(verifyPassword(PW_CAMPO, cred.passwordHash), true);
   assert.equal(parseCredencialLogin("af2bc97c"), null);
   assert.equal(parseCredencialLogin("login:x:plain"), null);
 });
