@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { ROLE_ORDER, ROLES, type AppRole } from "@/lib/roles";
 
 const ROLE_META: Record<AppRole, { tag: string; cta: string }> = {
@@ -9,6 +10,44 @@ const ROLE_META: Record<AppRole, { tag: string; cta: string }> = {
 };
 
 export function RoleGate({ onSelect }: { onSelect: (role: AppRole) => void }) {
+  // Monitoreo y campo piden el código institucional (se valida en el servidor, lib/acceso.ts).
+  const [abierto, setAbierto] = useState(false);
+  const [pidiendo, setPidiendo] = useState<AppRole | null>(null);
+  const [codigo, setCodigo] = useState("");
+  const [error, setError] = useState("");
+  const [enviando, setEnviando] = useState(false);
+
+  useEffect(() => {
+    fetch("/api/acceso").then((r) => r.json()).then((s) => setAbierto(!!s.abierto)).catch(() => {});
+  }, []);
+
+  function entrar(id: AppRole) {
+    if (id === "ciudadania" || abierto) return onSelect(id);
+    setPidiendo(id);
+    setCodigo("");
+    setError("");
+  }
+
+  async function validar(e: React.FormEvent) {
+    e.preventDefault();
+    if (!pidiendo) return;
+    setEnviando(true);
+    setError("");
+    try {
+      const res = await fetch("/api/acceso", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ rol: pidiendo, codigo }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "No se pudo validar el código");
+      onSelect(pidiendo);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "No se pudo validar el código");
+    } finally {
+      setEnviando(false);
+    }
+  }
+
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center bg-[#F9FAFB] px-4 py-12 text-[#111827]">
       <div className="w-full max-w-4xl">
@@ -20,7 +59,7 @@ export function RoleGate({ onSelect }: { onSelect: (role: AppRole) => void }) {
             Selecciona tu perfil de acceso
           </h1>
           <p className="mt-2 text-sm text-[#6B7280]">
-            Plataforma PWA de gestión preventiva del riesgo por rol · Sin login institucional para demo
+            Plataforma PWA de gestión preventiva del riesgo por rol · Monitoreo y campo con código institucional
           </p>
         </div>
 
@@ -44,11 +83,31 @@ export function RoleGate({ onSelect }: { onSelect: (role: AppRole) => void }) {
 
                 <button
                   type="button"
-                  onClick={() => onSelect(id)}
+                  onClick={() => entrar(id)}
                   className="mt-6 w-full rounded-lg bg-[#111827] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#1F2937]"
                 >
                   {meta.cta}
                 </button>
+
+                {pidiendo === id && (
+                  <form onSubmit={validar} className="mt-3 flex flex-col gap-2">
+                    <label className="text-xs font-semibold text-[#374151]" htmlFor={`codigo-${id}`}>
+                      Código institucional
+                    </label>
+                    <input
+                      id={`codigo-${id}`} type="password" autoComplete="off" autoFocus value={codigo}
+                      onChange={(e) => setCodigo(e.target.value)}
+                      className="rounded-lg border border-[#D1D5DB] px-3 py-2 text-sm"
+                    />
+                    <button
+                      type="submit" disabled={!codigo || enviando}
+                      className="rounded-lg border border-[#111827] px-3 py-2 text-xs font-semibold text-[#111827] disabled:opacity-40"
+                    >
+                      {enviando ? "Validando…" : "Validar"}
+                    </button>
+                    {error && <p role="alert" className="text-xs text-red-700">{error}</p>}
+                  </form>
+                )}
               </div>
             );
           })}
