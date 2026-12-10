@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { FeatureCollection } from "geojson";
 import { QvacDrawer } from "./QvacDrawer";
 import { BotonMenu } from "./NavPrincipal";
+import { RoleWelcomeBanner } from "./RoleWelcomeBanner";
 import {
   AlertaDetalle,
   DetalleZona,
@@ -306,6 +307,8 @@ export function L1Shell({
           </button>
         </div>
       </header>
+
+      <RoleWelcomeBanner role="monitoreo" />
 
       {/* Cuerpo */}
       <main className="grid min-h-0 flex-1 lg:grid-cols-[minmax(0,1fr)_400px] 2xl:grid-cols-[minmax(0,1fr)_480px] lg:grid-rows-[minmax(0,1fr)]">
