@@ -94,7 +94,7 @@ El worker (`packages/worker/worker.py`, ver `docs/WORKER_COLA.md`) genera `data/
 
 - `GET /api/plan?id_inmueble=` (sesión de campo o monitoreo; campo sin costos) y tarjeta «Plan de mejoramiento» en el panel del inmueble.
 - QVAC campo recibe el plan base en su contexto (sin costos y **sin** la narrativa de otro LLM) y la tool `get_plan_inmueble` (mismo alcance que `get_inmueble`).
-- El PDF de la ficha de inmueble incluye el plan base como tabla; **nunca la narrativa del LLM**. Costos de referencia solo para monitoreo.
+- El PDF de la ficha de inmueble (reporte de riesgo) es una plantilla con los datos del modelo; su sección de plan lleva la explicación redactada por QVAC sobre el plan base (si el worker la validó; si no, un resumen automático) y la tabla de acciones. Costos de referencia solo para monitoreo.
 
 Pruebas: `node --test apps/web/tests/plan.test.mjs`.
 

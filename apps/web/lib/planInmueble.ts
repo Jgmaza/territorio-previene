@@ -27,6 +27,8 @@ export interface PlanInmueble {
   nivel_despues: string | null;
   por_que: string[];
   vulnerables: { menores_5: number; adultos_mayores: number; discapacidad: number };
+  /** rasgos de ESTA vivienda y su terreno con los que el plan (y su narrativa) se adaptan al caso */
+  perfil?: Record<string, string | number | boolean | null>;
   acciones: AccionPlan[];
   costo_estimado_cop: number;
   narrativa: string;

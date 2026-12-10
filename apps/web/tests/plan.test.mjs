@@ -62,10 +62,24 @@ test("tool get_plan_inmueble: por rol, alcance y costos", () => {
   assert.match(ejecutarTool("prevencion", { ...d, planesInmueble: null }, {}, "get_plan_inmueble", { id_inmueble: idM }).error, /worker/);
 });
 
-test("PDF de inmueble: incluye el plan base, nunca la narrativa del LLM; costos solo en prevención", () => {
-  const campo = JSON.stringify(armarFicha("inmueble", "campo", d, { id_inmueble: idM }).ficha);
-  assert.ok(campo.includes("Plan de mejoramiento") && !campo.includes("NARRATIVA_DE_OTRO_LLM") && !campo.includes("Costo ref."));
+test("PDF de inmueble: plantilla con el plan; la explicación de QVAC solo si el worker la validó; costos solo en prevención", () => {
+  const campo = armarFicha("inmueble", "campo", d, { id_inmueble: idM }).ficha;
+  const t = JSON.stringify(campo);
+  assert.ok(t.includes("Plan de mejoramiento") && t.includes("Acciones del plan") && !t.includes("Costo ref."));
+  assert.ok(t.includes("NARRATIVA_DE_OTRO_LLM") && t.includes("redactada por QVAC"), "la narrativa de QVAC va en el reporte");
+  assert.ok(campo.pie.join(" ").includes("redacta QVAC"));
   const prev = JSON.stringify(armarFicha("inmueble", "prevencion", d, { id_inmueble: idM }).ficha);
-  assert.ok(prev.includes("Costo ref.") && !prev.includes("NARRATIVA_DE_OTRO_LLM"));
+  assert.ok(prev.includes("Costo ref.") && prev.includes("NARRATIVA_DE_OTRO_LLM"));
+  // sin narrativa de QVAC (plantilla): resumen automático y el pie no dice que hubo IA
+  const idP = Object.keys(planes).find((k) => planes[k].narrativa_origen === "plantilla" && k !== idM);
+  const plant = armarFicha("inmueble", "campo", d, { id_inmueble: idP }).ficha;
+  assert.ok(JSON.stringify(plant).includes("Resumen automático") && plant.pie.join(" ").includes("sin IA"));
   assert.ok(!JSON.stringify(armarFicha("inmueble", "campo", { ...d, planesInmueble: null }, { id_inmueble: idM }).ficha).includes("Plan de mejoramiento"));
+});
+
+test("el plan de cada caso lleva su propio perfil (base para que el texto sea de ese inmueble)", () => {
+  const perfiles = new Set(Object.values(planes).map((p) => JSON.stringify(p.perfil)));
+  assert.ok(perfiles.size > 100, "los perfiles varían por inmueble");
+  assert.ok(Object.values(planes).every((p) => p.perfil && "material" in p.perfil && "personas" in p.perfil));
+  assert.ok(!JSON.stringify(planes).includes("direccion"));
 });
