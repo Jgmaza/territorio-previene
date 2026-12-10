@@ -32,24 +32,24 @@ En móvil se usa **drawer** y no barra inferior porque Monitoreo ya tiene su pro
 | Destino | Quién | Entra con | Ve | No ve |
 |---|---|---|---|---|
 | **Consulta ciudadana** | Familias, propietarios | **Cédula dueño inmueble** (público; sin cuenta) | Landing (#87): cifras del pitch, consulta, chat QVAC `familias`; mapa anónimo de zonas | Inmuebles, hogares, cola de visitas, costos por zona; **no** usa auth/usuarios |
-| **Monitoreo** | Agencia de riesgos / admin | **Login / auth usuarios** (código o sesión institucional) | Mapa, plan por zona, alertas, costos, QVAC `prevencion` | — |
-| **Campo** | Funcionario de campo | **Login / auth usuarios** (código de campo o sesión) | Cola de visitas, mapa de campo, reportes, alertas, QVAC `campo` | Costos COP |
+| **Monitoreo** | Agencia de riesgos / admin | **Login** `admin` / `admin` (BD) | Mapa, plan por zona, alertas, costos, QVAC `prevencion` | — |
+| **Campo** | Funcionario de campo | **Login** `campo` / `campo` (BD) | Cola de visitas, mapa de campo, reportes, alertas, QVAC `campo` | Costos COP |
 
-**Regla de producto (#86):** al área con auth y usuarios solo entran **funcionarios** y **gestión del riesgo**. Las familias no se registran; consultan por cédula en la landing y el CTA institucional redirige a login.
+**Regla de producto (#86 / #112):** un **solo** login institucional (usuario + contraseña en BD); el usuario decide Monitoreo (`admin`) o Campo (`campo`). Las familias **no** pasan por `/app` ni por un selector de 3 roles: consultan en la landing (`/#consulta`).
 
 La regla de permisos vive en `puedeEntrar()` y es la misma que aplica el servidor en `/api/*` (`puedeActuar()` en
 `lib/acceso.ts`); un test (`tests/navegacion.test.mjs`) compara las dos para que no se separen.
 
 ## Sesión y transiciones
 
-- El código se valida en el **servidor** (`POST /api/acceso` → cookie httpOnly firmada). El navegador solo
+- Usuario/contraseña se validan en el **servidor** (`POST /api/acceso` → cookie httpOnly firmada). El navegador solo
   recuerda la última vista (`sessionStorage`), y al recargar se vuelve a confirmar con `GET /api/acceso`:
   si la sesión ya no alcanza, se cae a la consulta ciudadana.
-- Un destino con candado abre un diálogo con el código; al validarlo se entra directo a ese destino.
+- Un destino con candado abre el mismo diálogo de login; al validarlo se entra directo a ese destino.
 - Ir a **Consulta ciudadana** no cierra la sesión institucional: un funcionario puede ver lo mismo que ve la
   ciudadanía y volver. Para salir hay **Cerrar sesión institucional** al pie del menú.
 - "Acceso institucional" en la landing **redirige a login** (monitoreo / campo). No es la puerta de familias.
-- En desarrollo sin códigos configurados el acceso institucional puede quedar abierto; el pie del menú lo dice.
+- En desarrollo sin BD el acceso institucional puede quedar abierto (usuarios demo en memoria); el pie del menú lo dice.
 
 ## Pendiente de decisión
 

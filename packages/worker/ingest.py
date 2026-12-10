@@ -312,6 +312,17 @@ def ingest_ungrd() -> dict:
 
 
 # --------------------------------------------------------------------------- CLI
+def _avisar(fallos: list[str]) -> None:
+    """Alertas de lluvia ya en la BD -> la web envía los avisos push por zona (#68). Apagado sin PUSH_DESPACHO_*."""
+    from avisos import despachar  # import tardío: sin --bd no hace falta
+    try:
+        r = despachar()
+        if r is not None:
+            print(f"push: {r}")
+    except Exception as e:  # noqa: BLE001 — la lluvia ya quedó guardada; el despacho se reintenta en la próxima corrida
+        fallos.append(f"push: {e}")
+
+
 def correr(fuente: str, out: Path, horas: int, zonas: Path, bd: bool = False) -> list[str]:
     fallos = []
     if fuente in ("lluvia", "all"):
@@ -341,6 +352,8 @@ def correr(fuente: str, out: Path, horas: int, zonas: Path, bd: bool = False) ->
                 fallos += fb
                 if n in resumen:
                     print(f"bd {n}: {resumen[n]}")
+                if n == "lluvia" and "lluvia" in resumen:
+                    _avisar(fallos)
         except Exception as e:  # noqa: BLE001
             fallos.append(f"bd: {e}")
     for f in fallos:

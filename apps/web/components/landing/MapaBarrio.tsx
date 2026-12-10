@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useMemo } from "react";
-import { MapContainer, Marker, TileLayer, useMap, useMapEvents } from "react-leaflet";
+import { MapContainer, Marker, useMap, useMapEvents } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import type { CentroBarrio } from "@/lib/landingStats";
+import { BaseTileLayer } from "../BaseTileLayer";
 
 export interface PuntoMapa {
   lat: number;
@@ -39,7 +40,7 @@ function Volar({ destino }: { destino: (PuntoMapa & { n: number }) | null }) {
   return null;
 }
 
-/** Mapa de calles normal (OpenStreetMap) para elegir dónde vives. No dibuja zonas ni predios. */
+/** Mapa de calles normal (la misma base de la app: Google Maps u OSM) para elegir dónde vives. No dibuja zonas ni predios. */
 export function MapaBarrio({
   centros,
   punto,
@@ -63,11 +64,7 @@ export function MapaBarrio({
       scrollWheelZoom={false}
       attributionControl
     >
-      <TileLayer
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-        className="mapa-teselas"
-      />
+      <BaseTileLayer />
       <AlTocar onPunto={onPunto} />
       <Volar destino={destino} />
       {punto && (

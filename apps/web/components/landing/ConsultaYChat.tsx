@@ -15,6 +15,11 @@ import { EVENTO_ELEGIR_ZONA } from "@/lib/mapa3d/datos";
 import type { PlanZona } from "@/lib/types";
 import { SelectorMapaBarrio } from "./SelectorMapaBarrio";
 
+function lugarDeZona(id: string, barrios: { barrio: string; id_zona: string }[]): string {
+  const nombres = barrios.filter((b) => b.id_zona === id).map((b) => b.barrio);
+  return nombres.length ? `Zona de ${nombres.join(", ")}` : "Tu zona";
+}
+
 /**
  * Consulta ciudadana (#87 / #101).
  * Ley 1581: la cédula se valida por hash sin mostrarse ni guardarse en claro; el resultado solo muestra agregados de la zona.
@@ -63,17 +68,20 @@ export function ConsultaYChat({
       const id = (e as CustomEvent<string>).detail;
       const plan = planPorZona.get(id);
       if (!plan) return;
-      const nombres = barrios.filter((b) => b.id_zona === id).map((b) => b.barrio);
       setError("");
       desplazar.current = "hero";
-      setResultado({
-        lugar: nombres.length ? `Zona de ${nombres.join(", ")}` : "Tu zona",
-        plan,
-        vinculo: "mapa",
-      });
+      setResultado({ lugar: lugarDeZona(id, barrios), plan, vinculo: "mapa" });
     };
     window.addEventListener(EVENTO_ELEGIR_ZONA, alElegir);
     return () => window.removeEventListener(EVENTO_ELEGIR_ZONA, alElegir);
+  }, [planPorZona, barrios]);
+
+  // Enlace de un aviso push (/?zona=ZI-05#consulta): abre directo el resultado de esa zona.
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("zona");
+    const plan = id ? planPorZona.get(id) : undefined;
+    if (!plan) return;
+    setResultado({ lugar: lugarDeZona(plan.id_zona, barrios), plan, vinculo: "mapa" });
   }, [planPorZona, barrios]);
 
   function volverAlMapa() {
@@ -282,7 +290,7 @@ export function ConsultaYChat({
                   </Link>
                 </Button>
                 <Button asChild variant="outline">
-                  <a href="/app?vista=mapa">
+                  <a href="#inicio">
                     <Icon name="map" size={18} />
                     Ver el mapa de zonas
                   </a>

@@ -3,8 +3,9 @@
 **Epic:** [#86](https://github.com/Jgmaza/territorio-previene/issues/86) · **Issue:** [#87](https://github.com/Jgmaza/territorio-previene/issues/87) · Código: `apps/web/components/LandingCiudadana.tsx`, `apps/web/lib/landingStats.ts`, `GET /api/landing`
 
 Primera pantalla de la PWA. La ciudadanía **se queda aquí** y consulta por **cédula del dueño del inmueble**
-(sin crear usuario). Solo **monitoreo (riesgo)** y **funcionario (campo)** pasan al lado con **auth / usuarios**:
-el CTA **Acceso institucional** redirige a login (no un selector de tres roles como puerta principal). Ver epic #86.
+(sin crear usuario). Solo **monitoreo (riesgo)** y **funcionario (campo)** pasan a `/app` con **un solo login**
+institucional (#112): el código decide el rol. CTA primario = **Consultar mi barrio** (`#consulta`); 
+**Acceso institucional** → `/app`. No hay selector de tres tarjetas de login.
 
 ## Wireframe
 

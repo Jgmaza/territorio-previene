@@ -36,6 +36,7 @@ Risk engine ──► model_run + riesgo_* + plan_zonas (referencia)
 | Un “run” activo | `model_run.is_current = true` alimenta mapa y LLM |
 | Auth L1 limitada | Identidad ciudadana = **cédula** (solo hash en BD); roles institucionales = enum + vínculo |
 | Push L2 | Dispositivos que “contactaron” una cédula reciben push si esa cédula/inmueble/zona está en riesgo |
+| Push por zona (MVP, #68) | Sin cédula: el navegador se suscribe a una zona (`push_suscripcion`) y recibe las alertas de lluvia de esa zona. Ver [`PUSH.md`](PUSH.md) |
 | Privacidad (Ley 1581) | No guardar cédula en claro; no PII de hogares en vistas familias; visitas sin nombres |
 | Geometría L1 | `geojson jsonb`; PostGIS después |
 

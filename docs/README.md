@@ -39,6 +39,7 @@ Fuentes binarias (referencia): `.docx` y `.pdf` en esta carpeta.
 | [`APIS_CIENCIA_DATOS.md`](APIS_CIENCIA_DATOS.md) | **Tabla de APIs + links** para worker / data science |
 | [`SCHEMA_BD.md`](SCHEMA_BD.md) | Modelado BD: mapa + score + ingest → QVAC (`db/schema.sql`) |
 | [`FUNCIONALIDADES_POR_ROL.md`](FUNCIONALIDADES_POR_ROL.md) | Qué puede hacer / ver cada rol (desbloquea UI, QVAC, push) |
+| [`PUSH.md`](PUSH.md) | Avisos push de lluvia por zona: flujo, límites, activación y API (#68) |
 | [`INVESTIGACION_DATOS.md`](INVESTIGACION_DATOS.md) | Investigación de datos |
 | [`VALIDACION_GESTORES.md`](VALIDACION_GESTORES.md) | Hallazgos con gestores |
 | [`INFORME_DATOS_WORKER.md`](INFORME_DATOS_WORKER.md) | Qué consulta el worker ahora (cierre #29) |

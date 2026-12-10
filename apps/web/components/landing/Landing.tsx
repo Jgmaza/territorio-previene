@@ -52,7 +52,7 @@ function Encabezado() {
             <a href="/app">Acceso institucional</a>
           </Button>
           <Button asChild size="sm">
-            <a href="/app">Abrir la app</a>
+            <a href="#consulta">Consultar mi barrio</a>
           </Button>
         </div>
       </div>
@@ -290,17 +290,17 @@ const PERFILES = [
   {
     id: "campo" as const,
     href: "/app",
-    cta: "Entrar a Campo",
+    cta: "Acceso institucional",
     icono: "engineering",
-    acceso: "Con código",
+    acceso: "Con cuenta",
     texto: "Visitas por prioridad y checklist sin señal.",
   },
   {
     id: "monitoreo" as const,
     href: "/app",
-    cta: "Entrar a Monitoreo",
+    cta: "Acceso institucional",
     icono: "monitoring",
-    acceso: "Con código",
+    acceso: "Con cuenta",
     texto: "Plan, costos y alertas por zona.",
   },
 ];
@@ -310,7 +310,7 @@ function ParaQuien() {
     <Seccion id="para-quien" titulo="Una sola herramienta. Cada quien ve lo que le toca." tituloId="quien-titulo">
       <ul className="grid gap-3 sm:grid-cols-3">
         {PERFILES.map((p, i) => {
-          // La tarjeta de familias va en negro: es la entrada pública y la única sin código.
+          // La tarjeta de familias va en negro: es la entrada pública y la única sin cuenta.
           const destacada = i === 0;
           return (
             <li key={p.id} className="flex">
@@ -342,13 +342,17 @@ function ParaQuien() {
                 <span className={`mt-2 text-sm leading-relaxed ${destacada ? "text-white/75" : "text-body"}`}>
                   {p.texto}
                 </span>
+                {/* La flecha va pegada a la última palabra para que nunca quede sola en otra línea. */}
                 <span className="mt-auto pt-6 text-sm font-semibold">
-                  {p.cta}
-                  <Icon
-                    name="arrow_forward"
-                    size={18}
-                    className="ml-1 align-[-4px] transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"
-                  />
+                  {p.cta.split(" ").slice(0, -1).join(" ")}{" "}
+                  <span className="whitespace-nowrap">
+                    {p.cta.split(" ").at(-1)}
+                    <Icon
+                      name="arrow_forward"
+                      size={18}
+                      className="ml-1 inline-block align-[-4px] transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"
+                    />
+                  </span>
                 </span>
               </a>
             </li>
