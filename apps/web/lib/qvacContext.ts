@@ -20,6 +20,20 @@ export interface Datos {
   ungrd: Record<string, any> | null; // eslint-disable-line @typescript-eslint/no-explicit-any
   /** prompts/canales_verificados.json */
   canales: Record<string, any> | null; // eslint-disable-line @typescript-eslint/no-explicit-any
+  /** incidente_potencial vigentes (solo desde la BD; con archivos queda vacío) */
+  incidentes?: Incidente[];
+  /** de dónde salieron los datos */
+  origen?: "bd" | "archivos";
+}
+
+export interface Incidente {
+  tipo: string;
+  severidad: string | null;
+  id_zona: string | null;
+  amenaza_reto: string | null;
+  titulo: string;
+  fuente: string;
+  iniciado_en: string;
 }
 
 export interface Peticion {
@@ -60,7 +74,7 @@ export function limpiarVisita(raw: unknown): Visita | null {
   return { estado, checklist, notas };
 }
 
-function senalLluvia(d: Datos, idZona: string) {
+export function senalLluvia(d: Datos, idZona: string) {
   const l = d.lluviaZonas;
   const z = l?.zonas?.find((x: Row) => x.id_zona === idZona);
   if (!l || !z) return null;
@@ -70,6 +84,14 @@ function senalLluvia(d: Datos, idZona: string) {
     retraso_horas: l.retraso_horas, tiempo_real: l.tiempo_real, generado_en: l.generado_en,
     nota: l.nota,
   };
+}
+
+/** Señales vigentes del worker para una zona. Sin PII: título, severidad y fecha. */
+export function incidentesZona(d: Datos, idZona: string, desde?: string, max = 8) {
+  return (d.incidentes ?? [])
+    .filter((i) => i.id_zona === idZona && (!desde || i.iniciado_en >= desde))
+    .slice(0, max)
+    .map((i) => ({ tipo: i.tipo, severidad: i.severidad, titulo: i.titulo, iniciado_en: i.iniciado_en, fuente: i.fuente }));
 }
 
 function historicoUngrd(d: Datos, tipo: string) {
@@ -83,7 +105,7 @@ function historicoUngrd(d: Datos, tipo: string) {
   };
 }
 
-function resumenPlan(p: Row, conCostos: boolean) {
+export function resumenPlan(p: Row, conCostos: boolean) {
   const base = {
     id_zona: p.id_zona, tipo_amenaza: p.tipo_amenaza, medida: p.medida, orden: n(p.orden),
     n_inmuebles: n(p.n_inmuebles), n_personas: n(p.n_personas),
@@ -115,7 +137,7 @@ function resumenPlan(p: Row, conCostos: boolean) {
   };
 }
 
-function ficha(i: Row) {
+export function ficha(i: Row) {
   return {
     id_inmueble: i.id_inmueble, barrio: i.barrio, localidad: i.localidad, tipo_amenaza: i.tipo_amenaza,
     puntaje: n(i.puntaje), nivel: i.nivel, rank: n(i.rank), factores_top: i.factores_top,
@@ -147,6 +169,7 @@ export function construirContexto(actor: QvacActor, d: Datos, req: Peticion): Re
 
   const fuentes = {
     model_version: d.meta?.model_version ?? null,
+    origen: d.origen ?? "archivos",
     lluvia: d.lluviaZonas ? { generado_en: d.lluviaZonas.generado_en, retraso_horas: d.lluviaZonas.retraso_horas,
                               tiempo_real: d.lluviaZonas.tiempo_real } : null,
     ungrd: d.ungrd ? { generado_en: d.ungrd.generado_en } : null,
@@ -165,7 +188,7 @@ export function construirContexto(actor: QvacActor, d: Datos, req: Peticion): Re
       context: {
         actor, modelo: d.meta?.model_version, zona: resumenPlan(plan, true), criticos_top: criticos,
         global: d.meta?.indicadores ?? null,
-        senales: { lluvia: senalLluvia(d, plan.id_zona), historico_ungrd: historicoUngrd(d, plan.tipo_amenaza) },
+        senales: { lluvia: senalLluvia(d, plan.id_zona), incidentes: incidentesZona(d, plan.id_zona), historico_ungrd: historicoUngrd(d, plan.tipo_amenaza) },
       },
     };
   }
@@ -177,7 +200,7 @@ export function construirContexto(actor: QvacActor, d: Datos, req: Peticion): Re
       context: {
         actor, modelo: d.meta?.model_version, zona: resumenPlan(plan, false),
         inmueble: inm ? ficha(inm) : null, visita: limpiarVisita(req.visita),
-        senales: { lluvia: senalLluvia(d, plan.id_zona) },
+        senales: { lluvia: senalLluvia(d, plan.id_zona), incidentes: incidentesZona(d, plan.id_zona) },
       },
     };
   }
@@ -196,7 +219,7 @@ export function construirContexto(actor: QvacActor, d: Datos, req: Peticion): Re
     context: {
       actor, zona: { id_zona: plan.id_zona, tipo_amenaza: plan.tipo_amenaza, barrios, riesgo_zona: riesgoZona(plan),
                      medida_plan: plan.medida },
-      senales: { lluvia: senalLluvia(d, plan.id_zona) },
+      senales: { lluvia: senalLluvia(d, plan.id_zona), incidentes: incidentesZona(d, plan.id_zona) },
       canales_verificados: canales,
       canales_nota: canales.length
         ? "Solo estos canales están verificados. No agregues otros ni números que no estén aquí."

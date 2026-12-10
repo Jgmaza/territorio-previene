@@ -8,6 +8,7 @@ import { checklistPara, visitaParaQvac, type VisitaLocal } from "@/lib/visitas";
 import type { FiltroCampo } from "@/lib/campoFiltros";
 import { VisitaCampo } from "./VisitaCampo";
 import { ColaVisitas } from "./ColaVisitas";
+import { descargarPdf } from "@/lib/descargarPdf";
 
 export function RiskPanel({
   role,
@@ -35,6 +36,23 @@ export function RiskPanel({
 
   const plan = selection?.plan;
   const inm = selection?.inmueble;
+
+  async function bajarPdf() {
+    if (!selection) return;
+    setError("");
+    // Plantilla con datos del modelo: no pasa por QVAC. Ciudadanía: ficha de familia (solo agregados de la zona).
+    const tipo = role === "ciudadania" ? "familia" : inm && def.canSeeInmuebles ? "inmueble" : "zona";
+    try {
+      await descargarPdf({
+        tipo, actor: def.qvacActor, id_zona: selection.id_zona,
+        id_inmueble: tipo === "inmueble" ? inm?.id_inmueble : undefined,
+        visita: tipo === "inmueble" && role === "campo" && inm && visita
+          ? visitaParaQvac(visita, checklistPara(inm.tipo_amenaza)) : undefined,
+      });
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "No se pudo generar el PDF");
+    }
+  }
 
   async function askQvac() {
     if (!selection) return;
@@ -183,6 +201,15 @@ export function RiskPanel({
         className="rounded-lg bg-teal-800 px-3 py-2.5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:bg-stone-300"
       >
         {loading ? "Consultando QVAC…" : def.qvacCta}
+      </button>
+
+      <button
+        type="button"
+        disabled={!selection}
+        onClick={bajarPdf}
+        className="rounded-lg border border-teal-800 px-3 py-2 text-sm font-semibold text-teal-800 disabled:cursor-not-allowed disabled:border-stone-300 disabled:text-stone-400"
+      >
+        Descargar PDF
       </button>
 
       {error && <p className="text-sm text-red-700">{error}</p>}

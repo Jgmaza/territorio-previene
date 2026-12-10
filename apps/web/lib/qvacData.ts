@@ -3,6 +3,8 @@ import { readFile } from "fs/promises";
 import path from "path";
 import Papa from "papaparse";
 import type { Datos, Row } from "./qvacContext";
+import { getDb } from "./db";
+import { cargarDatosBD } from "./qvacDb";
 
 const WEB = process.cwd(); // apps/web en `next dev` / `next start`
 const REPO = path.join(WEB, "..", "..");
@@ -29,8 +31,27 @@ async function json(p: string) {
   }
 }
 
+/**
+ * Supabase primero (si está configurado y responde); si no, los archivos del repo. Así la demo no se cae
+ * si la BD no está lista o se cae la red. El motivo del respaldo se anota en consola, sin secretos.
+ */
 export async function cargarDatos(): Promise<Datos> {
   if (cache && Date.now() - cache.en < TTL_MS) return cache.datos;
+  const db = getDb();
+  if (db) {
+    try {
+      const canales = await json(path.join(REPO, "prompts", "canales_verificados.json"));
+      const datos = await cargarDatosBD(db, canales);
+      cache = { en: Date.now(), datos };
+      return datos;
+    } catch (e) {
+      console.warn(`[qvac] BD no disponible, uso archivos: ${(e as Error).message}`);
+    }
+  }
+  return cargarArchivos();
+}
+
+async function cargarArchivos(): Promise<Datos> {
   const [planes, inmuebles, meta, lluviaZonas, ungrd, canales] = await Promise.all([
     texto(path.join(WEB, "public", "data", "plan_zonas.csv")).then(csv),
     texto(path.join(WEB, "public", "data", "riesgo_inmuebles.csv")).then(csv),
@@ -39,7 +60,7 @@ export async function cargarDatos(): Promise<Datos> {
     json(path.join(REPO, "data", "raw", "ingest", "ungrd_atlantico.json")),
     json(path.join(REPO, "prompts", "canales_verificados.json")),
   ]);
-  const datos = { planes, inmuebles, meta, lluviaZonas, ungrd, canales };
+  const datos: Datos = { planes, inmuebles, meta, lluviaZonas, ungrd, canales, incidentes: [], origen: "archivos" };
   cache = { en: Date.now(), datos };
   return datos;
 }
