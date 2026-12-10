@@ -35,10 +35,10 @@ Un solo worker basta para el MVP. Con varios habría que pasar la cola a Postgre
 
 | Capa | Quién la produce | Qué contiene | Dónde se usa |
 |---|---|---|---|
-| **Base** | Determinista: `ponderado-v1` + reglas (`plan.py`) | medida, puntaje esperado, `por_que`, acciones con origen (`modelo`/`regla`), costo unitario de referencia | API, tools de QVAC, **PDF** (el LLM no interviene) |
-| **Narrativa** | QVAC Fabric, opcional | 3–5 frases en lenguaje llano que explican el plan | pantalla del funcionario |
+| **Base** | Determinista: `ponderado-v1` + reglas (`plan.py`) | medida, puntaje esperado, `por_que`, `perfil` del inmueble, acciones con origen (`modelo`/`regla`), costo unitario de referencia | API, tools de QVAC y tabla de acciones del **PDF** |
+| **Narrativa** | QVAC Fabric, opcional | 4–6 frases dirigidas a la familia que explican el plan citando rasgos de ESTA vivienda | texto del plan en el **reporte de riesgo (PDF)** y en la tarjeta del panel |
 
-El LLM **explica, no decide**: recibe el plan base y no puede cambiar la medida ni agregar acciones. Su texto solo se guarda si no contiene ninguna cifra, costo, enlace o teléfono que no esté en la base (`narrativa_valida`); si no, queda la plantilla determinista y se anota `narrativa_descartada`. No se guarda una respuesta cortada por `max_tokens`.
+El LLM **explica, no decide**: recibe el plan base y no puede cambiar la medida ni agregar acciones. Su texto solo se guarda si (a) no contiene ninguna cifra, costo, enlace o teléfono que no esté en la base y (b) cita al menos dos rasgos propios del caso (material, estado, distancia al cauce, pendiente, barrio, vulnerables…), para que no sea un texto genérico (`narrativa_valida`); si no, queda la plantilla determinista y se anota `narrativa_descartada` (`cifras_no_verificadas:…` o `generica`). No se guarda una respuesta cortada por `max_tokens`.
 
 ### Reglas de acciones (referencia, a validar con gestores)
 

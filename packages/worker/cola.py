@@ -61,7 +61,7 @@ class Cola:
             elif f["huella"] != h:
                 self.db.execute(
                     "UPDATE tarea SET payload=?,huella=?,prioridad=?,estado='pendiente',intentos=0,disponible_en=0,"
-                    "arriendo_hasta=NULL,ultimo_error=NULL,actualizada_en=? WHERE id=?", (cuerpo, h, prioridad, ahora, f["id"]))
+                    "arriendo_hasta=NULL,ultimo_error=NULL,resultado=NULL,actualizada_en=? WHERE id=?", (cuerpo, h, prioridad, ahora, f["id"]))
                 r = "cambiada"
             else:
                 if f["estado"] == "pendiente":  # misma tarea: solo puede subir de prioridad

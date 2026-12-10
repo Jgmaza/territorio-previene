@@ -16,16 +16,20 @@ from cola import Cola  # noqa: E402
 class FabricFalso(BaseHTTPRequestHandler):
     modo = "bien"
     llamadas: list = []
+    ultimo: dict = {}
 
     def do_POST(self):
         n = int(self.headers.get("Content-Length") or 0)
         cuerpo = json.loads(self.rfile.read(n))
         plan = json.loads(cuerpo["messages"][1]["content"])
         FabricFalso.llamadas.append(plan["id_inmueble"])
+        FabricFalso.ultimo = plan
         if FabricFalso.modo == "503":
             self.send_response(503); self.end_headers(); return
-        texto = (f"El inmueble de {plan['barrio']} tiene nivel {plan['nivel']} con {plan['puntaje']} puntos y la medida es "
-                 f"{plan['medida']}. Se espera bajar a {plan['puntaje_despues']} puntos tras aplicarla.")
+        texto = (f"Su vivienda de {plan['perfil']['material'].lower()} en el barrio {plan['barrio']} tiene nivel {plan['nivel']} con "
+                 f"{plan['puntaje']} puntos y la medida es {plan['medida']}. Se espera bajar a {plan['puntaje_despues']} puntos tras aplicarla.")
+        if FabricFalso.modo == "generica":
+            texto = f"Se recomienda aplicar la medida {plan['medida']} para reducir el riesgo; se espera bajar a {plan['puntaje_despues']} puntos."
         if FabricFalso.modo == "inventa":
             texto += " Costará 999 millones."
         body = {"model": "qwen4-mtp", "choices": [{"finish_reason": "length" if FabricFalso.modo == "corta" else "stop",
@@ -98,6 +102,17 @@ class Pruebas(unittest.TestCase):
         self.assertNotIn("999", p["narrativa"])
         self.assertEqual(self.cola.resumen()["pendiente"], 3, "se reintentará más tarde")
         self.assertEqual(self.planes()["total"], 5, "el plan base de todos sigue disponible")
+
+    def test_texto_generico_se_descarta(self):
+        FabricFalso.modo = "generica"
+        self.correr()
+        p = self.planes()["planes"]["INM-00001"]
+        self.assertEqual((p["narrativa_origen"], p["narrativa_descartada"]), ("plantilla", "generica"))
+
+    def test_el_llm_recibe_el_perfil_de_cada_caso(self):
+        self.correr()
+        self.assertIn("perfil", FabricFalso.ultimo)
+        self.assertEqual(FabricFalso.ultimo["perfil"]["material"], "Madera")
 
     def test_fabric_caido_no_pierde_planes_base(self):
         FabricFalso.modo = "503"

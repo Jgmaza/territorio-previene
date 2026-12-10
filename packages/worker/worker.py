@@ -67,7 +67,8 @@ def encolar_planes(cola: Cola, ins: dict, lluvia: dict[str, str], ahora: float |
                   "estado_estructural", "tiene_alcantarillado", "tiene_muro_contencion", "menores_5", "adultos_mayores",
                   "personas_discapacidad", "material_faltante", "estado_estructural_faltante", "nunca_visitado", "nueva_sin_visita")
     campos_r = ("id_inmueble", "id_zona", "barrio", "tipo_amenaza", "puntaje", "nivel", "rank", "medida", "puntaje_despues",
-                "nivel_despues", "factores_top", "menores_5", "adultos_mayores", "personas_discapacidad", "model_version")
+                "nivel_despues", "factores_top", "menores_5", "adultos_mayores", "personas_discapacidad", "num_personas", "num_hogares",
+                "model_version")
     cuenta = {"nueva": 0, "cambiada": 0, "igual": 0, "en_proceso": 0, "sin_datos": 0}
     for r in ins["riesgo"]:
         inm = ins["inmuebles"].get(r["id_inmueble"])
