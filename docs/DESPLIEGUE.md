@@ -72,6 +72,8 @@ No mergear a `main` sin revisión explícita del equipo.
 
 **Si no tenías el túnel configurado:** José arranca Fabric + `cloudflared` y reparte la URL `*.trycloudflare.com` → ponerla en `QVAC_API_URL_FALLBACK` (Vercel + `.env.local`). Pasos: [`ops/qvac-fabric/TUNNEL.md`](../ops/qvac-fabric/TUNNEL.md). Topología/reintentos: [`QVAC_TOPOLOGY.md`](QVAC_TOPOLOGY.md). Owner smoke: **#91** (@danelmott).
 
+**VPS gratis (mientras):** Oracle Always Free Ampere A1 (2 OCPU / 12 GB) con el mismo Fabric 0.6B y URL fija → [`ops/qvac-fabric/ORACLE_A1.md`](../ops/qvac-fabric/ORACLE_A1.md). Preferible como `QVAC_API_URL_FALLBACK` estable; el túnel Mac queda de emergencia / demo en sala.
+
 | Variable | Valor demo |
 |----------|------------|
 | `QVAC_API_URL` | Endpoint evento `64.226.114.64` |

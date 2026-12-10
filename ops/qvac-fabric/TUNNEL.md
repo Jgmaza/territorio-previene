@@ -11,6 +11,8 @@
 
 Cumple forma **1** del reto (Fabric en hardware que controlamos). Detalle de reintentos: [`docs/QVAC_TOPOLOGY.md`](../../docs/QVAC_TOPOLOGY.md) · issue **#91**.
 
+Para **URL fija $0** (sin depender de la Mac): Oracle Always Free A1 → [`ORACLE_A1.md`](./ORACLE_A1.md).
+
 ## Si el equipo aún no tenía el túnel (checklist)
 
 1. José (o quien tenga la Mac): en `ops/qvac-fabric/`

@@ -45,6 +45,8 @@ P2P / túnel (p. ej. Holesail) = cómo **publicar** la opción 1 si el teléfono
 
 **Cómo usar el túnel de José si el equipo aún no lo tenía:** guía [`ops/qvac-fabric/TUNNEL.md`](../ops/qvac-fabric/TUNNEL.md) · Fabric local [`QVAC_FABRIC_LOCAL.md`](QVAC_FABRIC_LOCAL.md). La URL `*.trycloudflare.com` **caduca** al reiniciar `cloudflared`; José regenera y actualiza `QVAC_API_URL_FALLBACK` en Vercel + avisa en #91.
 
+**Alternativa $0 con URL fija:** Oracle Always Free A1 → [`ops/qvac-fabric/ORACLE_A1.md`](../ops/qvac-fabric/ORACLE_A1.md) (mismo `QVAC_API_URL_FALLBACK`, sin depender de que la Mac esté despierta).
+
 ### Diagnóstico 503 / degradación (2026-12-10)
 
 Sonda al endpoint del evento:

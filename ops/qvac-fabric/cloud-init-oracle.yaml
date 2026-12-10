@@ -1,0 +1,64 @@
+#cloud-config
+# Pegar en Create Instance → Advanced → Management → Initialization script (Oracle A1 Ubuntu 22 arm64).
+# Tras el primer boot: ssh ubuntu@IP y correr install-oracle.sh (o esperar ~2–4 min y curl :11435/v1/models).
+
+package_update: true
+packages:
+  - curl
+  - ca-certificates
+  - gnupg
+  - ufw
+  - libatomic1
+  - build-essential
+
+runcmd:
+  - |
+    set -e
+    export DEBIAN_FRONTEND=noninteractive
+    curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
+    apt-get install -y nodejs
+    mkdir -p /opt/qvac-fabric
+    chown ubuntu:ubuntu /opt/qvac-fabric
+    cat >/opt/qvac-fabric/package.json <<'EOF'
+    {"name":"qvac-fabric-oracle","private":true,"dependencies":{"@qvac/cli":"^0.15.0"}}
+    EOF
+    cat >/opt/qvac-fabric/qvac.config.json <<'EOF'
+    {
+      "serve": {
+        "models": {
+          "territorio": {
+            "model": "QWEN3_600M_INST_Q4",
+            "default": true,
+            "preload": true,
+            "config": { "ctx_size": 4096 }
+          }
+        }
+      }
+    }
+    EOF
+    cd /opt/qvac-fabric && sudo -u ubuntu npm install
+    cat >/etc/systemd/system/qvac-fabric.service <<'EOF'
+    [Unit]
+    Description=QVAC Fabric (Territorio Previene)
+    After=network-online.target
+    Wants=network-online.target
+
+    [Service]
+    Type=simple
+    User=ubuntu
+    WorkingDirectory=/opt/qvac-fabric
+    Environment=NODE_ENV=production
+    Environment=PATH=/usr/bin:/bin:/opt/qvac-fabric/node_modules/.bin
+    ExecStart=/opt/qvac-fabric/node_modules/.bin/qvac serve --openai -p 11435 -H 0.0.0.0 --model territorio
+    Restart=always
+    RestartSec=5
+    LimitNOFILE=65535
+
+    [Install]
+    WantedBy=multi-user.target
+    EOF
+    ufw allow OpenSSH
+    ufw allow 11435/tcp
+    ufw --force enable
+    systemctl daemon-reload
+    systemctl enable --now qvac-fabric

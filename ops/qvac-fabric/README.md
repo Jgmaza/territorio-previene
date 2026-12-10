@@ -32,6 +32,10 @@ QVAC_TIMEOUT_MS=60000
 
 Ver [`TUNNEL.md`](./TUNNEL.md). Bench + costeo: [`BENCH.md`](./BENCH.md). Guía larga: [`docs/QVAC_FABRIC_LOCAL.md`](../../docs/QVAC_FABRIC_LOCAL.md).
 
+## VPS gratis (Oracle Always Free A1)
+
+URL fija $0 para fallback: [`ORACLE_A1.md`](./ORACLE_A1.md) · `install-oracle.sh` · `cloud-init-oracle.yaml`.
+
 ## Scripts útiles
 
 ```bash
