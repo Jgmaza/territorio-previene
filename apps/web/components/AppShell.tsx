@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { FeatureCollection } from "geojson";
 import { RiskPanel } from "./RiskPanel";
 import { RoleGate } from "./RoleGate";
+import { LandingCiudadana } from "./LandingCiudadana";
 import { QvacDrawer } from "./QvacDrawer";
 import { L1Shell } from "./L1Shell";
 import { L2AlertasView, L2ColaView, L2ReportesView } from "./L2Views";
@@ -53,6 +54,7 @@ export function AppShell() {
   const [tab, setTab] = useState<NavTab>("mapa");
   const [qvacOpen, setQvacOpen] = useState(false);
   const [hydrated, setHydrated] = useState(false);
+  const [gateAbierto, setGateAbierto] = useState(false);
   const [geojson, setGeojson] = useState<FeatureCollection | null>(null);
   const [inmuebles, setInmuebles] = useState<RiesgoInmueble[]>([]);
   const [planes, setPlanes] = useState<PlanZona[]>([]);
@@ -124,6 +126,7 @@ export function AppShell() {
     setRole(null);
     setSelection(null);
     setQvacOpen(false);
+    setGateAbierto(false);
   }
 
   if (!hydrated) {
@@ -135,7 +138,19 @@ export function AppShell() {
   }
 
   if (!role) {
-    return <RoleGate onSelect={selectRole} />;
+    // Entrada pública = landing ciudadana (#87); el gate institucional se abre desde ella.
+    if (gateAbierto) {
+      return <RoleGate onSelect={selectRole} onVolver={() => setGateAbierto(false)} />;
+    }
+    return (
+      <LandingCiudadana
+        planes={planes}
+        inmuebles={inmuebles}
+        datosListos={ready}
+        onAccesoInstitucional={() => setGateAbierto(true)}
+        onVerMapa={() => selectRole("ciudadania")}
+      />
+    );
   }
 
   if (role === "monitoreo") {

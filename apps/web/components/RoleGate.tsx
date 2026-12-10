@@ -9,7 +9,14 @@ const ROLE_META: Record<AppRole, { tag: string; cta: string }> = {
   ciudadania: { tag: "L3 · Familias (Anónimo)", cta: "Entrar sin registro" },
 };
 
-export function RoleGate({ onSelect }: { onSelect: (role: AppRole) => void }) {
+export function RoleGate({
+  onSelect,
+  onVolver,
+}: {
+  onSelect: (role: AppRole) => void;
+  /** Vuelve a la landing ciudadana (#87). */
+  onVolver?: () => void;
+}) {
   // Monitoreo y campo piden el código institucional (se valida en el servidor, lib/acceso.ts).
   const [abierto, setAbierto] = useState(false);
   const [pidiendo, setPidiendo] = useState<AppRole | null>(null);
@@ -51,6 +58,15 @@ export function RoleGate({ onSelect }: { onSelect: (role: AppRole) => void }) {
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center bg-[#F9FAFB] px-4 py-12 text-[#111827]">
       <div className="w-full max-w-4xl">
+        {onVolver && (
+          <button
+            type="button"
+            onClick={onVolver}
+            className="mb-6 text-sm font-medium text-[#374151] underline underline-offset-4 hover:text-[#111827]"
+          >
+            Volver a la consulta ciudadana
+          </button>
+        )}
         <div className="text-center">
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#2563EB]">
             Territorio Previene
