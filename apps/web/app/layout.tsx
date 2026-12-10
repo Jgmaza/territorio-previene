@@ -24,13 +24,13 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Ceiba — Raíz firme para prevenir antes de reconstruir",
+  title: "Ceiba",
   description:
     "Raíz firme para prevenir antes de reconstruir. PWA de prevención del riesgo para Barranquilla con IA local QVAC.",
   manifest: "/manifest.webmanifest",
   icons: {
-    icon: "/brand/ceiba-favicon.png",
-    shortcut: "/brand/ceiba-favicon.png",
+    icon: [{ url: "/brand/ceiba-favicon.png?v=2", type: "image/png", sizes: "64x64" }],
+    shortcut: "/brand/ceiba-favicon.png?v=2",
     apple: "/icons/icon-192.png",
   },
   openGraph: {
