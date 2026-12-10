@@ -1,13 +1,14 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type { FeatureCollection } from "geojson";
 import { RiskPanel } from "./RiskPanel";
 import { RoleGate } from "./RoleGate";
 import { LandingCiudadana } from "./LandingCiudadana";
 import { QvacDrawer } from "./QvacDrawer";
 import { L1Shell } from "./L1Shell";
+import { BotonMenu, DialogoCodigo, NavDrawer, NavLateral } from "./NavPrincipal";
 import { L2AlertasView, L2ColaView, L2ReportesView } from "./L2Views";
 import type { FiltroCampo } from "@/lib/campoFiltros";
 import { getTerritorioDataSource } from "@/lib/dataSource";
@@ -18,6 +19,13 @@ import {
   storeRole,
   type AppRole,
 } from "@/lib/roles";
+import {
+  normalizarSesion,
+  puedeEntrar,
+  SIN_SESION,
+  type Destino,
+  type SesionAcceso,
+} from "@/lib/navegacion";
 import type { PlanZona, RiesgoInmueble, SelectionContext } from "@/lib/types";
 
 const MapView = dynamic(
@@ -49,12 +57,33 @@ const ROLE_TABS: Record<AppRole, { id: NavTab; label: string; alert?: boolean }[
   ciudadania: [{ id: "mapa", label: "Mi zona y canales" }],
 };
 
+/** Qué superficie se ve. "mapa-ciudadano" es el mapa anónimo de zonas al que se llega desde la landing. */
+type Vista = "ciudadano" | "mapa-ciudadano" | "monitoreo" | "campo";
+
+const VISTA_A_ROL: Partial<Record<Vista, AppRole>> = {
+  "mapa-ciudadano": "ciudadania",
+  monitoreo: "monitoreo",
+  campo: "campo",
+};
+
+async function leerSesion(): Promise<SesionAcceso> {
+  try {
+    return normalizarSesion(await fetch("/api/acceso").then((r) => r.json()));
+  } catch {
+    return SIN_SESION;
+  }
+}
+
 export function AppShell() {
-  const [role, setRole] = useState<AppRole | null>(null);
+  // La vista y la sesión institucional van por separado: ir a la consulta ciudadana no cierra la sesión.
+  const [vista, setVista] = useState<Vista>("ciudadano");
+  const [sesion, setSesion] = useState<SesionAcceso>(SIN_SESION);
   const [tab, setTab] = useState<NavTab>("mapa");
   const [qvacOpen, setQvacOpen] = useState(false);
   const [hydrated, setHydrated] = useState(false);
   const [gateAbierto, setGateAbierto] = useState(false);
+  const [menuAbierto, setMenuAbierto] = useState(false);
+  const [pidiendoCodigo, setPidiendoCodigo] = useState<"monitoreo" | "campo" | null>(null);
   const [geojson, setGeojson] = useState<FeatureCollection | null>(null);
   const [inmuebles, setInmuebles] = useState<RiesgoInmueble[]>([]);
   const [planes, setPlanes] = useState<PlanZona[]>([]);
@@ -64,23 +93,18 @@ export function AppShell() {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    const stored = loadStoredRole();
-    if (stored === "monitoreo" || stored === "campo") {
-      // El rol guardado en el navegador no es una credencial: se confirma con la sesión del servidor.
-      fetch("/api/acceso")
-        .then((r) => r.json())
-        .then((s: { rol: string | null }) => {
-          const ok = s.rol === "monitoreo" || (stored === "campo" && s.rol === "campo");
-          if (!ok) clearStoredRole();
-          setRole(ok ? stored : null);
-          if (ok && stored === "campo") setTab("cola");
-        })
-        .catch(() => { clearStoredRole(); setRole(null); })
-        .finally(() => setHydrated(true));
-      return;
-    }
-    setRole(stored);
-    setHydrated(true);
+    (async () => {
+      // La vista guardada en el navegador no es una credencial: se confirma con la sesión del servidor.
+      const s = await leerSesion();
+      const guardada = loadStoredRole();
+      setSesion(s);
+      if (guardada === "ciudadania") setVista("mapa-ciudadano");
+      else if (guardada && puedeEntrar(guardada, s)) {
+        setVista(guardada);
+        if (guardada === "campo") setTab("cola");
+      } else clearStoredRole();
+      setHydrated(true);
+    })();
   }, []);
 
   useEffect(() => {
@@ -112,21 +136,64 @@ export function AppShell() {
 
   const criticos = inmuebles.filter((i) => i.nivel === "critico").length;
 
-  function selectRole(next: AppRole) {
-    storeRole(next);
-    setRole(next);
+  function abrirVista(next: Vista) {
+    const rol = VISTA_A_ROL[next];
+    if (rol) storeRole(rol);
+    else clearStoredRole();
+    setVista(next);
+    setGateAbierto(false);
     setSelection(null);
     setQvacOpen(false);
     setTab(next === "campo" ? "cola" : "mapa");
   }
 
-  function exitRole() {
-    clearStoredRole();
+  /** Tras validar el código en el servidor: relee la sesión (cookie nueva) y entra. */
+  async function entrarValidado(destino: "monitoreo" | "campo") {
+    const s = await leerSesion();
+    setSesion(s);
+    setPidiendoCodigo(null);
+    if (puedeEntrar(destino, s)) abrirVista(destino);
+  }
+
+  function irA(destino: Destino) {
+    if (destino === "ciudadano") return abrirVista("ciudadano");
+    if (puedeEntrar(destino, sesion)) return abrirVista(destino);
+    setPidiendoCodigo(destino);
+  }
+
+  function cerrarSesion() {
     fetch("/api/acceso", { method: "DELETE" }).catch(() => {});
-    setRole(null);
-    setSelection(null);
-    setQvacOpen(false);
-    setGateAbierto(false);
+    setSesion((s) => ({ ...s, rol: null }));
+    if (vista === "monitoreo" || vista === "campo") abrirVista("ciudadano");
+  }
+
+  const abrirMenu = useCallback(() => setMenuAbierto(true), []);
+  const cerrarMenu = useCallback(() => setMenuAbierto(false), []);
+  const cancelarCodigo = useCallback(() => setPidiendoCodigo(null), []);
+  const destinoActual: Destino = vista === "monitoreo" || vista === "campo" ? vista : "ciudadano";
+
+  function envolver(superficie: React.ReactNode) {
+    return (
+      <div className="flex h-dvh overflow-hidden bg-white">
+        <NavLateral actual={destinoActual} sesion={sesion} onIr={irA} onCerrarSesion={cerrarSesion} />
+        <div className="min-w-0 flex-1 overflow-y-auto">{superficie}</div>
+        <NavDrawer
+          abierto={menuAbierto}
+          onCerrar={cerrarMenu}
+          actual={destinoActual}
+          sesion={sesion}
+          onIr={irA}
+          onCerrarSesion={cerrarSesion}
+        />
+        {pidiendoCodigo && (
+          <DialogoCodigo
+            destino={pidiendoCodigo}
+            onValidado={() => entrarValidado(pidiendoCodigo)}
+            onCancelar={cancelarCodigo}
+          />
+        )}
+      </div>
+    );
   }
 
   if (!hydrated) {
@@ -137,40 +204,43 @@ export function AppShell() {
     );
   }
 
-  if (!role) {
-    // Entrada pública = landing ciudadana (#87); el gate institucional se abre desde ella.
+  if (vista === "ciudadano") {
+    // Entrada pública = landing ciudadana (#87); "Acceso institucional" abre el selector con código.
     if (gateAbierto) {
-      return <RoleGate onSelect={selectRole} onVolver={() => setGateAbierto(false)} />;
+      return envolver(
+        <RoleGate
+          onSelect={(r) => (r === "ciudadania" ? abrirVista("mapa-ciudadano") : entrarValidado(r))}
+          onVolver={() => setGateAbierto(false)}
+        />,
+      );
     }
-    return (
+    return envolver(
       <LandingCiudadana
         planes={planes}
         inmuebles={inmuebles}
         datosListos={ready}
         onAccesoInstitucional={() => setGateAbierto(true)}
-        onVerMapa={() => selectRole("ciudadania")}
-      />
+        onVerMapa={() => abrirVista("mapa-ciudadano")}
+        onAbrirMenu={abrirMenu}
+      />,
     );
   }
 
-  if (role === "monitoreo") {
-    return (
-      <L1Shell
-        geojson={geojson}
-        inmuebles={inmuebles}
-        planes={planes}
-        onCambiarRol={exitRole}
-      />
+  if (vista === "monitoreo") {
+    return envolver(
+      <L1Shell geojson={geojson} inmuebles={inmuebles} planes={planes} onAbrirMenu={abrirMenu} />,
     );
   }
 
+  const role: AppRole = vista === "campo" ? "campo" : "ciudadania";
   const def = ROLES[role];
   const tabs = ROLE_TABS[role];
 
-  return (
+  return envolver(
     <div className="flex h-dvh flex-col bg-white text-[#111827]">
       <header className="flex min-h-[68px] flex-wrap items-center justify-between gap-3 border-b border-[#E5E7EB] bg-white px-5 py-2.5">
         <div className="flex items-center gap-5">
+          <BotonMenu onClick={abrirMenu} />
           <div>
             <p className="text-sm font-bold tracking-tight text-[#111827]">Territorio Previene</p>
             <p className="text-[11px] text-[#6B7280]">{def.who}</p>
@@ -178,7 +248,7 @@ export function AppShell() {
 
           <div className="hidden h-6 w-px bg-[#E5E7EB] sm:block" />
 
-          <nav className="flex items-center gap-4" aria-label="Navegación principal">
+          <nav className="flex items-center gap-4" aria-label="Secciones">
             {tabs.map((t) => {
               const active = tab === t.id;
               return (
@@ -212,13 +282,6 @@ export function AppShell() {
               : "Cargando…"}
           </div>
 
-          <button
-            type="button"
-            onClick={exitRole}
-            className="rounded-md border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-xs font-medium text-[#374151] hover:bg-[#F9FAFB]"
-          >
-            Cambiar rol
-          </button>
 
           <button
             type="button"

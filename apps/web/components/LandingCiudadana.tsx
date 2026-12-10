@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { FamiliasPanel } from "./FamiliasPanel";
 import { QvacDrawer } from "./QvacDrawer";
+import { BotonMenu } from "./NavPrincipal";
 import {
   barriosPorZona,
   cedulaValida,
@@ -322,12 +323,15 @@ export function LandingCiudadana({
   datosListos,
   onAccesoInstitucional,
   onVerMapa,
+  onAbrirMenu,
 }: {
   planes: PlanZona[];
   inmuebles: RiesgoInmueble[];
   datosListos: boolean;
   onAccesoInstitucional: () => void;
   onVerMapa: () => void;
+  /** Abre el drawer de navegación principal en móvil (#88). */
+  onAbrirMenu: () => void;
 }) {
   const [stats, setStats] = useState<StatsLanding | null>(null);
   const [statsError, setStatsError] = useState(false);
@@ -349,12 +353,15 @@ export function LandingCiudadana({
 
   return (
     <div className="min-h-dvh bg-white [font-family:var(--font-inter),system-ui,sans-serif]" style={{ color: C.tinta }}>
-      <header className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-5 lg:px-8">
-        <p className="text-base font-semibold">Territorio Previene</p>
+      <header className="mx-auto flex max-w-6xl items-center justify-between lg:justify-end gap-4 px-5 py-5 lg:px-8">
+        <div className="flex items-center gap-2">
+          <BotonMenu onClick={onAbrirMenu} />
+          <p className="whitespace-nowrap text-base font-semibold lg:hidden">Territorio Previene</p>
+        </div>
         <button
           type="button"
           onClick={onAccesoInstitucional}
-          className="landing-boton rounded-lg border px-3 py-2 text-sm font-medium"
+          className="landing-boton whitespace-nowrap rounded-lg border px-2.5 py-2 text-xs font-medium sm:px-3 sm:text-sm"
           style={{ borderColor: C.linea }}
         >
           Acceso institucional
