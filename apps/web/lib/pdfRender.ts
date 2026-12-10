@@ -59,7 +59,7 @@ export async function renderizarPdf(ficha: Ficha): Promise<Uint8Array> {
 
   nueva();
   page!.drawRectangle({ x: 0, y: H - 70, width: W, height: 70, color: TEAL });
-  texto("TERRITORIO PREVIENE", M, H - 30, 9, b, rgb(0.8, 0.95, 0.92));
+  texto("CEIBA", M, H - 30, 9, b, rgb(0.8, 0.95, 0.92));
   partir(ficha.titulo, b, 17, ANCHO).slice(0, 2).forEach((l, i) => texto(l, M, H - 50 - i * 20, 17, b, rgb(1, 1, 1)));
   y = H - 70 - 20;
   for (const l of partir(ficha.subtitulo, f, 10.5, ANCHO)) { texto(l, M, y, 10.5, f, GRIS); y -= 14; }
