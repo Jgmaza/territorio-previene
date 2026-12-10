@@ -22,6 +22,8 @@ Fuentes binarias (referencia): `.docx` y `.pdf` en esta carpeta.
 | [`PLAN_INTEGRAL.md`](PLAN_INTEGRAL.md) | Plan integral del producto |
 | [`PITCH_PROMESA.md`](PITCH_PROMESA.md) | Promesa del pitch 5 min |
 | [`QVAC_TOPOLOGY.md`](QVAC_TOPOLOGY.md) | Topología QVAC (local / Fabric / P2P) |
+| [`QVAC_FABRIC_LOCAL.md`](QVAC_FABRIC_LOCAL.md) | Montar Fabric en Mac M2 / servidor propio (evitar 503 del evento) |
+| [`DESPLIEGUE.md`](DESPLIEGUE.md) | Release `dev`→`main`, Vercel PWA + Fabric aparte |
 | [`INTEGRACION.md`](INTEGRACION.md) | Documento de integración (entregable ≤3 páginas) |
 
 ## Datos

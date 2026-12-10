@@ -26,6 +26,8 @@ Planes: [`docs/PLANES/`](docs/PLANES/) · Cómo contribuir: [`docs/CONTRIBUTING.
 - Features → branch → **PR a `dev`**
 - Release demo: PR `dev` → `main`
 
+Despliegue (PWA + Fabric propio): [`docs/DESPLIEGUE.md`](docs/DESPLIEGUE.md) · Fabric local: [`docs/QVAC_FABRIC_LOCAL.md`](docs/QVAC_FABRIC_LOCAL.md)
+
 ## Estructura
 
 ```text
