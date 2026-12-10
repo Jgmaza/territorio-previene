@@ -1,7 +1,7 @@
 // Ejecutar: node --test apps/web/tests/acceso.test.mjs   (Node >= 22)
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { codigoValido, crearLimitador, crearToken, leerAcceso, leerToken, puedeActuar, rolDeSesion } from "../lib/acceso.ts";
+import { codigoValido, crearLimitador, crearToken, leerAcceso, leerToken, puedeActuar, resolverRolPorCodigo, rolDeSesion } from "../lib/acceso.ts";
 
 const SEC = "secreto-de-prueba-largo-123";
 const env = { ACCESO_CODIGO_MONITOREO: "mon-1", ACCESO_CODIGO_CAMPO: "campo-1", SESION_SECRETO: SEC, NODE_ENV: "production" };
@@ -36,6 +36,17 @@ test("códigos: correcto, incorrecto, vacío y rol sin código", () => {
   assert.equal(codigoValido(cfg, "campo", ""), false);
   assert.equal(codigoValido(cfg, "campo", 123), false);
   assert.equal(codigoValido(leerAcceso({ ...env, ACCESO_CODIGO_CAMPO: undefined }), "campo", "campo-1"), false);
+});
+
+test("login unificado (#112): el código resuelve el rol sin pedir cuál es", () => {
+  const cfg = leerAcceso(env);
+  assert.equal(resolverRolPorCodigo(cfg, "mon-1"), "monitoreo");
+  assert.equal(resolverRolPorCodigo(cfg, "campo-1"), "campo");
+  assert.equal(resolverRolPorCodigo(cfg, "otro"), null);
+  assert.equal(resolverRolPorCodigo(cfg, ""), null);
+  // Si el mismo string estuviera en ambos, gana monitoreo
+  const mismo = leerAcceso({ ...env, ACCESO_CODIGO_MONITOREO: "x", ACCESO_CODIGO_CAMPO: "x" });
+  assert.equal(resolverRolPorCodigo(mismo, "x"), "monitoreo");
 });
 
 test("modo abierto solo en desarrollo y sin códigos; en producción se niega", () => {

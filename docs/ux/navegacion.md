@@ -35,7 +35,7 @@ En móvil se usa **drawer** y no barra inferior porque Monitoreo ya tiene su pro
 | **Monitoreo** | Agencia de riesgos / admin | **Login / auth usuarios** (código o sesión institucional) | Mapa, plan por zona, alertas, costos, QVAC `prevencion` | — |
 | **Campo** | Funcionario de campo | **Login / auth usuarios** (código de campo o sesión) | Cola de visitas, mapa de campo, reportes, alertas, QVAC `campo` | Costos COP |
 
-**Regla de producto (#86):** al área con auth y usuarios solo entran **funcionarios** y **gestión del riesgo**. Las familias no se registran; consultan por cédula en la landing y el CTA institucional redirige a login.
+**Regla de producto (#86 / #112):** un **solo** login institucional; el **código** decide Monitoreo o Campo. Las familias **no** pasan por `/app` ni por un selector de 3 roles: consultan en la landing (`/#consulta`).
 
 La regla de permisos vive en `puedeEntrar()` y es la misma que aplica el servidor en `/api/*` (`puedeActuar()` en
 `lib/acceso.ts`); un test (`tests/navegacion.test.mjs`) compara las dos para que no se separen.

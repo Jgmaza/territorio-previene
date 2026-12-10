@@ -74,6 +74,17 @@ export function codigoValido(cfg: ConfigAcceso, rol: RolAcceso, codigo: unknown)
   return timingSafeEqual(firma(real, k), firma(codigo, k));
 }
 
+/**
+ * Un solo login institucional (#112): el código decide el rol.
+ * Si el mismo string estuviera configurado en ambos roles, gana monitoreo.
+ */
+export function resolverRolPorCodigo(cfg: ConfigAcceso, codigo: unknown): RolAcceso | null {
+  if (typeof codigo !== "string" || !codigo) return null;
+  if (codigoValido(cfg, "monitoreo", codigo)) return "monitoreo";
+  if (codigoValido(cfg, "campo", codigo)) return "campo";
+  return null;
+}
+
 /** Rol de la sesión actual. En modo abierto (dev sin códigos) equivale a monitoreo: todo permitido. */
 export function rolDeSesion(token: string | undefined, cfg = leerAcceso()): RolAcceso | null {
   if (cfg.abierto) return "monitoreo";

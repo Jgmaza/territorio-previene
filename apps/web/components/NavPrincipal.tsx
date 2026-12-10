@@ -185,17 +185,14 @@ export function BotonMenu({ onClick }: { onClick: () => void }) {
   );
 }
 
-/** Diálogo para entrar a un destino institucional sin sesión. */
+/** Diálogo de login institucional único (#112): el código decide monitoreo | campo. */
 export function DialogoCodigo({
-  destino,
   onValidado,
   onCancelar,
 }: {
-  destino: "monitoreo" | "campo";
-  onValidado: () => void;
+  onValidado: (rol: "monitoreo" | "campo") => void;
   onCancelar: () => void;
 }) {
-  const def = DESTINOS.find((d) => d.id === destino)!;
   return (
     <Dialog open onOpenChange={(v) => !v && onCancelar()}>
       <DialogContent className="max-w-sm">
@@ -203,12 +200,12 @@ export function DialogoCodigo({
           <span className="mb-1 flex size-10 items-center justify-center bg-canvas-soft text-ink">
             <Icon name="lock" size={22} />
           </span>
-          <DialogTitle>Entrar a {def.label}</DialogTitle>
+          <DialogTitle>Acceso institucional</DialogTitle>
           <DialogDescription>
-            {def.descripcion}. Es solo para personal institucional: escribe el código que te dio tu entidad.
+            Un solo código de tu entidad. Según tu rol entrarás a Monitoreo (gestión) o a Campo (brigada).
           </DialogDescription>
         </DialogHeader>
-        <FormCodigo rol={destino} onValidado={onValidado} onCancelar={onCancelar} />
+        <FormCodigo onValidado={onValidado} onCancelar={onCancelar} />
       </DialogContent>
     </Dialog>
   );

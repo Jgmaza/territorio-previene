@@ -5,24 +5,25 @@ import { Icon } from "./Icon";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import type { RolAcceso } from "@/lib/acceso";
 
 /**
- * Pide el código institucional y lo valida en el servidor (POST /api/acceso → cookie httpOnly firmada).
- * Lo usan RoleGate y el diálogo de la navegación principal (#88).
+ * Un solo formulario institucional (#112): el código decide el rol (monitoreo | campo).
+ * Cookie httpOnly vía POST /api/acceso.
  */
 export function FormCodigo({
-  rol,
   onValidado,
   onCancelar,
+  submitLabel = "Validar y entrar",
 }: {
-  rol: "monitoreo" | "campo";
-  onValidado: () => void;
+  onValidado: (rol: RolAcceso) => void;
   onCancelar?: () => void;
+  submitLabel?: string;
 }) {
   const [codigo, setCodigo] = useState("");
   const [error, setError] = useState("");
   const [enviando, setEnviando] = useState(false);
-  const id = `codigo-${rol}`;
+  const id = "codigo-institucional";
   const idError = `${id}-error`;
 
   async function validar(e: React.FormEvent) {
@@ -33,11 +34,13 @@ export function FormCodigo({
       const res = await fetch("/api/acceso", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ rol, codigo }),
+        body: JSON.stringify({ codigo }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || "No se pudo validar el código");
-      onValidado();
+      const rol = data.rol === "campo" || data.rol === "monitoreo" ? data.rol : null;
+      if (!rol) throw new Error("El servidor no devolvió un rol válido");
+      onValidado(rol);
     } catch (err) {
       setError(err instanceof Error ? err.message : "No se pudo validar el código");
     } finally {
@@ -59,6 +62,7 @@ export function FormCodigo({
         onChange={(e) => setCodigo(e.target.value)}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? idError : undefined}
+        placeholder="El código de tu entidad"
       />
       {error && (
         <p id={idError} role="alert" className="flex items-center gap-1.5 text-xs text-negative-deep">
@@ -68,7 +72,7 @@ export function FormCodigo({
       )}
       <div className="mt-2 flex gap-2">
         <Button type="submit" disabled={!codigo || enviando} className="flex-1">
-          {enviando ? "Validando…" : "Validar y entrar"}
+          {enviando ? "Validando…" : submitLabel}
         </Button>
         {onCancelar && (
           <Button type="button" variant="outline" onClick={onCancelar}>
