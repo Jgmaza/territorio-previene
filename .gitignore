@@ -33,3 +33,4 @@ out/
 *.kmz
 tmp/
 .cache/
+data/worker/
