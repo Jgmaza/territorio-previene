@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { autorizar } from "@/lib/autorizar";
 import { preguntarFabric } from "@/lib/qvacClient";
 import { cargarDatos, cargarPrompt } from "@/lib/qvacData";
 import { construirContexto } from "@/lib/qvacContext";
@@ -37,6 +38,8 @@ export async function POST(req: NextRequest) {
   }
   const actor = (body.actor ?? "prevencion") as QvacActor;
   if (!ACTORES.includes(actor)) return NextResponse.json({ error: "actor inválido" }, { status: 400 });
+  const denegado = autorizar(req, actor);
+  if (denegado) return denegado;
 
   const datos = await cargarDatos();
   if (!datos.planes.length) {

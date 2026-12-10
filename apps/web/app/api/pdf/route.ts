@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { autorizar } from "@/lib/autorizar";
 import { cargarDatos } from "@/lib/qvacData";
 import { armarFicha, type TipoPdf } from "@/lib/pdfFicha";
 import { renderizarPdf } from "@/lib/pdfRender";
@@ -26,6 +27,8 @@ export async function POST(req: NextRequest) {
   const actor = (body.actor ?? "prevencion") as QvacActor;
   if (!TIPOS.includes(tipo)) return NextResponse.json({ error: "tipo inválido" }, { status: 400 });
   if (!ACTORES.includes(actor)) return NextResponse.json({ error: "actor inválido" }, { status: 400 });
+  const denegado = autorizar(req, actor);
+  if (denegado) return denegado;
 
   const datos = await cargarDatos();
   if (!datos.planes.length) return NextResponse.json({ error: "Datos del modelo no disponibles" }, { status: 503 });

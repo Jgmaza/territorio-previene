@@ -63,8 +63,21 @@ export function AppShell() {
 
   useEffect(() => {
     const stored = loadStoredRole();
+    if (stored === "monitoreo" || stored === "campo") {
+      // El rol guardado en el navegador no es una credencial: se confirma con la sesión del servidor.
+      fetch("/api/acceso")
+        .then((r) => r.json())
+        .then((s: { rol: string | null }) => {
+          const ok = s.rol === "monitoreo" || (stored === "campo" && s.rol === "campo");
+          if (!ok) clearStoredRole();
+          setRole(ok ? stored : null);
+          if (ok && stored === "campo") setTab("cola");
+        })
+        .catch(() => { clearStoredRole(); setRole(null); })
+        .finally(() => setHydrated(true));
+      return;
+    }
     setRole(stored);
-    if (stored === "campo") setTab("cola");
     setHydrated(true);
   }, []);
 
@@ -107,6 +120,7 @@ export function AppShell() {
 
   function exitRole() {
     clearStoredRole();
+    fetch("/api/acceso", { method: "DELETE" }).catch(() => {});
     setRole(null);
     setSelection(null);
     setQvacOpen(false);
