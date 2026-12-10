@@ -4,6 +4,8 @@
 **Fecha sonda:** 2026-12-09  
 **Objetivo:** separar lo **usable en cron/MVP** de lo que es **pitch / convenio**.
 
+> **Tabla lista para ciencia de datos (links + cadencia):** [`APIS_CIENCIA_DATOS.md`](APIS_CIENCIA_DATOS.md)
+
 Leyenda de viabilidad:
 
 | Tag | Significado |
@@ -179,13 +181,15 @@ Preferir **GitHub Actions cron** o script + `cron` local. No hace falta worker 2
 
 ---
 
-## 7. Checklist equipo
+## 7. Checklist equipo (sprint actual)
 
-- [ ] @danelmott: cliente IDEAM SODA → `data/raw/ingest/lluvia_ideam.json`
-- [ ] @danelmott: cliente UNGRD `4fd8-ptcr` → agregados familias/costos
-- [ ] @Jgmaza / laptop: probar GeoJSON amenazas BQ (bypass CF) y cachear si hace falta
-- [ ] @Drave18: hook en rescore para factor “lluvia sobre umbral”
-- [ ] @turriago: UI alerta lluvia + KPI familias históricas (pitch)
+Issues: probar score · worker APIs vivas · funcionalidades por rol · UI con diseño Turriago.
+
+- [ ] @danelmott: worker IDEAM + UNGRD según [`APIS_CIENCIA_DATOS.md`](APIS_CIENCIA_DATOS.md)
+- [ ] @Drave18 (+ QA): probar `ponderado-v1` / `validar_score.py` y documentar hallazgos
+- [ ] @Jgmaza / laptop: GeoJSON amenazas BQ (bypass CF) → cache si hace falta
+- [ ] @Drave18: hook rescore “lluvia sobre umbral” cuando el worker escriba ingest
+- [ ] @turriago + @Jgmaza: bajar `.pen` a pantallas PWA por rol
 
 ## 8. Citas / no inventar
 
