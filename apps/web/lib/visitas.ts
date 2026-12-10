@@ -20,6 +20,7 @@ export interface VisitaLocal {
 const COMUN: ItemChecklist[] = [
   { id: "estructura", label: "Estado estructural y material confirmados" },
   { id: "vulnerables", label: "Conteo de menores, mayores y discapacidad confirmado" },
+  { id: "socializacion", label: "Socialización de la medida de zona con la familia" },
   { id: "foto", label: "Foto de evidencia tomada" },
 ];
 
