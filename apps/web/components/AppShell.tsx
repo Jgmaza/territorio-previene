@@ -6,7 +6,7 @@ import type { FeatureCollection } from "geojson";
 import { RiskPanel } from "./RiskPanel";
 import { RoleGate } from "./RoleGate";
 import { QvacDrawer } from "./QvacDrawer";
-import { L1AlertasView, L1PrevencionView } from "./L1Views";
+import { L1Shell } from "./L1Shell";
 import { L2AlertasView, L2ColaView, L2ReportesView } from "./L2Views";
 import { getTerritorioDataSource } from "@/lib/dataSource";
 import {
@@ -122,6 +122,17 @@ export function AppShell() {
     return <RoleGate onSelect={selectRole} />;
   }
 
+  if (role === "monitoreo") {
+    return (
+      <L1Shell
+        geojson={geojson}
+        inmuebles={inmuebles}
+        planes={planes}
+        onCambiarRol={exitRole}
+      />
+    );
+  }
+
   const def = ROLES[role];
   const tabs = ROLE_TABS[role];
 
@@ -200,15 +211,7 @@ export function AppShell() {
 
       <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[1fr_420px]">
         <div className="relative min-h-[50vh] overflow-hidden lg:min-h-0">
-          {role === "monitoreo" && tab === "prevencion" ? (
-            <L1PrevencionView
-              planes={planes}
-              selectedZonaId={selection?.id_zona}
-              onSelect={setSelection}
-            />
-          ) : role === "monitoreo" && tab === "alertas" ? (
-            <L1AlertasView planes={planes} onSelect={setSelection} />
-          ) : role === "campo" && tab === "cola" ? (
+          {role === "campo" && tab === "cola" ? (
             <L2ColaView
               inmuebles={inmuebles}
               planByZona={planByZona}

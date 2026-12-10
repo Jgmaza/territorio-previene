@@ -1,132 +1,527 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { formatCop } from "@/lib/format";
-import { ordenarPlanesPrioridad, resumenPortafolio } from "@/lib/monitoreoView";
-import type { PlanZona, SelectionContext } from "@/lib/types";
+import type { PlanZona, RiesgoInmueble } from "@/lib/types";
+import { levelColor } from "@/lib/format";
+import { CANALES_OFICIALES_VERIFICADOS } from "@/lib/familiasView";
+import {
+  contarFiltros,
+  copCorto,
+  costosZona,
+  ETIQUETA_MEDIDA,
+  filtrarPlanes,
+  nivelZona,
+  type AlertaL1,
+  type FiltroPlan,
+} from "@/lib/l1Ui";
 
-export function L1PrevencionView({
-  planes,
-  selectedZonaId,
-  onSelect,
+/* ------------------------------------------------------------------ */
+/* Átomos                                                              */
+/* ------------------------------------------------------------------ */
+
+export function NivelPill({ nivel }: { nivel: string }) {
+  const color =
+    nivel === "Crítico" || nivel === "critica" || nivel === "Crítica"
+      ? "#DC2626"
+      : nivel === "Alto" || nivel === "alta"
+        ? "#EA580C"
+        : "#CA8A04";
+  return (
+    <span
+      className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold"
+      style={{ color, backgroundColor: `${color}14` }}
+    >
+      <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: color }} />
+      {nivel}
+    </span>
+  );
+}
+
+function KpiCard({ label, value, hint }: { label: string; value: string; hint: string }) {
+  return (
+    <div className="rounded-lg border border-[#E5E7EB] bg-white px-4 py-3">
+      <p className="text-[11px] text-[#6B7280]">{label}</p>
+      <p className="mt-1 text-xl font-semibold text-[#111827]">{value}</p>
+      <p className="mt-0.5 text-[11px] text-[#9CA3AF]">{hint}</p>
+    </div>
+  );
+}
+
+function FiltroBoton({
+  activo,
+  onClick,
+  children,
 }: {
-  planes: PlanZona[];
-  selectedZonaId?: string;
-  onSelect: (s: SelectionContext) => void;
+  activo: boolean;
+  onClick: () => void;
+  children: React.ReactNode;
 }) {
-  const [query, setQuery] = useState("");
-  const [filter, setFilter] = useState<"todos" | "criticos" | "mitigar" | "vigilar">("todos");
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={activo}
+      className={`whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-medium transition ${
+        activo
+          ? "bg-[#111827] text-white"
+          : "border border-[#E5E7EB] text-[#374151] hover:bg-[#F9FAFB]"
+      }`}
+    >
+      {children}
+    </button>
+  );
+}
 
-  const ordenados = useMemo(() => ordenarPlanesPrioridad(planes), [planes]);
-  const resumen = useMemo(() => resumenPortafolio(planes), [planes]);
+/* ------------------------------------------------------------------ */
+/* Mini mapa de predios (proyección real de lat/lon de la zona)        */
+/* ------------------------------------------------------------------ */
 
-  const filtrados = useMemo(() => {
-    return ordenados.filter((p) => {
-      if (filter === "criticos" && p.n_criticos === 0) return false;
-      if (filter === "mitigar" && p.medida !== "mitigar" && p.medida !== "reubicar") return false;
-      if (filter === "vigilar" && p.medida !== "vigilar" && p.medida !== "comunicar") return false;
-      if (query.trim()) {
-        const q = query.toLowerCase();
-        return (
-          p.id_zona.toLowerCase().includes(q) ||
-          p.tipo_amenaza.toLowerCase().includes(q) ||
-          p.medida.toLowerCase().includes(q)
-        );
-      }
-      return true;
-    });
-  }, [ordenados, filter, query]);
+function MiniMapa({
+  predios,
+  resaltadoId,
+}: {
+  predios: RiesgoInmueble[];
+  resaltadoId?: string;
+}) {
+  const W = 416;
+  const H = 192;
+  const P = 18;
+  const pts = predios.slice(0, 80);
+  if (!pts.length) {
+    return <div className="h-48 rounded-md border border-[#E5E7EB] bg-[#F9FAFB]" />;
+  }
+  const lats = pts.map((p) => p.latitud);
+  const lons = pts.map((p) => p.longitud);
+  const minLat = Math.min(...lats);
+  const maxLat = Math.max(...lats);
+  const minLon = Math.min(...lons);
+  const maxLon = Math.max(...lons);
+  const sx = (lon: number) =>
+    maxLon === minLon ? W / 2 : P + ((lon - minLon) / (maxLon - minLon)) * (W - 2 * P);
+  const sy = (lat: number) =>
+    maxLat === minLat ? H / 2 : P + ((maxLat - lat) / (maxLat - minLat)) * (H - 2 * P);
 
   return (
-    <div className="flex h-full flex-col gap-4 overflow-auto bg-white p-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <input
-          type="text"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Buscar por zona, amenaza o medida..."
-          className="w-full max-w-xs rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-xs text-[#111827] outline-none focus:border-[#111827]"
-        />
-        <div className="flex flex-wrap gap-1.5">
-          {[
-            { id: "todos", label: `Todos (${planes.length})` },
-            { id: "criticos", label: `Críticos (${planes.filter((p) => p.n_criticos > 0).length})` },
-            { id: "mitigar", label: "Mitigación" },
-            { id: "vigilar", label: "Vigilancia" },
-          ].map((f) => (
-            <button
-              key={f.id}
-              type="button"
-              onClick={() => setFilter(f.id as typeof filter)}
-              className={`rounded-lg px-3 py-1.5 text-xs font-medium ${
-                filter === f.id
-                  ? "bg-[#111827] text-white"
-                  : "bg-[#F3F4F6] text-[#374151] hover:bg-[#E5E7EB]"
-              }`}
-            >
-              {f.label}
-            </button>
-          ))}
-        </div>
+    <svg
+      viewBox={`0 0 ${W} ${H}`}
+      className="h-48 w-full rounded-md border border-[#E5E7EB] bg-[#F9FAFB]"
+      role="img"
+      aria-label="Mapa de predios de la zona seleccionada"
+    >
+      <path
+        d={`M0 ${H / 4}H${W}M0 ${H / 2}H${W}M0 ${(3 * H) / 4}H${W}M${W / 4} 0V${H}M${W / 2} 0V${H}M${(3 * W) / 4} 0V${H}`}
+        stroke="#E5E7EB"
+        strokeWidth={1}
+        fill="none"
+      />
+      {pts.map((p) => {
+        const destacado = p.id_inmueble === resaltadoId;
+        return (
+          <circle
+            key={p.id_inmueble}
+            cx={sx(p.longitud)}
+            cy={sy(p.latitud)}
+            r={destacado ? 6 : 3.5}
+            fill={levelColor(p.nivel)}
+            stroke="#FFFFFF"
+            strokeWidth={1.5}
+          />
+        );
+      })}
+    </svg>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Detalle de zona (panel derecho desktop / ficha móvil)               */
+/* ------------------------------------------------------------------ */
+
+export function DetalleZona({
+  plan,
+  inmuebles,
+  asignada,
+  tieneAlerta,
+  onAsignar,
+  onVerAlerta,
+}: {
+  plan: PlanZona;
+  inmuebles: RiesgoInmueble[];
+  asignada: boolean;
+  tieneAlerta: boolean;
+  onAsignar: () => void;
+  onVerAlerta: () => void;
+}) {
+  const c = costosZona(plan);
+  const predios = useMemo(
+    () =>
+      inmuebles
+        .filter((i) => i.id_zona === plan.id_zona)
+        .sort((a, b) => b.puntaje - a.puntaje),
+    [inmuebles, plan.id_zona],
+  );
+  const top = predios[0];
+  const nivel = nivelZona(plan);
+
+  return (
+    <div className="flex flex-col gap-5 p-5 lg:p-6">
+      <div>
+        <p className="text-[11px] font-medium uppercase tracking-wide text-[#6B7280]">
+          Predio prioritario · {plan.id_zona}
+        </p>
+        <p className="mt-1 text-lg font-semibold text-[#111827]">
+          {top?.id_inmueble ?? plan.id_zona}
+        </p>
+        <p className="text-xs text-[#6B7280]">
+          {top
+            ? `${top.barrio} · ${top.localidad} · ${plan.tipo_amenaza}`
+            : `${plan.tipo_amenaza} · ${plan.n_inmuebles} predios`}
+        </p>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div className="rounded-xl border border-[#E5E7EB] p-3.5">
-          <p className="text-[11px] font-medium text-[#6B7280]">Zonas evaluadas</p>
-          <p className="mt-1 text-xl font-bold text-[#111827]">{resumen.totalZonas}</p>
+      <MiniMapa predios={predios} resaltadoId={top?.id_inmueble} />
+
+      <div className="flex items-end justify-between gap-4">
+        <div className="flex items-end gap-1">
+          <span className="text-[38px] font-semibold leading-none text-[#111827]">
+            {Math.round(top?.puntaje ?? plan.puntaje_promedio)}
+          </span>
+          <span className="pb-1 text-lg text-[#9CA3AF]">/ 100</span>
         </div>
-        <div className="rounded-xl border border-[#E5E7EB] p-3.5">
-          <p className="text-[11px] font-medium text-[#6B7280]">Críticos totales</p>
-          <p className="mt-1 text-xl font-bold text-[#DC2626]">{resumen.totalCriticos}</p>
-        </div>
-        <div className="rounded-xl border border-[#E5E7EB] p-3.5">
-          <p className="text-[11px] font-medium text-[#6B7280]">Inversión prevención</p>
-          <p className="mt-1 text-lg font-bold text-[#111827]">{formatCop(resumen.costoPrevencionCop)}</p>
-        </div>
-        <div className="rounded-xl border border-[#E5E7EB] p-3.5">
-          <p className="text-[11px] font-medium text-[#6B7280]">Costo oportunidad</p>
-          <p className="mt-1 text-lg font-bold text-[#15803D]">
-            {formatCop(resumen.costoOportunidadCop)} ({resumen.factorAhorro}×)
+        <div className="text-right">
+          <NivelPill nivel={top?.nivel === "critico" ? "Crítico" : nivel} />
+          <p className="mt-1 text-[11px] text-[#6B7280]">
+            {plan.n_criticos} críticos en la zona
           </p>
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-xl border border-[#E5E7EB]">
-        <table className="w-full border-collapse text-left text-xs">
+      <dl className="divide-y divide-[#F3F4F6] rounded-md border border-[#E5E7EB] text-xs">
+        <div className="flex justify-between gap-4 px-3 py-2">
+          <dt className="text-[#6B7280]">Factores principales</dt>
+          <dd className="text-right font-medium text-[#111827]">
+            {top?.factores_top || "—"}
+          </dd>
+        </div>
+        <div className="flex justify-between gap-4 px-3 py-2">
+          <dt className="text-[#6B7280]">Personas · hogares</dt>
+          <dd className="font-medium text-[#111827]">
+            {plan.n_personas} · {plan.n_hogares}
+          </dd>
+        </div>
+        <div className="flex justify-between gap-4 px-3 py-2">
+          <dt className="text-[#6B7280]">Medida del plan</dt>
+          <dd className="font-medium text-[#111827]">
+            {ETIQUETA_MEDIDA[plan.medida]} · prioridad {plan.orden}
+          </dd>
+        </div>
+        <div className="flex justify-between gap-4 px-3 py-2">
+          <dt className="text-[#6B7280]">Meta de reducción</dt>
+          <dd className="font-medium text-[#111827]">
+            {plan.meta_reduccion_criticos} críticos menos
+          </dd>
+        </div>
+      </dl>
+
+      <div className="space-y-2">
+        <div className="flex items-center justify-between text-[11px] text-[#6B7280]">
+          <span>Prevención vs emergencia</span>
+          <span>
+            Ahorro estimado <strong className="text-[#111827]">x{c.factor}</strong>
+          </span>
+        </div>
+        <div className="h-2.5 overflow-hidden rounded-full bg-[#D1D5DB]">
+          <div
+            className="h-full rounded-full bg-[#111827]"
+            style={{ width: `${c.pctPrevencion}%` }}
+          />
+        </div>
+        <div className="flex justify-between text-[11px]">
+          <span className="font-medium text-[#111827]">{copCorto(c.prevencionCop)} prevención</span>
+          <span className="font-medium text-[#DC2626]">{copCorto(c.emergenciaCop)} emergencia</span>
+        </div>
+      </div>
+
+      <p className="text-[11px] leading-relaxed text-[#6B7280] line-clamp-3">
+        {plan.justificacion}
+      </p>
+
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          onClick={onAsignar}
+          disabled={asignada}
+          className="h-[42px] flex-1 rounded-md bg-[#111827] px-4 text-xs font-semibold text-white hover:bg-[#1F2937] disabled:bg-[#374151]"
+        >
+          {asignada ? "Asignada a Campo" : "Asignar a Campo"}
+        </button>
+        <button
+          type="button"
+          onClick={onVerAlerta}
+          disabled={!tieneAlerta}
+          className="h-[42px] flex-1 rounded-md border border-[#D1D5DB] bg-white px-4 text-xs font-semibold text-[#111827] hover:bg-[#F9FAFB] disabled:text-[#9CA3AF]"
+        >
+          Ver alerta
+        </button>
+      </div>
+      {asignada && (
+        <p className="text-[11px] text-[#6B7280]">
+          Asignación registrada en esta sesión. La brigada la verá en Mapa de campo cuando el
+          backend esté conectado.
+        </p>
+      )}
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Vista Prevención: zonas del plan (tabla desktop, tarjetas móvil)     */
+/* ------------------------------------------------------------------ */
+
+export function L1PrevencionView({
+  planes,
+  selectedZonaId,
+  asignadas,
+  onSelect,
+}: {
+  planes: PlanZona[];
+  selectedZonaId?: string | null;
+  asignadas: Set<string>;
+  onSelect: (plan: PlanZona) => void;
+}) {
+  const [filtro, setFiltro] = useState<FiltroPlan>("todos");
+  const [query, setQuery] = useState("");
+  const conteos = contarFiltros(planes);
+  const filas = filtrarPlanes(planes, filtro, query);
+
+  const FILTROS: { id: FiltroPlan; label: string }[] = [
+    { id: "todos", label: "Todos" },
+    { id: "criticos", label: "Críticos" },
+    { id: "mitigacion", label: "Mitigación" },
+    { id: "vigilancia", label: "Vigilancia" },
+  ];
+
+  return (
+    <div className="flex min-h-full flex-col">
+      <div className="space-y-3 border-b border-[#E5E7EB] px-4 py-3 lg:px-6">
+        <div className="flex flex-wrap items-center gap-2">
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Buscar zona, amenaza o medida..."
+            aria-label="Buscar zona"
+            className="h-[38px] w-full rounded-md border border-[#D1D5DB] px-3 text-xs text-[#111827] outline-none placeholder:text-[#9CA3AF] focus:border-[#111827] lg:max-w-[300px]"
+          />
+        </div>
+        <div className="flex gap-2 overflow-x-auto pb-0.5">
+          {FILTROS.map((f) => (
+            <FiltroBoton
+              key={f.id}
+              activo={filtro === f.id}
+              onClick={() => setFiltro(f.id)}
+            >
+              {f.label} ({conteos[f.id]})
+            </FiltroBoton>
+          ))}
+        </div>
+      </div>
+
+      {/* Tabla desktop/tablet */}
+      <div className="hidden min-h-0 flex-1 overflow-x-auto md:block">
+        <table className="w-full min-w-[720px] border-collapse text-left text-xs">
           <thead>
-            <tr className="border-b border-[#E5E7EB] bg-[#F9FAFB] text-[11px] font-semibold uppercase text-[#6B7280]">
-              <th className="px-4 py-3">Zona</th>
-              <th className="px-4 py-3">Amenaza</th>
-              <th className="px-4 py-3">Críticos</th>
-              <th className="px-4 py-3">Medida</th>
-              <th className="px-4 py-3">Prevención</th>
-              <th className="px-4 py-3">Oportunidad</th>
+            <tr className="border-b border-[#E5E7EB] text-[11px] font-medium uppercase tracking-wide text-[#6B7280]">
+              <th className="px-6 py-2.5 font-medium">Zona</th>
+              <th className="px-3 py-2.5 font-medium">Amenaza</th>
+              <th className="px-3 py-2.5 text-right font-medium">Críticos</th>
+              <th className="px-3 py-2.5 text-right font-medium">Impacto</th>
+              <th className="px-3 py-2.5 text-right font-medium">Costo</th>
+              <th className="px-6 py-2.5 text-right font-medium">Ahorro</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#F3F4F6]">
-            {filtrados.map((p) => {
-              const active = selectedZonaId === p.id_zona;
+          <tbody>
+            {filas.map((p, i) => {
+              const c = costosZona(p);
+              const activa = selectedZonaId === p.id_zona;
               return (
                 <tr
                   key={p.id_zona}
-                  onClick={() => onSelect({ kind: "zona", id_zona: p.id_zona, plan: p })}
-                  className={`cursor-pointer transition hover:bg-[#F9FAFB] ${
-                    active ? "bg-[#F3F4F6]" : "bg-white"
+                  onClick={() => onSelect(p)}
+                  aria-selected={activa}
+                  className={`cursor-pointer border-b border-[#F3F4F6] align-middle transition min-h-[62px] ${
+                    activa
+                      ? "bg-[#F3F4F6] shadow-[inset_3px_0_0_#111827]"
+                      : i % 2 === 0
+                        ? "bg-[#F7F8F9] hover:bg-[#F3F4F6]"
+                        : "bg-white hover:bg-[#F9FAFB]"
                   }`}
                 >
-                  <td className="px-4 py-3 font-semibold text-[#111827]">
-                    #{p.orden} · {p.id_zona}
+                  <td className="h-[62px] px-6 py-3">
+                    <p className="font-semibold text-[#111827]">{p.id_zona}</p>
+                    <p className="text-[11px] text-[#6B7280]">
+                      {ETIQUETA_MEDIDA[p.medida]} · prioridad {p.orden}
+                    </p>
                   </td>
-                  <td className="px-4 py-3 capitalize text-[#4B5563]">
-                    {p.tipo_amenaza.replace("_", " ")}
+                  <td className="px-3 py-3 text-[#374151]">
+                    <p>{p.tipo_amenaza}</p>
+                    {asignadas.has(p.id_zona) && (
+                      <p className="text-[11px] text-[#111827]">Asignada a Campo</p>
+                    )}
                   </td>
-                  <td className="px-4 py-3 font-semibold text-[#DC2626]">{p.n_criticos}</td>
-                  <td className="px-4 py-3 capitalize text-[#111827]">{p.medida}</td>
-                  <td className="px-4 py-3 text-[#374151]">
-                    {formatCop(p.costo_mitigar_cop + p.costo_reubicar_cop)}
+                  <td className="px-3 py-3 text-right">
+                    <NivelPill nivel={nivelZona(p)} />
+                    <span className="ml-2 font-medium text-[#111827]">{p.n_criticos}</span>
                   </td>
-                  <td className="px-4 py-3 font-semibold text-[#15803D]">
-                    {formatCop(p.costo_oportunidad_estimado_cop)}
+                  <td className="px-3 py-3 text-right text-[#374151]">
+                    {p.n_hogares} hogares
+                  </td>
+                  <td className="px-3 py-3 text-right font-medium text-[#111827]">
+                    {copCorto(c.prevencionCop)}
+                  </td>
+                  <td className="px-6 py-3 text-right font-semibold text-[#111827]">
+                    x{c.factor}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+        {!filas.length && (
+          <p className="px-6 py-10 text-center text-xs text-[#6B7280]">
+            Ninguna zona coincide con la búsqueda o filtro.
+          </p>
+        )}
+      </div>
+
+      {/* Tarjetas móvil */}
+      <ul className="space-y-2 p-4 md:hidden">
+        {filas.map((p) => {
+          const c = costosZona(p);
+          const activa = selectedZonaId === p.id_zona;
+          return (
+            <li key={p.id_zona}>
+              <button
+                type="button"
+                onClick={() => onSelect(p)}
+                aria-pressed={activa}
+                className={`w-full rounded-lg border px-4 py-3 text-left transition ${
+                  activa ? "border-[#111827] bg-[#F9FAFB]" : "border-[#E5E7EB] bg-white"
+                }`}
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <p className="text-sm font-semibold text-[#111827]">{p.id_zona}</p>
+                    <p className="text-[11px] text-[#6B7280]">
+                      {p.tipo_amenaza} · {ETIQUETA_MEDIDA[p.medida]}
+                    </p>
+                  </div>
+                  <NivelPill nivel={nivelZona(p)} />
+                </div>
+                <p className="mt-2 text-xs text-[#374151]">
+                  Prevención {copCorto(c.prevencionCop)} · Emergencia {copCorto(c.emergenciaCop)} ·
+                  ahorro x{c.factor}
+                </p>
+                <p className="mt-1 text-[11px] text-[#6B7280]">
+                  {p.n_criticos} críticos · {p.n_hogares} hogares · {p.n_personas} personas
+                </p>
+              </button>
+            </li>
+          );
+        })}
+        {!filas.length && (
+          <li className="py-10 text-center text-xs text-[#6B7280]">
+            Ninguna zona coincide con la búsqueda o filtro.
+          </li>
+        )}
+      </ul>
+
+      <p className="mt-auto border-t border-[#F3F4F6] px-4 py-3 text-[11px] text-[#6B7280] lg:px-6">
+        Mostrando {filas.length} de {planes.length} zonas · ordenado por prioridad del plan
+      </p>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Vista Alertas: centro de alertas (tabla desktop, tarjetas móvil)    */
+/* ------------------------------------------------------------------ */
+
+export function L1AlertasView({
+  alertas,
+  selectedId,
+  onSelect,
+  onNueva,
+}: {
+  alertas: AlertaL1[];
+  selectedId?: string | null;
+  onSelect: (alerta: AlertaL1) => void;
+  onNueva: () => void;
+}) {
+  const hogares = alertas.reduce((acc, a) => acc + a.n_hogares, 0);
+  const personas = alertas.reduce((acc, a) => acc + a.n_personas, 0);
+
+  return (
+    <div className="flex min-h-full flex-col">
+      <div className="space-y-4 border-b border-[#E5E7EB] px-4 py-4 lg:px-6">
+        <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+          <KpiCard label="Alertas activas" value={String(alertas.length)} hint="Desde el plan y envíos de esta sesión" />
+          <KpiCard label="Hogares en alerta" value={hogares.toLocaleString("es-CO")} hint={`${personas.toLocaleString("es-CO")} personas`} />
+          <KpiCard label="Canales oficiales" value={String(CANALES_OFICIALES_VERIFICADOS.length)} hint="Línea 123, UNGRD, Cruz Roja…" />
+          <KpiCard label="Zonas con crítico" value={String(alertas.filter((a) => a.origen === "plan").length)} hint="Según el plan de zonas" />
+        </div>
+        <div className="flex justify-end">
+          <button
+            type="button"
+            onClick={onNueva}
+            className="h-[38px] rounded-md bg-[#DC2626] px-4 text-xs font-semibold text-white hover:bg-[#B91C1C]"
+          >
+            + Nueva alerta
+          </button>
+        </div>
+      </div>
+
+      <div className="hidden overflow-x-auto md:block">
+        <table className="w-full min-w-[720px] border-collapse text-left text-xs">
+          <thead>
+            <tr className="border-b border-[#E5E7EB] text-[11px] font-medium uppercase tracking-wide text-[#6B7280]">
+              <th className="px-6 py-2.5 font-medium">Alerta</th>
+              <th className="px-3 py-2.5 font-medium">Amenaza</th>
+              <th className="px-3 py-2.5 font-medium">Nivel</th>
+              <th className="px-3 py-2.5 text-right font-medium">Afectación</th>
+              <th className="px-3 py-2.5 font-medium">Canal / estado</th>
+              <th className="px-6 py-2.5 font-medium">Origen</th>
+            </tr>
+          </thead>
+          <tbody>
+            {alertas.map((a, i) => {
+              const activa = selectedId === a.id;
+              return (
+                <tr
+                  key={a.id}
+                  onClick={() => onSelect(a)}
+                  aria-selected={activa}
+                  className={`cursor-pointer border-b border-[#F3F4F6] transition ${
+                    activa
+                      ? "bg-[#F3F4F6] shadow-[inset_3px_0_0_#111827]"
+                      : i % 2 === 0
+                        ? "bg-[#F7F8F9] hover:bg-[#F3F4F6]"
+                        : "bg-white hover:bg-[#F9FAFB]"
+                  }`}
+                >
+                  <td className="h-[62px] px-6 py-3">
+                    <p className="font-semibold text-[#111827]">{a.id}</p>
+                    <p className="text-[11px] text-[#6B7280]">Zona {a.id_zona}</p>
+                  </td>
+                  <td className="px-3 py-3 text-[#374151]">{a.tipo_amenaza}</td>
+                  <td className="px-3 py-3">
+                    <NivelPill nivel={a.nivel === "critica" ? "Crítica" : "Alta"} />
+                  </td>
+                  <td className="px-3 py-3 text-right text-[#374151]">
+                    {a.n_hogares} hogares · {a.n_personas} pers.
+                  </td>
+                  <td className="px-3 py-3 text-[#374151]">{a.canal}</td>
+                  <td className="px-6 py-3 text-[#6B7280]">
+                    {a.origen === "plan" ? "Plan de zona" : "Envío manual"}
                   </td>
                 </tr>
               );
@@ -134,89 +529,112 @@ export function L1PrevencionView({
           </tbody>
         </table>
       </div>
+
+      <ul className="space-y-2 p-4 md:hidden">
+        {alertas.map((a) => (
+          <li key={a.id}>
+            <button
+              type="button"
+              onClick={() => onSelect(a)}
+              aria-pressed={selectedId === a.id}
+              className={`w-full rounded-lg border px-4 py-3 text-left ${
+                selectedId === a.id ? "border-[#111827] bg-[#F9FAFB]" : "border-[#E5E7EB] bg-white"
+              }`}
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <p className="text-sm font-semibold text-[#111827]">{a.id}</p>
+                  <p className="text-[11px] text-[#6B7280]">
+                    Zona {a.id_zona} · {a.tipo_amenaza}
+                  </p>
+                </div>
+                <NivelPill nivel={a.nivel === "critica" ? "Crítica" : "Alta"} />
+              </div>
+              <p className="mt-2 text-xs text-[#374151]">{a.canal}</p>
+            </button>
+          </li>
+        ))}
+      </ul>
+
+      <p className="mt-auto border-t border-[#F3F4F6] px-4 py-3 text-[11px] text-[#6B7280] lg:px-6">
+        {alertas.length} alertas · mensajes sin datos personales ni coordenadas
+      </p>
     </div>
   );
 }
 
-export function L1AlertasView({
-  planes,
-  onSelect,
-}: {
-  planes: PlanZona[];
-  onSelect: (s: SelectionContext) => void;
-}) {
-  const alertas = useMemo(
-    () =>
-      ordenarPlanesPrioridad(planes)
-        .filter((p) => p.n_criticos > 0)
-        .map((p, idx) => ({
-          id: `ALT-2026-${String(41 - idx).padStart(3, "0")}`,
-          plan: p,
-          nivel: p.n_criticos >= 5 ? "Crítica" : "Alta",
-          canal: idx === 0 ? "Enviada · PWA + 123" : "Enviada · Brigada L2",
-        })),
-    [planes],
-  );
+/* ------------------------------------------------------------------ */
+/* Detalle de alerta (panel derecho / hoja móvil)                       */
+/* ------------------------------------------------------------------ */
 
+export function AlertaDetalle({
+  alerta,
+  plan,
+  onVerZona,
+  onVerPlan,
+}: {
+  alerta: AlertaL1;
+  plan?: PlanZona;
+  onVerZona: () => void;
+  onVerPlan: () => void;
+}) {
   return (
-    <div className="flex h-full flex-col gap-4 overflow-auto bg-white p-6">
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div className="rounded-xl border border-[#E5E7EB] p-3.5">
-          <p className="text-[11px] font-medium text-[#6B7280]">Alertas activas</p>
-          <p className="mt-1 text-xl font-bold text-[#DC2626]">{alertas.length} activas</p>
+    <div className="flex flex-col gap-5 p-5 lg:p-6">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <p className="text-[11px] font-medium uppercase tracking-wide text-[#6B7280]">
+            Detalle de alerta
+          </p>
+          <p className="mt-1 text-lg font-semibold text-[#111827]">{alerta.id}</p>
+          <p className="text-xs text-[#6B7280]">
+            Zona {alerta.id_zona} · {alerta.tipo_amenaza}
+          </p>
         </div>
-        <div className="rounded-xl border border-[#E5E7EB] p-3.5">
-          <p className="text-[11px] font-medium text-[#6B7280]">Umbral ZI-01</p>
-          <p className="mt-1 text-xl font-bold text-[#2563EB]">25 mm/h</p>
-        </div>
-        <div className="rounded-xl border border-[#E5E7EB] p-3.5">
-          <p className="text-[11px] font-medium text-[#6B7280]">Tiempo de emisión</p>
-          <p className="mt-1 text-xl font-bold text-[#15803D]">4 min</p>
-        </div>
-        <div className="rounded-xl border border-[#E5E7EB] p-3.5">
-          <p className="text-[11px] font-medium text-[#6B7280]">Canales activos</p>
-          <p className="mt-1 text-sm font-bold text-[#111827]">PWA L3 · 123 · L2</p>
-        </div>
+        <NivelPill nivel={alerta.nivel === "critica" ? "Crítica" : "Alta"} />
       </div>
 
-      <div className="overflow-hidden rounded-xl border border-[#E5E7EB]">
-        <table className="w-full border-collapse text-left text-xs">
-          <thead>
-            <tr className="border-b border-[#E5E7EB] bg-[#F9FAFB] text-[11px] font-semibold uppercase text-[#6B7280]">
-              <th className="px-4 py-3">Alerta / Zona</th>
-              <th className="px-4 py-3">Amenaza</th>
-              <th className="px-4 py-3">Nivel</th>
-              <th className="px-4 py-3">Afectación</th>
-              <th className="px-4 py-3">Canal / Estado</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-[#F3F4F6]">
-            {alertas.map((a) => (
-              <tr
-                key={a.id}
-                onClick={() => onSelect({ kind: "zona", id_zona: a.plan.id_zona, plan: a.plan })}
-                className="cursor-pointer bg-white transition hover:bg-[#F9FAFB]"
-              >
-                <td className="px-4 py-3">
-                  <div className="font-bold text-[#111827]">{a.id}</div>
-                  <div className="text-[11px] text-[#6B7280]">Zona {a.plan.id_zona}</div>
-                </td>
-                <td className="px-4 py-3 capitalize text-[#4B5563]">
-                  {a.plan.tipo_amenaza.replace("_", " ")}
-                </td>
-                <td className="px-4 py-3 font-semibold text-[#DC2626]">• {a.nivel}</td>
-                <td className="px-4 py-3 text-[#374151]">
-                  {a.plan.n_inmuebles} predios · {a.plan.n_personas} pers.
-                </td>
-                <td className="px-4 py-3">
-                  <span className="rounded-full bg-[#FEF2F2] px-2.5 py-1 text-[11px] font-semibold text-[#B91C1C]">
-                    {a.canal}
-                  </span>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      <dl className="divide-y divide-[#F3F4F6] rounded-md border border-[#E5E7EB] text-xs">
+        <div className="flex justify-between px-3 py-2">
+          <dt className="text-[#6B7280]">Hogares / personas</dt>
+          <dd className="font-medium text-[#111827]">
+            {alerta.n_hogares} · {alerta.n_personas}
+          </dd>
+        </div>
+        <div className="flex justify-between px-3 py-2">
+          <dt className="text-[#6B7280]">Canal</dt>
+          <dd className="font-medium text-[#111827]">{alerta.canal}</dd>
+        </div>
+        <div className="flex justify-between px-3 py-2">
+          <dt className="text-[#6B7280]">Origen</dt>
+          <dd className="font-medium text-[#111827]">
+            {alerta.origen === "plan" ? "Plan de zona" : "Envío manual"}
+          </dd>
+        </div>
+      </dl>
+
+      <div className="rounded-md bg-[#F9FAFB] p-4">
+        <p className="text-[11px] font-medium uppercase tracking-wide text-[#6B7280]">
+          Mensaje enviado
+        </p>
+        <p className="mt-2 text-xs leading-relaxed text-[#111827]">{alerta.mensaje}</p>
+      </div>
+
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          onClick={onVerZona}
+          className="h-[42px] flex-1 rounded-md bg-[#111827] px-4 text-xs font-semibold text-white hover:bg-[#1F2937]"
+        >
+          Ver zona en mapa
+        </button>
+        <button
+          type="button"
+          onClick={onVerPlan}
+          disabled={!plan}
+          className="h-[42px] flex-1 rounded-md border border-[#D1D5DB] bg-white px-4 text-xs font-semibold text-[#111827] hover:bg-[#F9FAFB] disabled:text-[#9CA3AF]"
+        >
+          Ver plan de zona
+        </button>
       </div>
     </div>
   );
