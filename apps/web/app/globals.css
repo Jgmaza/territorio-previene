@@ -35,6 +35,15 @@
   --color-primary-active: #262626;
   --color-primary-neutral: #e5e5e5;
   --color-primary-pale: #f0f0f0;
+
+  /* Marca Ceiba y acentos por superficie (no chocan con rojo/amarillo/verde de riesgo) */
+  --color-brand: #1d4ed8;
+  --color-surface-ciudadania: #1d4ed8;
+  --color-surface-ciudadania-bg: #eff6ff;
+  --color-surface-monitoreo: #5235a8;
+  --color-surface-monitoreo-bg: #f3f0ff;
+  --color-surface-campo: #0e7490;
+  --color-surface-campo-bg: #ecfeff;
 }
 
 @theme inline {

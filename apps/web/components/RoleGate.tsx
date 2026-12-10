@@ -73,10 +73,10 @@ export function RoleGate({ onSelect }: RoleGateProps) {
 
   return (
     <div className="flex min-h-dvh flex-col bg-canvas-soft text-ink">
-      <header className="border-b border-hairline bg-canvas">
+      <header className="border-t-[3px] border-t-[#1d4ed8] border-b border-hairline bg-canvas">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:h-16">
-          <Link href="/" aria-label="Territorio Previene, página principal" className="min-w-0">
-            <Marca compacta />
+          <Link href="/" aria-label="Ceiba, página principal" className="min-w-0">
+            <Marca compacta superficie="ciudadano" />
           </Link>
           <Button asChild variant="ghost" size="sm">
             <Link href="/">
@@ -91,7 +91,7 @@ export function RoleGate({ onSelect }: RoleGateProps) {
         <section id="perfiles" className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:py-16">
           <div className="max-w-2xl">
             <h1 className="font-display text-4xl leading-[1.05] tracking-[-0.03em] text-ink sm:text-5xl">
-              ¿Cómo vas a usar Territorio Previene?
+              ¿Cómo vas a usar Ceiba?
             </h1>
             <p className="mt-4 text-base leading-relaxed text-body">
               Las familias entran sin registro. Campo y Monitoreo piden el código institucional de tu entidad

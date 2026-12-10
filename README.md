@@ -1,6 +1,8 @@
-# Territorio Previene
+# Ceiba *(antes Territorio Previene)*
 
-Hackatón **Tether Caribe Hack 2026** × **Territorios Inteligentes** — prevención del riesgo con IA local (**QVAC**).
+> **Raíz firme para prevenir antes de reconstruir.**
+
+Hackatón **Tether Caribe Hack 2026** × **Territorios Inteligentes** — prevención del riesgo con IA local (**QVAC**). Guía de marca: [`docs/ux/marca/GUIA_MARCA.md`](docs/ux/marca/GUIA_MARCA.md).
 
 **MVP L1 (ahora):** PWA única con (1) carga/limpieza de datos, (2) mapa de polígonos con info útil, (3) recomendaciones QVAC por actor (prevención / campo / familias→canales), (4) job periódico de consulta + **recálculo/reentrenamiento** del modelo.
 

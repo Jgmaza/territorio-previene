@@ -24,18 +24,25 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Territorio Previene",
+  title: "Ceiba — Raíz firme para prevenir antes de reconstruir",
   description:
-    "PWA de prevención del riesgo: mapa, plan por zona y recomendaciones QVAC por actor.",
+    "Raíz firme para prevenir antes de reconstruir. PWA de prevención del riesgo para Barranquilla con IA local QVAC.",
   manifest: "/manifest.webmanifest",
+  openGraph: {
+    title: "Ceiba",
+    description:
+      "Raíz firme para prevenir antes de reconstruir. Prevención del riesgo para ciudadanía, monitoreo y campo en Barranquilla.",
+    locale: "es_CO",
+    type: "website",
+  },
   appleWebApp: {
     capable: true,
-    title: "Territorio Previene",
+    title: "Ceiba",
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#ffffff",
+  themeColor: "#1d4ed8",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
