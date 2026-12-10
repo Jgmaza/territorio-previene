@@ -1,30 +1,51 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ROLE_ORDER, ROLES, type AppRole } from "@/lib/roles";
+import { LANDING_ROLE_CARDS, LANDING_ROLE_ORDER } from "@/lib/landingData";
+import type { AppRole } from "@/lib/roles";
+import { Icon } from "./Icon";
+import { Marca } from "./NavPrincipal";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
-const ROLE_META: Record<AppRole, { tag: string; cta: string }> = {
-  monitoreo: { tag: "L1 · Admin / Gestión", cta: "Ingresar como Admin" },
-  campo: { tag: "L2 · Funcionario de campo", cta: "Ingresar a Campo" },
-  ciudadania: { tag: "L3 · Familias (Anónimo)", cta: "Entrar sin registro" },
+interface RoleGateProps {
+  onSelect: (role: AppRole) => void;
+}
+
+const ICONO_ROL: Record<AppRole, string> = {
+  ciudadania: "home",
+  campo: "assignment_turned_in",
+  monitoreo: "map",
 };
 
-export function RoleGate({ onSelect }: { onSelect: (role: AppRole) => void }) {
+/** Entrada de la app (/app): elegir perfil. La landing pública ("/") es la que explica la propuesta. */
+export function RoleGate({ onSelect }: RoleGateProps) {
   // Monitoreo y campo piden el código institucional (se valida en el servidor, lib/acceso.ts).
   const [abierto, setAbierto] = useState(false);
   const [pidiendo, setPidiendo] = useState<AppRole | null>(null);
   const [codigo, setCodigo] = useState("");
+  const [cedula, setCedula] = useState("");
   const [error, setError] = useState("");
   const [enviando, setEnviando] = useState(false);
 
   useEffect(() => {
-    fetch("/api/acceso").then((r) => r.json()).then((s) => setAbierto(!!s.abierto)).catch(() => {});
+    fetch("/api/acceso")
+      .then((r) => r.json())
+      .then((s) => setAbierto(!!s.abierto))
+      .catch(() => {});
   }, []);
 
   function entrar(id: AppRole) {
-    if (id === "ciudadania" || abierto) return onSelect(id);
+    if (id === "ciudadania" || abierto) {
+      setCedula("");
+      return onSelect(id);
+    }
     setPidiendo(id);
     setCodigo("");
+    setCedula("");
     setError("");
   }
 
@@ -35,11 +56,13 @@ export function RoleGate({ onSelect }: { onSelect: (role: AppRole) => void }) {
     setError("");
     try {
       const res = await fetch("/api/acceso", {
-        method: "POST", headers: { "Content-Type": "application/json" },
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ rol: pidiendo, codigo }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || "No se pudo validar el código");
+      setCedula("");
       onSelect(pidiendo);
     } catch (err) {
       setError(err instanceof Error ? err.message : "No se pudo validar el código");
@@ -49,74 +72,157 @@ export function RoleGate({ onSelect }: { onSelect: (role: AppRole) => void }) {
   }
 
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-center bg-[#F9FAFB] px-4 py-12 text-[#111827]">
-      <div className="w-full max-w-4xl">
-        <div className="text-center">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#2563EB]">
-            Territorio Previene
-          </p>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight text-[#111827]">
-            Selecciona tu perfil de acceso
-          </h1>
-          <p className="mt-2 text-sm text-[#6B7280]">
-            Plataforma PWA de gestión preventiva del riesgo por rol · Monitoreo y campo con código institucional
-          </p>
+    <div className="flex min-h-dvh flex-col bg-canvas-soft text-ink">
+      <header className="border-b border-hairline bg-canvas">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:h-16">
+          <Link href="/" aria-label="Territorio Previene, página principal" className="min-w-0">
+            <Marca compacta />
+          </Link>
+          <Button asChild variant="ghost" size="sm">
+            <Link href="/">
+              <Icon name="arrow_back" size={16} />
+              Página principal
+            </Link>
+          </Button>
         </div>
+      </header>
 
-        <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-3">
-          {ROLE_ORDER.map((id) => {
-            const r = ROLES[id];
-            const meta = ROLE_META[id];
-            return (
-              <div
-                key={id}
-                className="flex flex-col justify-between rounded-xl border border-[#E5E7EB] bg-white p-6 shadow-xs transition hover:border-[#111827]"
-              >
-                <div>
-                  <span className="inline-block rounded-md bg-[#F3F4F6] px-2.5 py-1 text-[11px] font-semibold text-[#374151]">
-                    {meta.tag}
-                  </span>
-                  <h2 className="mt-3 text-lg font-bold text-[#111827]">{r.label}</h2>
-                  <p className="mt-1 text-xs text-[#6B7280]">{r.who}</p>
-                  <p className="mt-3 text-sm leading-relaxed text-[#4B5563]">{r.mission}</p>
-                </div>
+      <main className="flex-1">
+        <section id="perfiles" className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:py-16">
+          <div className="max-w-2xl">
+            <h1 className="font-display text-4xl leading-[1.05] tracking-[-0.03em] text-ink sm:text-5xl">
+              ¿Cómo vas a usar Territorio Previene?
+            </h1>
+            <p className="mt-4 text-base leading-relaxed text-body">
+              Las familias entran sin registro. Campo y Monitoreo piden el código institucional de tu entidad
+              {abierto ? " (en esta prueba local el acceso está abierto)" : ""}.
+            </p>
+          </div>
 
-                <button
-                  type="button"
-                  onClick={() => entrar(id)}
-                  className="mt-6 w-full rounded-lg bg-[#111827] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#1F2937]"
-                >
-                  {meta.cta}
-                </button>
+          <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-3">
+            {LANDING_ROLE_ORDER.map((id) => {
+              const card = LANDING_ROLE_CARDS[id];
+              const mostrandoFormulario = pidiendo === id;
+              const institucional = id !== "ciudadania";
 
-                {pidiendo === id && (
-                  <form onSubmit={validar} className="mt-3 flex flex-col gap-2">
-                    <label className="text-xs font-semibold text-[#374151]" htmlFor={`codigo-${id}`}>
-                      Código institucional
-                    </label>
-                    <input
-                      id={`codigo-${id}`} type="password" autoComplete="off" autoFocus value={codigo}
-                      onChange={(e) => setCodigo(e.target.value)}
-                      className="rounded-lg border border-[#D1D5DB] px-3 py-2 text-sm"
-                    />
-                    <button
-                      type="submit" disabled={!codigo || enviando}
-                      className="rounded-lg border border-[#111827] px-3 py-2 text-xs font-semibold text-[#111827] disabled:opacity-40"
+              return (
+                <article key={id} className="flex flex-col justify-between border border-hairline bg-canvas p-6">
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <Badge variant={institucional ? "secondary" : "default"}>{card.badge}</Badge>
+                      <span className="flex size-10 items-center justify-center bg-canvas-soft text-ink">
+                        <Icon name={ICONO_ROL[id]} size={20} />
+                      </span>
+                    </div>
+
+                    <h3 className="mt-5 font-display text-xl text-ink">{card.titulo}</h3>
+                    <p className="mt-1.5 text-sm leading-relaxed text-body">{card.cuandoElegir}</p>
+
+                    <ul className="mt-5 space-y-2 border-t border-hairline pt-4 text-sm text-body">
+                      {card.incluye.map((item) => (
+                        <li key={item} className="flex items-start gap-2">
+                          <Icon name="check" size={16} className="mt-0.5 text-ink" />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div className="mt-6">
+                    <Button
+                      onClick={() => entrar(id)}
+                      variant={institucional ? "outline" : "default"}
+                      className="w-full"
                     >
-                      {enviando ? "Validando…" : "Validar"}
-                    </button>
-                    {error && <p role="alert" className="text-xs text-red-700">{error}</p>}
-                  </form>
-                )}
-              </div>
-            );
-          })}
-        </div>
+                      {institucional && !abierto && <Icon name="lock" size={16} />}
+                      {card.cta}
+                    </Button>
 
-        <p className="mt-8 text-center text-xs text-[#6B7280]">
-          Datos personales protegidos bajo Ley 1581 · Inferencia IA local / Fabric vía QVAC
-        </p>
-      </div>
+                    {mostrandoFormulario && (
+                      <form onSubmit={validar} className="mt-4 flex flex-col gap-3 border border-hairline bg-canvas-soft p-4">
+                        <div className="space-y-1.5">
+                          <Label className="text-xs font-semibold text-ink" htmlFor={`codigo-${id}`}>
+                            Código institucional
+                          </Label>
+                          <Input
+                            id={`codigo-${id}`}
+                            type="password"
+                            autoComplete="off"
+                            autoFocus
+                            value={codigo}
+                            onChange={(e) => setCodigo(e.target.value)}
+                            placeholder="Ingresa el código del equipo"
+                            aria-invalid={error ? true : undefined}
+                          />
+                        </div>
+
+                        <div className="space-y-1.5">
+                          <Label className="text-xs font-semibold text-body" htmlFor={`cedula-${id}`}>
+                            Cédula <span className="font-normal text-mute">(opcional, vista previa)</span>
+                          </Label>
+                          <Input
+                            id={`cedula-${id}`}
+                            type="text"
+                            inputMode="numeric"
+                            autoComplete="off"
+                            maxLength={12}
+                            value={cedula}
+                            onChange={(e) => setCedula(e.target.value.replace(/\D/g, ""))}
+                            placeholder="Solo dígitos (no se guarda)"
+                          />
+                        </div>
+
+                        {error && (
+                          <p role="alert" className="flex items-center gap-1.5 text-xs font-medium text-negative-deep">
+                            <Icon name="error" size={16} />
+                            {error}
+                          </p>
+                        )}
+
+                        <div className="flex items-center gap-2">
+                          <Button type="submit" size="sm" disabled={!codigo || enviando} className="flex-1">
+                            {enviando ? "Validando…" : "Validar e ingresar"}
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => {
+                              setPidiendo(null);
+                              setCodigo("");
+                              setCedula("");
+                              setError("");
+                            }}
+                          >
+                            Cancelar
+                          </Button>
+                        </div>
+                      </form>
+                    )}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+          <p className="mt-8 text-sm text-body">
+            ¿Primera vez aquí?{" "}
+            <Link href="/#como-funciona" className="font-semibold text-ink underline underline-offset-4">
+              Mira cómo funciona en la página principal
+            </Link>
+            .
+          </p>
+        </section>
+      </main>
+
+      <footer className="border-t border-hairline bg-canvas py-6">
+        <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-2 px-4 text-xs text-body sm:flex-row sm:items-center sm:px-6">
+          <p>
+            <strong className="font-semibold text-ink">Privacidad primero:</strong> las familias consultan de forma
+            anónima y nunca publicamos direcciones personales (Ley 1581).
+          </p>
+          <p className="text-mute">Asistencia apoyada en IA local (QVAC)</p>
+        </div>
+      </footer>
     </div>
   );
 }

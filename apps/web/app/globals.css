@@ -1,36 +1,278 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 
-:root {
-  --background: #f5f1ea;
-  --foreground: #1c1917;
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Tema: chrome de MediAgent (docs/ux/referencia-mediagent/globals.mediagent.css).
+ * Capas: [chrome] blanco y negro, paneles blancos, hairlines, CTA negro, Manrope + Inter
+ *        [semántica de riesgo] crítico/alto/medio/bajo y amenazas del mapa: NO se tiñen con la marca.
+ */
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-manrope), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+}
+
+/* Colores de marca en un @theme normal (no inline): así la landing puede redefinirlos con .tema-bn. */
+@theme {
+  /* Superficies y texto (Wise suavizado) */
+  --color-canvas: #ffffff;
+  --color-canvas-soft: #fafafa;
+  --color-canvas-warm: #f2f2f2;
+  --color-ink: #0a0a0a;
+  --color-ink-deep: #0a0a0a;
+  --color-body: #404040;
+  /* mute = muted-foreground de MediAgent (#737373, AA sobre blanco); mute-soft solo para íconos y placeholders */
+  --color-mute: #737373;
+  --color-mute-soft: #a3a3a3;
+  --color-hairline: #e5e5e5;
+  --color-hairline-strong: #d4d4d4;
+
+  /* Acción primaria: negro. Es CTA de producto, nunca "riesgo bajo". */
+  --color-primary: #0a0a0a;
+  --color-primary-active: #262626;
+  --color-primary-neutral: #e5e5e5;
+  --color-primary-pale: #f0f0f0;
 }
 
 @theme inline {
+  /* Semántica genérica de la interfaz */
+  --color-positive: #2ead4b;
+  --color-positive-deep: #054d28;
+  --color-warning: #ffd11a;
+  --color-warning-deep: #b86700;
+  --color-warning-content: #4a3b1c;
+  --color-negative: #d03238;
+  --color-negative-deep: #a72027;
+
+  /* Semántica de riesgo y amenaza de Territorio (README UX): se conservan */
+  --color-riesgo-critico: #dc2626;
+  --color-riesgo-alto: #f97316;
+  --color-riesgo-medio: #facc15;
+  --color-riesgo-bajo: #22c55e;
+  --color-amenaza-inundacion: #3b82f6;
+  --color-amenaza-deslizamiento: #a855f7;
+  --color-amenaza-incendio: #14b8a6;
+
+  /* Puente de tokens shadcn */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
-  --font-serif: var(--font-display);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Esquinas vivas (MediAgent pisa el radio del DESIGN.md a 0). rounded-full sigue siendo círculo. */
+  --radius-xs: 0px;
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+  --radius-2xl: 0px;
+  --radius-3xl: 0px;
+  --radius-4xl: 0px;
+
+  /* Sin multi-shadow ni glow: la elevación es contraste de superficie + hairline */
+  --shadow-xs: 0 0 #0000;
+  --shadow-sm: 0 0 #0000;
+  --shadow-md: 0 0 #0000;
+  --shadow-lg: 0 0 #0000;
+  --shadow-xl: 0 0 #0000;
+  --shadow-2xl: 0 0 #0000;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans), system-ui, sans-serif;
+:root {
+  --background: #fafafa;
+  --foreground: #0a0a0a;
+  --card: #ffffff;
+  --card-foreground: #0a0a0a;
+  --popover: #ffffff;
+  --popover-foreground: #0a0a0a;
+  --primary-foreground: #ffffff;
+  --secondary: #f0f0f0;
+  --secondary-foreground: #0a0a0a;
+  --muted: #fafafa;
+  --muted-foreground: #737373;
+  --accent: #f0f0f0;
+  --accent-foreground: #0a0a0a;
+  --destructive: #d03238;
+  --border: #e5e5e5;
+  --input: #d4d4d4;
+  --ring: #0a0a0a;
+  --radius: 0px;
+
+  /* Altura de la barra inferior de Campo, para que el foco no quede tapado */
+  --barra-inferior: 0px;
 }
 
-.font-serif {
-  font-family: var(--font-display), Georgia, serif;
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  html {
+    font-family: var(--font-sans);
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-bottom: var(--barra-inferior);
+  }
+  body {
+    background-color: var(--color-canvas-soft);
+    color: var(--color-ink);
+    font-feature-settings: "calt", "cv11";
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    overflow-wrap: break-word;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p,
+  li {
+    text-wrap: pretty;
+  }
+  ::selection {
+    background: #0a0a0a;
+    color: #ffffff;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--color-mute-soft);
+  }
+  /* Objetivos táctiles de 44 px en pantallas táctiles (WCAG 2.5.5) */
+  @media (pointer: coarse) {
+    :where(button, [role="button"], [role="tab"], select, input:not([type="checkbox"], [type="radio"])) {
+      min-block-size: 44px;
+    }
+  }
+}
+
+@layer components {
+  /* Titulares: Manrope muy pesado, el único momento de marca de cada pantalla */
+  .font-display {
+    font-family: var(--font-display);
+    font-weight: 800;
+    letter-spacing: -0.025em;
+  }
+  /* IDs operativos (INM-…, ZI-01): mono tabular */
+  .id-mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
+  .cifra {
+    font-variant-numeric: tabular-nums;
+  }
+  /* Indicador "en vivo" de MediAgent */
+  .live-dot {
+    position: relative;
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--color-positive);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .live-dot {
+      animation: live-pulse 1.6s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+  }
+  @keyframes live-pulse {
+    0%,
+    100% {
+      box-shadow: 0 0 0 0 rgba(46, 173, 75, 0.55);
+    }
+    50% {
+      box-shadow: 0 0 0 6px rgba(46, 173, 75, 0);
+    }
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+.shimmer {
+  background: linear-gradient(90deg, rgba(31, 34, 28, 0.04) 0%, rgba(31, 34, 28, 0.1) 50%, rgba(31, 34, 28, 0.04) 100%);
+  background-size: 200% 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .shimmer {
+    animation: shimmer 1.6s linear infinite;
+  }
+}
+
+/* Íconos Material Symbols: alineados con el texto y sin heredar el interlineado */
+.material-symbols-rounded {
+  line-height: 1;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+/* Overlays de shadcn (Radix): el scroll no se encadena a la página de atrás */
+[data-slot="dialog-content"],
+[data-slot="sheet-content"] {
+  overscroll-behavior: contain;
 }
 
 .leaflet-container {
   font: inherit;
-  background: #e7e5e4;
+  background: #f2f2f2;
+}
+/* Mapa base a color pero más suave, para que las zonas y los puntos de riesgo resalten encima. */
+.mapa-teselas {
+  filter: saturate(0.6) brightness(1.04);
+}
+/* Sin el recuadro de foco del navegador al hacer clic en un polígono (el teclado conserva su foco). */
+.leaflet-interactive:focus:not(:focus-visible) {
+  outline: none;
+}
+.leaflet-bar a,
+.leaflet-bar a:hover {
+  color: var(--color-ink);
+  border-color: var(--color-hairline) !important;
+}
+.leaflet-bar {
+  border: 1px solid var(--color-hairline-strong) !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+.leaflet-bar a:first-child,
+.leaflet-bar a:last-child {
+  border-radius: 0 !important;
+}
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  border-radius: 0;
+  box-shadow: none;
+  border: 1px solid var(--color-hairline-strong);
 }
 
 /* Respuestas QVAC (Markdown) */
 .qvac-md {
-  font-size: 0.75rem;
-  line-height: 1.55;
+  font-size: 0.8125rem;
+  line-height: 1.6;
   color: inherit;
   overflow-wrap: anywhere;
 }
@@ -47,10 +289,10 @@ body {
 .qvac-md h2,
 .qvac-md h3,
 .qvac-md h4 {
-  margin: 0.7em 0 0.35em;
+  margin: 0.8em 0 0.35em;
   font-weight: 700;
   line-height: 1.3;
-  color: #111827;
+  color: var(--color-ink);
 }
 .qvac-md h1 {
   font-size: 1.05rem;
@@ -82,33 +324,33 @@ body {
 }
 .qvac-md strong {
   font-weight: 700;
-  color: #111827;
+  color: var(--color-ink);
 }
 .qvac-md em {
   font-style: italic;
 }
 .qvac-md a {
-  color: #0f766e;
+  color: var(--color-ink-deep);
   text-decoration: underline;
   text-underline-offset: 2px;
 }
 .qvac-md code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-mono);
   font-size: 0.92em;
-  background: #eef2f7;
-  border-radius: 0.25rem;
-  padding: 0.1em 0.35em;
+  background: var(--color-canvas-soft);
+  border: 1px solid var(--color-hairline);
+  padding: 0.05em 0.3em;
 }
 .qvac-md pre {
   margin: 0.5em 0;
   padding: 0.65em 0.75em;
   overflow-x: auto;
-  border-radius: 0.5rem;
-  background: #111827;
-  color: #f3f4f6;
+  background: var(--color-ink);
+  color: #fafafa;
 }
 .qvac-md pre code {
   background: transparent;
+  border: 0;
   padding: 0;
   color: inherit;
   font-size: 0.7rem;
@@ -116,27 +358,360 @@ body {
 .qvac-md blockquote {
   margin: 0.5em 0;
   padding: 0.25em 0 0.25em 0.75em;
-  border-left: 3px solid #cbd5e1;
-  color: #4b5563;
+  border-left: 3px solid var(--color-primary);
+  color: var(--color-body);
 }
 .qvac-md hr {
   margin: 0.75em 0;
   border: 0;
-  border-top: 1px solid #e5e7eb;
+  border-top: 1px solid var(--color-hairline);
 }
 .qvac-md table {
   width: 100%;
   margin: 0.5em 0;
   border-collapse: collapse;
-  font-size: 0.7rem;
+  font-size: 0.72rem;
 }
 .qvac-md th,
 .qvac-md td {
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--color-hairline);
   padding: 0.35em 0.5em;
   text-align: left;
 }
 .qvac-md th {
-  background: #f3f4f6;
+  background: var(--color-canvas-soft);
   font-weight: 600;
+}
+
+/* ---------------------------------------------------------------------------------------------- */
+/* Transiciones entre documentos (landing <-> app): fundido corto. Mejora progresiva: sin soporte, la
+   navegación es instantánea. Solo con movimiento permitido. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 240ms;
+  animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* ---------------------------------------------------------------------------------------------- */
+/* Landing pública (/). Todo lo que se mueve con el scroll es mejora progresiva: sin soporte de
+   animaciones ligadas al scroll, o con movimiento reducido, cada elemento queda en su estado final. */
+.lp-header {
+  border-bottom: 1px solid var(--color-hairline);
+  background-color: var(--color-canvas-soft);
+}
+.lp-progreso {
+  display: none;
+}
+
+@supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* El encabezado pasa de transparente a panel blanco con hairline en los primeros 96 px. */
+    .lp-header {
+      border-bottom-color: transparent;
+      animation: lp-header linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 96px;
+    }
+    /* Barra de progreso de lectura bajo el encabezado. */
+    .lp-progreso {
+      display: block;
+      transform-origin: left center;
+      animation: lp-escala-x linear both;
+      animation-timeline: scroll(root);
+    }
+    /* Bloques clave entran al aparecer en pantalla (no todas las secciones). */
+    .lp-aparece {
+      animation: lp-aparece linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+    /* Las barras de costo crecen mientras se leen. */
+    .lp-crece {
+      transform-origin: left center;
+      animation: lp-escala-x linear both;
+      animation-timeline: view();
+      animation-range: entry 40% cover 45%;
+    }
+  }
+}
+
+@keyframes lp-header {
+  to {
+    border-bottom-color: var(--color-hairline);
+    background-color: var(--color-canvas);
+  }
+}
+@keyframes lp-escala-x {
+  from {
+    scale: 0 1;
+  }
+  to {
+    scale: 1 1;
+  }
+}
+@keyframes lp-escala-y {
+  from {
+    scale: 1 0;
+  }
+  to {
+    scale: 1 1;
+  }
+}
+@keyframes lp-aparece {
+  from {
+    opacity: 0;
+    translate: 0 32px;
+  }
+}
+
+/* Entrada del hero al cargar: el único momento orquestado sin scroll. */
+@media (prefers-reduced-motion: no-preference) {
+  .lp-entrada > * {
+    animation: lp-aparece 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .lp-entrada > :nth-child(2) {
+    animation-delay: 80ms;
+  }
+  .lp-entrada > :nth-child(3) {
+    animation-delay: 160ms;
+  }
+  .lp-entrada > :nth-child(4) {
+    animation-delay: 240ms;
+  }
+  .lp-resultado {
+    animation: lp-aparece 360ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+}
+
+
+/* Plano de zonas (MapaZonas): mismos colores que el mapa de la app. */
+.mz-zona {
+  fill: #fbbf24;
+  fill-opacity: 0.3;
+  stroke: #a16207;
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  transition:
+    fill 450ms ease,
+    fill-opacity 450ms ease,
+    stroke 450ms ease,
+    opacity 450ms ease;
+}
+.mz-zona[data-amenaza="alta"] {
+  fill: #ea580c;
+  fill-opacity: 0.4;
+  stroke: #9a3412;
+}
+.mz-cauce {
+  fill: none;
+  stroke: #1d4ed8;
+  stroke-width: 1.75;
+  stroke-opacity: 0.85;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.mz-hero .mz-zona {
+  fill-opacity: 0.45;
+}
+.mz-hero .mz-zona[data-amenaza="alta"] {
+  fill-opacity: 0.62;
+}
+.mz-etiquetas text {
+  fill: var(--color-body);
+  paint-order: stroke;
+  stroke: #fff;
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  font: 500 11px/1 var(--font-geist-mono), ui-monospace, monospace;
+  letter-spacing: 0.02em;
+}
+
+/* Hero: las zonas aparecen en el orden en que el plan las atendería; los cauces se trazan. */
+@media (prefers-reduced-motion: no-preference) {
+  .mz-hero .mz-zona {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: mz-entra 650ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(var(--i, 0) * 90ms + 250ms);
+  }
+  .mz-hero .mz-cauce {
+    stroke-dasharray: 1;
+    animation: mz-traza 1400ms ease-out both 200ms;
+  }
+  .mz-etiquetas text {
+    animation: mz-etiqueta 400ms ease-out both;
+    animation-delay: calc(var(--i, 0) * 90ms + 550ms);
+  }
+}
+@keyframes mz-entra {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
+}
+@keyframes mz-etiqueta {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes mz-traza {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.mz-insignia {
+  opacity: 0;
+}
+.mz-insignia rect {
+  fill: var(--color-ink);
+}
+.mz-insignia text {
+  fill: #fff;
+  font: 700 12px/1 var(--font-inter), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.mz-ruta {
+  fill: none;
+  stroke: var(--color-ink-deep);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  vector-effect: non-scaling-stroke;
+  opacity: 0;
+}
+
+
+@media (prefers-reduced-motion: no-preference) {
+  .mz-insignia {
+    transition: opacity 350ms ease;
+  }
+  .mz-ruta {
+    transition:
+      stroke-dashoffset 1200ms cubic-bezier(0.4, 0, 0.2, 1),
+      opacity 200ms ease;
+  }
+}
+
+/* Preguntas frecuentes: details nativos, el contenido se despliega animando su alto. */
+.lp-faq details {
+  border-bottom: 1px solid var(--color-hairline);
+}
+.lp-faq summary {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 20px 0;
+  list-style: none;
+  cursor: pointer;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--color-ink);
+}
+.lp-faq summary::-webkit-details-marker {
+  display: none;
+}
+.lp-faq summary:hover {
+  color: var(--color-ink-deep);
+}
+.lp-faq .lp-faq-icono {
+  rotate: -90deg;
+}
+.lp-faq details[open] > summary .lp-faq-icono {
+  rotate: 0deg;
+}
+.lp-faq details::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  contain: layout;
+}
+.lp-faq details:not([open])::details-content {
+  block-size: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lp-faq .lp-faq-icono {
+    transition: rotate 200ms ease;
+  }
+  .lp-faq details::details-content {
+    transition:
+      block-size 300ms ease-in-out,
+      content-visibility 300ms ease-in-out allow-discrete;
+  }
+}
+
+/* Monitoreo (#89): filas de la tabla navegables con teclado. */
+.l1-fila:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+/* Insignias de zona sobre el mapa: color = nivel de riesgo (semántica, no marca) */
+.mapa-badge {
+  display: inline-block;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  border: 1.5px solid var(--c);
+  background: #fff;
+  color: var(--color-ink);
+  padding: 2px 8px;
+  font: 600 11px/1.4 var(--font-inter), system-ui, sans-serif;
+  cursor: pointer;
+}
+.mapa-badge::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 5px;
+  border-radius: 999px;
+  background: var(--c);
+  vertical-align: 1px;
+}
+.mapa-badge-activo {
+  background: var(--color-ink);
+  border-color: var(--color-ink);
+  color: #fff;
+}
+.mapa-badge-punto {
+  display: inline-flex;
+  min-width: 20px;
+  height: 20px;
+  transform: translate(-50%, -50%);
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 2px solid #fff;
+  background: var(--c);
+  color: #fff;
+  padding: 0 4px;
+  font: 700 10px/1 var(--font-inter), system-ui, sans-serif;
+  box-shadow: 0 0 0 1px rgba(31, 34, 28, 0.35);
+  cursor: pointer;
+}
+
+/* Mapa 3D del hero mientras carga three.js: cuadrícula tenue en las líneas del tema, sin saltos al aparecer. */
+.mapa-cuadricula {
+  background-image:
+    linear-gradient(var(--color-hairline) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-hairline) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse at 65% 55%, #000 25%, transparent 75%);
+}
+
+/* Landing pública: fondo blanco puro (la app usa #fafafa para separar paneles). */
+.tema-bn {
+  --color-canvas-soft: #ffffff;
+  --background: #ffffff;
 }

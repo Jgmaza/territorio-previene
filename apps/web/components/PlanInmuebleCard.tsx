@@ -3,13 +3,25 @@
 import { useEffect, useState } from "react";
 import { formatCop } from "@/lib/format";
 import type { PlanInmueble } from "@/lib/planInmueble";
+import { Icon } from "./Icon";
+import { Skeleton } from "@/components/ui/skeleton";
 
 type Vista = Omit<PlanInmueble, "costo_estimado_cop"> & { costo_estimado_cop?: number };
 
 const PRIORIDAD: Record<string, string> = { urgente: "Urgente", alta: "Alta", media: "Media", baja: "Baja" };
 
 /** Plan de mejoramiento del inmueble (lo genera el worker). La base es determinista; la explicación puede venir de QVAC. */
-export function PlanInmuebleCard({ idInmueble }: { idInmueble: string }) {
+export function PlanInmuebleCard({
+  idInmueble,
+  mostrarCostos = true,
+}: {
+  idInmueble: string;
+  /**
+   * Costos de referencia por acción. El servidor ya los quita a una sesión de campo; esto los oculta también
+   * cuando la pantalla es de campo y la sesión es de monitoreo (o modo desarrollo abierto).
+   */
+  mostrarCostos?: boolean;
+}) {
   const [plan, setPlan] = useState<Vista | null>(null);
   const [estado, setEstado] = useState<"cargando" | "ok" | "sin_plan">("cargando");
 
@@ -23,31 +35,53 @@ export function PlanInmuebleCard({ idInmueble }: { idInmueble: string }) {
     return () => { cancelado = true; };
   }, [idInmueble]);
 
-  if (estado === "cargando") return <p className="text-xs text-stone-500">Cargando plan de mejoramiento…</p>;
-  if (estado === "sin_plan" || !plan) return <p className="text-xs text-stone-500">Plan de mejoramiento aún no generado.</p>;
+  if (estado === "cargando")
+    return (
+      <div className="space-y-2" role="status" aria-label="Cargando plan de mejoramiento">
+        <Skeleton className="h-3 w-1/2" />
+        <Skeleton className="h-12 w-full" />
+      </div>
+    );
+  if (estado === "sin_plan" || !plan) return <p className="text-xs text-mute">Plan de mejoramiento aún no generado.</p>;
 
   return (
-    <div className="rounded-lg border border-stone-200 p-3 text-sm">
-      <p className="text-[11px] font-semibold uppercase tracking-wide text-stone-500">
-        Plan de mejoramiento · prioridad {PRIORIDAD[plan.prioridad] ?? plan.prioridad}
-      </p>
-      <p className="mt-1 text-stone-700">{plan.narrativa}</p>
-      <p className="mt-0.5 text-[10px] uppercase tracking-wide text-teal-700">
+    <section className="text-sm" aria-labelledby={`plan-${idInmueble}`}>
+      <div className="flex items-baseline justify-between gap-3">
+        <h3 id={`plan-${idInmueble}`} className="text-sm font-semibold text-ink">
+          Plan de mejoramiento
+        </h3>
+        <span className="text-xs text-mute">
+          Prioridad <span className="font-semibold text-ink">{(PRIORIDAD[plan.prioridad] ?? plan.prioridad).toLowerCase()}</span>
+        </span>
+      </div>
+      <p className="mt-1.5 leading-relaxed text-body">{plan.narrativa}</p>
+      <p className="mt-1 flex items-center gap-1 text-xs text-mute">
+        <Icon name={plan.narrativa_origen === "qvac-fabric" ? "neurology" : "auto_awesome_motion"} size={14} />
         {plan.narrativa_origen === "qvac-fabric" ? "Explicación redactada por QVAC" : "Resumen automático"}
       </p>
-      <ul className="mt-2 flex flex-col gap-1.5">
-        {plan.acciones.map((a) => (
-          <li key={a.id} className="rounded border border-stone-100 bg-stone-50 p-2 text-xs">
-            <span className="font-medium text-stone-800">{a.titulo}</span>
-            <span className="block text-stone-600">{a.detalle}</span>
-            {a.costo_ref_cop !== undefined && <span className="text-stone-500">Costo de referencia: {formatCop(a.costo_ref_cop)}</span>}
-            {a.costo_nota && <span className="text-stone-500">{a.costo_nota}</span>}
+      <ol className="mt-3 divide-y divide-hairline border border-hairline">
+        {plan.acciones.map((a, i) => (
+          <li key={a.id} className="flex gap-3 px-3 py-2.5 text-[13px]">
+            <span className="cifra mt-px flex size-5 shrink-0 items-center justify-center bg-canvas-soft text-xs font-semibold text-body">
+              {i + 1}
+            </span>
+            <span className="min-w-0">
+              <span className="block font-medium text-ink">{a.titulo}</span>
+              <span className="block text-body">{a.detalle}</span>
+              {mostrarCostos && a.costo_ref_cop !== undefined && (
+                <span className="cifra block text-xs text-mute">Costo de referencia: {formatCop(a.costo_ref_cop)}</span>
+              )}
+              {mostrarCostos && a.costo_nota && <span className="block text-xs text-mute">{a.costo_nota}</span>}
+            </span>
           </li>
         ))}
-      </ul>
+      </ol>
       {plan.alerta_lluvia && (
-        <p className="mt-2 text-xs text-amber-800">Alerta de lluvia vigente en la zona ({plan.alerta_lluvia.replace("_", " ")}).</p>
+        <p className="mt-2 flex items-center gap-1.5 text-xs font-medium text-warning-content">
+          <Icon name="rainy" size={16} className="text-warning-deep" />
+          Alerta de lluvia vigente en la zona ({plan.alerta_lluvia.replace("_", " ")}).
+        </p>
       )}
-    </div>
+    </section>
   );
 }

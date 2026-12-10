@@ -1,20 +1,26 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Inter, Source_Sans_3 } from "next/font/google";
+import { Geist_Mono, Inter, Manrope } from "next/font/google";
+import "material-symbols/rounded.css";
 import "./globals.css";
-
-const display = Fraunces({
-  variable: "--font-display",
-  subsets: ["latin"],
-});
+import { TooltipProvider } from "@/components/ui/tooltip";
 
 const inter = Inter({
   variable: "--font-inter",
   subsets: ["latin"],
 });
 
-const sans = Source_Sans_3({
-  variable: "--font-sans",
+// Titulares (theme MediAgent: display muy pesado). Inter sigue siendo la tipografía de la UI y de los PDF.
+const manrope = Manrope({
+  variable: "--font-manrope",
   subsets: ["latin"],
+  weight: ["600", "700", "800"],
+});
+
+// IDs operativos (INM-…, ZI-01).
+const geistMono = Geist_Mono({
+  variable: "--font-geist-mono",
+  subsets: ["latin"],
+  weight: ["400", "500"],
 });
 
 export const metadata: Metadata = {
@@ -29,9 +35,10 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0f3d3a",
+  themeColor: "#ffffff",
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({
@@ -40,9 +47,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es">
-      <body className={`${display.variable} ${sans.variable} ${inter.variable} antialiased`}>
-        {children}
+    <html lang="es" className={`${inter.variable} ${manrope.variable} ${geistMono.variable}`}>
+      <body className="font-sans antialiased">
+        <TooltipProvider delayDuration={300}>{children}</TooltipProvider>
       </body>
     </html>
   );

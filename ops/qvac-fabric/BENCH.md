@@ -23,6 +23,7 @@ Notas:
 | Opción | Hardware / modelo viable | Coste aprox. | Rendimiento esperado | Cuándo |
 |--------|--------------------------|--------------|----------------------|--------|
 | **Mac M2 Pro (esta máquina)** | 0.6B Q4 (medido); 7–8B Q4 posible con cuidado | **$0** compute (solo electricidad / no dormir) | **~170 tok/s** en 0.6B; 7B mucho más lento | Hack + demo en vivo |
+| **Oracle Always Free A1** (2 OCPU / 12 GB ARM) | 0.6B cómodo; 7B Q4 lento | **$0** | CPU arm64; peor que Mac Metal | Fallback 24/7 — guía [`ORACLE_A1.md`](./ORACLE_A1.md) |
 | **VPS CPU** (p.ej. DO Basic 8 GB / 4 vCPU) | 0.6B–2B; 7B Q4 justo | **~$48/mes** (~$0.07/h) | Lento (CPU); OK para pocas consultas/h | Demo ligera 24/7 sin GPU |
 | **VPS CPU 16 GB** | Hasta ~7B Q4 a trompicones | **~$96/mes** | Mejor que 8 GB, sigue CPU | Equipo remoto sin Mac siempre on |
 | **GPU RTX 4090** RunPod Community / Secure | 7B–27B cómodo | **$0.34 / $0.89 por hora** | Muy por encima del Mac en 7B+ | Pitch “nivel evento”, jueces 24/7 |

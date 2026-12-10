@@ -68,18 +68,22 @@ No mergear a `main` sin revisión explícita del equipo.
 | **CI** | GitHub Actions [`.github/workflows/ci-web.yml`](../.github/workflows/ci-web.yml) — test QVAC + `pnpm build` en PR/push `dev`/`main` |
 | **CD** | Conectar el repo en Vercel → Production branch **`main`** → cada merge a `main` redeploy. Si Git no está conectado aún: Dashboard → Project → Settings → Git → Connect `Jgmaza/territorio-previene`, **Root Directory = `apps/web`**. Mientras tanto: `cd apps/web && npx vercel deploy --prod` |
 
-### LLM momentáneo (evento + túnel Mac)
+### LLM momentáneo (evento + túnel Mac de José)
+
+**Si no tenías el túnel configurado:** José arranca Fabric + `cloudflared` y reparte la URL `*.trycloudflare.com` → ponerla en `QVAC_API_URL_FALLBACK` (Vercel + `.env.local`). Pasos: [`ops/qvac-fabric/TUNNEL.md`](../ops/qvac-fabric/TUNNEL.md). Topología/reintentos: [`QVAC_TOPOLOGY.md`](QVAC_TOPOLOGY.md). Owner smoke: **#91** (@danelmott).
+
+**VPS gratis (mientras):** Oracle Always Free Ampere A1 (2 OCPU / 12 GB) con el mismo Fabric 0.6B y URL fija → [`ops/qvac-fabric/ORACLE_A1.md`](../ops/qvac-fabric/ORACLE_A1.md). Preferible como `QVAC_API_URL_FALLBACK` estable; el túnel Mac queda de emergencia / demo en sala.
 
 | Variable | Valor demo |
 |----------|------------|
 | `QVAC_API_URL` | Endpoint evento `64.226.114.64` |
 | `QVAC_API_TOKEN` | Token del evento |
-| `QVAC_API_URL_FALLBACK` | Túnel Cloudflare → Fabric en la Mac (`ops/qvac-fabric`) |
+| `QVAC_API_URL_FALLBACK` | Túnel Cloudflare → Fabric en la Mac de José |
 | `QVAC_API_TOKEN_FALLBACK` | vacío (túnel / localhost) |
 
-Smoke prod: `POST /api/qvac` devolvió `source: qvac-fabric` (primario). Si el evento da 5xx → `qvac-fabric-fallback`.
+Smoke prod: `POST /api/qvac` → `source: qvac-fabric` (primario). Si el evento da 5xx → `qvac-fabric-fallback`.
 
-Fabric local + costeo: [`ops/qvac-fabric/BENCH.md`](../ops/qvac-fabric/BENCH.md) · túnel: [`ops/qvac-fabric/TUNNEL.md`](../ops/qvac-fabric/TUNNEL.md).
+Fabric local + costeo: [`ops/qvac-fabric/BENCH.md`](../ops/qvac-fabric/BENCH.md).
 
 ### Variables de entorno (Production / Preview) — ya cargadas en Vercel
 

@@ -2,7 +2,7 @@
 
 **Owner:** @Jgmaza (issue #29)  
 **Fecha captura:** 2026-12-09  
-**Estado:** hipótesis + hallazgos de conversación (aún no mentoría formal del hack)
+**Estado:** hipótesis + hallazgos de conversación; **cierre operativo** con inventario del worker en [`INFORME_DATOS_WORKER.md`](./INFORME_DATOS_WORKER.md) (2026-12-10)
 
 ## 1. Cómo actúan hoy (lo que te dijeron)
 
@@ -86,9 +86,11 @@ Ver también `PITCH_PROMESA.md`.
 **Demo:** zona crítica → familias expuestas → costo reubicar/mitigar → QVAC recomienda prevenir/actuar/canales.  
 **Cierre:** el mismo motor se re-alimenta con POT/IDEAM/IGAC/… hacia un modelo institucional.
 
-## 6. Pendiente validar con mentor de riesgo del evento
+## 6. Pendiente post-demo (no bloquea #29)
 
-- [ ] Confirmar los 3 campos del popup
+Mentoría formal con entidad sigue abierta como investigación; el contrato de datos P0 del MVP ya está fijado por el worker (IDEAM lluvia + UNGRD histórico). Residual:
+
+- [ ] Confirmar los 3 campos del popup con mentor del evento
 - [ ] Una cifra local de costo reubicación / afectación (aunque sea orden de magnitud citado)
 - [ ] Equivalente “C5” en Barranquilla (nombre real del centro de monitoreo)
 - [ ] Qué canal oficial quieren que la app recomiende primero a familias

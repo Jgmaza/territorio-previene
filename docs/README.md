@@ -41,6 +41,7 @@ Fuentes binarias (referencia): `.docx` y `.pdf` en esta carpeta.
 | [`FUNCIONALIDADES_POR_ROL.md`](FUNCIONALIDADES_POR_ROL.md) | Qué puede hacer / ver cada rol (desbloquea UI, QVAC, push) |
 | [`INVESTIGACION_DATOS.md`](INVESTIGACION_DATOS.md) | Investigación de datos |
 | [`VALIDACION_GESTORES.md`](VALIDACION_GESTORES.md) | Hallazgos con gestores |
+| [`INFORME_DATOS_WORKER.md`](INFORME_DATOS_WORKER.md) | Qué consulta el worker ahora (cierre #29) |
 | [`MODELO_RIESGO.md`](MODELO_RIESGO.md) | Modelo de riesgo: variables, pesos, niveles, plan por zona y costos |
 | [`CANALES_OFICIALES_FAMILIAS.md`](CANALES_OFICIALES_FAMILIAS.md) | Canales oficiales verificados para familias (#16) |
 | [`CAPAS_GIS_POPUP.md`](CAPAS_GIS_POPUP.md) | Capas GIS de Barranquilla y campos del popup del polígono (#18) |
@@ -53,4 +54,5 @@ Fuentes binarias (referencia): `.docx` y `.pdf` en esta carpeta.
 |-----|-----------|
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Flujo Git / PRs |
 | [`PLANES/`](PLANES/) | Planes por persona |
-| [`ux/README.md`](ux/README.md) | UX |
+| [`ux/README.md`](ux/README.md) | UX (flujos por rol) |
+| [`ux/referencia-mediagent/`](ux/referencia-mediagent/) | Theme MediAgent como referencia UX/UI para refresh gráfico |

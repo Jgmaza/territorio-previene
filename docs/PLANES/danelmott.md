@@ -1,28 +1,33 @@
 # Plan individual — @danelmott (MVP L1)
 
-**Rol:** Implementación **QVAC×3 actores** + job cron técnico + QA datos  
-**Depende de:** decisión de topología QVAC de **@Jgmaza** (local / Fabric / P2P)
+**Rol:** Implementación **QVAC×3** + worker/cron + QA smoke LLM  
+**Depende de:** topología QVAC de **@Jgmaza** (`docs/QVAC_TOPOLOGY.md` — Fabric evento + fallback Mac)
 
 ## Regla
 
-Toda IA = **QVAC**. Cero APIs cloud de inferencia. No eliges la topología: la implementas según `docs/QVAC_TOPOLOGY.md` (José).
+Toda IA = **QVAC**. Cero APIs cloud de inferencia.
 
-## MVP L1 — qué entregas
+## Prioridad ahora (demo)
 
-1. Cliente QVAC **Fabric** (`QvacClient` + API key del evento; ver `docs/QVAC_TOPOLOGY.md`)
-2. Capa **interpretativa**: score/plan derived + señal del worker → recomendaciones ×3
-   - Gestión: qué **prevenir** (`prompts/chat_mapa.md`)
-   - Campo: qué **actuar** (`prompts/campo_intervencion.md`)
-   - Familias: **alerta + canales** (`prompts/familia_canales.md`)
-3. Job cron técnico (ingest → clean → rescore) → alimenta el mismo contexto QVAC (P0 IDEAM)
-4. Research APIs (#15, #18) y canales (#16)
-5. **SDK (campo/familias):** speech-to-text, visor/multimodal, offline — roadmap #22/#38; no hay “contrato JSON” con Drave
+| Issue | Qué |
+|-------|-----|
+| **#107** | **QA contenido:** respuesta LLM vs **score + contexto actual** (señales) ×3 actores |
+| **#92** | Worker actualidad: instituciones → señales para QVAC (si aún hay gaps) |
+| **#64** | Persistir ingest lluvia/UNGRD en BD |
+| **#80** | Release/Fabric propio (ops, con José) |
+| **#38** | Campo + QVAC; SDK STT/visor = L2 (UI en #90) |
 
-## No es tuyo (owner José)
+## Ya cerrado (referencia)
 
-- Decidir local vs server vs P2P
-- Validar con gestores de riesgo qué datos importan / qué lenguaje quieren oír
+#91 smoke LLM + reintentos/túnel (evidencia en hilo) · #51 worker IDEAM/UNGRD · #21 cron · #22 QVAC×3 base · research #15/#16/#18
+
+## MVP L1 — entregas
+
+1. Cliente Fabric estable (primario + fallback)  
+2. Contexto interpretativo: score/plan + señales worker → ×3 actores  
+3. Job ingest institucional vivo → mismos `senales` que lee `/api/qvac`  
+4. SDK campo/familias (STT, visor) — roadmap L2  
 
 ## Git
 
-Branch `qvac/*` o `docs/*` → **PR a `dev`**. Spec: `docs/MVP_L1.md`
+Branch `qvac/*` o `data/*` → **PR a `dev`**.

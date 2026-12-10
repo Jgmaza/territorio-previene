@@ -6,6 +6,12 @@
 
 Este documento describe **quién usa cada interfaz, qué información ve y cómo interactúa**. La información técnica (datos, modelo, integración) vive en los issues de datos y de la PWA.
 
+## Referencia gráfica (MediAgent)
+
+Theme de producto claro (canvas sage + CTA lime + hairlines) traído de MediAgent para actualizar la PWA sin tocar la semántica de riesgo/mapa:
+
+→ [`referencia-mediagent/README.md`](referencia-mediagent/README.md)
+
 ## Flujo MVP (producto)
 
 1. Foto cuaderno (origen): ![cuaderno](flujo-mvp-jose.jpg)
@@ -53,6 +59,8 @@ Transcripción + skill: [`../FLUJO_MVP.md`](../FLUJO_MVP.md) · [`.cursor/skills
 
 ## Flujos de interacción por actor
 
+> Navegación entre los tres destinos (sidebar / drawer, quién ve qué): [`navegacion.md`](navegacion.md) (#88).
+
 ### 1. Equipo de prevención de riesgo (escritorio)
 
 **Objetivo:** priorizar dónde prevenir y ver qué plan aplicar por zona.
@@ -64,6 +72,8 @@ Transcripción + skill: [`../FLUJO_MVP.md`](../FLUJO_MVP.md) · [`.cursor/skills
 5. **Revisa el plan de la zona** (medida y orden), que se alimenta de `plan_zonas` cuando esté publicado.
 
 **Pantallas:** `L1_admin_gestion.pen` (escritorio y móvil PWA).
+
+Tabla de riesgos con costos y señales, mapa con badges y chat por zona: [`monitoreo.md`](monitoreo.md) (#89).
 
 ### 2. Funcionario de campo (móvil PWA)
 
@@ -77,7 +87,11 @@ Transcripción + skill: [`../FLUJO_MVP.md`](../FLUJO_MVP.md) · [`.cursor/skills
 
 **Pantallas:** `L2_funcionario_campo.pen` (escritorio, mapa de visita y checklist/reporte).
 
+Superficie móvil actual (Lista · Mapa · Visita · Alertas), regla de la cola y hooks QVAC de capa 2: [`campo.md`](campo.md) (#90).
+
 ### 3. Familias en zonas de riesgo (móvil PWA)
+
+> Entrada actual de la PWA: [landing ciudadana](landing_ciudadana.md) (#87), con video, cifras de pitch, consulta por barrio/cédula y chat QVAC.
 
 **Objetivo:** entender el riesgo de su casa o barrio, saber qué hacer y a qué canal oficial acudir.
 

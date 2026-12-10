@@ -1,17 +1,23 @@
 /** Dibuja una `Ficha` (lib/pdfFicha.ts) en un PDF A4 con pdf-lib. Solo plantilla: no hay IA ni red. */
-import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf-lib";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+import { PDFDocument, rgb, type PDFFont, type PDFPage } from "pdf-lib";
+import fontkit from "@pdf-lib/fontkit";
 import type { Bloque, Ficha } from "./pdfFicha.ts";
 
 const W = 595.28, H = 841.89, M = 48, ANCHO = W - 2 * M;
 const TEAL = rgb(0.06, 0.37, 0.35), GRIS = rgb(0.4, 0.4, 0.4), LINEA = rgb(0.8, 0.8, 0.78), TEXTO = rgb(0.1, 0.1, 0.1);
 const ROJO = rgb(0.7, 0.1, 0.1);
 
-/** Helvetica estándar solo codifica WinAnsi (acentos y ñ sí). Lo demás se reemplaza para no romper el PDF. */
+/** Inter (OFL) embebida, subconjunto latino: acentos, ñ, ¿¡ y puntuación tipográfica. Lo que no cubra se reemplaza para no romper el PDF. */
+const leerFuente = (n: string) => readFile(join(/*turbopackIgnore: true*/ process.cwd(), "lib", "fonts", n));
+
+const SOPORTADOS = new WeakMap<PDFFont, Set<number>>();
 function seguro(s: string, f: PDFFont): string {
+  let cubiertos = SOPORTADOS.get(f);
+  if (!cubiertos) SOPORTADOS.set(f, cubiertos = new Set(f.getCharacterSet()));
   let out = "";
-  for (const ch of s.replace(/\s+/g, " ").replace(/[–—]/g, "-")) {
-    try { f.encodeText(ch); out += ch; } catch { out += "?"; }
-  }
+  for (const ch of s.replace(/\s+/g, " ").replace(/[–—]/g, "-")) out += cubiertos.has(ch.codePointAt(0)!) ? ch : "?";
   return out;
 }
 
@@ -40,8 +46,9 @@ export async function renderizarPdf(ficha: Ficha): Promise<Uint8Array> {
   doc.setTitle(ficha.titulo);
   doc.setAuthor("Territorio Previene");
   doc.setCreator("Territorio Previene (plantilla)");
-  const f = await doc.embedFont(StandardFonts.Helvetica);
-  const b = await doc.embedFont(StandardFonts.HelveticaBold);
+  doc.registerFontkit(fontkit);
+  const f = await doc.embedFont(await leerFuente("inter-latin-400-normal.woff"), { subset: true });
+  const b = await doc.embedFont(await leerFuente("inter-latin-700-normal.woff"), { subset: true });
 
   let page: PDFPage;
   let y = 0;

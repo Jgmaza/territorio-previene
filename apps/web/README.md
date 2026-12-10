@@ -36,9 +36,9 @@ El navegador solo dice **qué** zona o inmueble consulta. El **servidor arma el 
 | `campo` | ficha del inmueble, plan sin costos, visita (checklist y notas), lluvia | costos, coordenadas |
 | `familias` | agregados de la zona y canales verificados | inmuebles, hogares, costos, conteos de vulnerables |
 
-- Con `QVAC_API_TOKEN` → Fabric (`lib/qvacClient.ts`: timeout 30 s, `max_tokens` 2000 (el modelo gasta tokens en razonar antes de responder), un reintento en error de red/5xx/429, el razonamiento `<think>` del modelo se descarta).
-- Si falla (`sin_token`, `timeout`, `http_500`, `tls`, `respuesta_vacia`…) → respaldo local con plantillas, y la respuesta trae `source` y `degraded` (la demo no se cae).
-- `QVAC_MODE=off` fuerza el respaldo; con `QVAC_API_URL` a localhost el token es opcional.
+- Fabric (`lib/qvacClient.ts`): primario `QVAC_API_URL` (evento) → **reintento ~800 ms** en red/timeout/429/5xx → si hay `QVAC_API_URL_FALLBACK`, **túnel de la Mac de José** (`source: qvac-fabric-fallback`). Token opcional en localhost / `*.trycloudflare.com`.
+- Si primario y fallback fallan → respaldo local (plantillas) con `source` / `degraded` (la demo no se cae).
+- `QVAC_MODE=off` fuerza el respaldo. **Cómo usar el túnel si no estaba:** [`ops/qvac-fabric/TUNNEL.md`](../../ops/qvac-fabric/TUNNEL.md) · topología [`docs/QVAC_TOPOLOGY.md`](../../docs/QVAC_TOPOLOGY.md).
 
 Pruebas del contexto, la privacidad y el cliente: `node --test apps/web/tests/qvac.test.mjs` (Node ≥ 22).
 

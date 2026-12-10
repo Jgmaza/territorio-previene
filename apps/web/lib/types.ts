@@ -42,6 +42,12 @@ export interface PlanZona {
   costo_mitigar_cop: number;
   costo_reubicar_cop: number;
   costo_oportunidad_estimado_cop: number;
+  /** Altos de la zona (plan_zonas.n_altos). */
+  n_altos?: number;
+  /** Costo total del plan de la zona: reubicar + mitigar + visitas (plan_zonas.costo_plan_cop). */
+  costo_plan_cop?: number;
+  /** Techo de pérdida si no se actúa: críticos + altos × 135 M (plan_zonas.costo_no_actuar_cop). */
+  costo_no_actuar_cop?: number;
   justificacion: string;
 }
 

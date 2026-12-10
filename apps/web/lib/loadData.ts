@@ -1,5 +1,6 @@
 import Papa from "papaparse";
 import type { PlanZona, RiesgoInmueble, RiskLevel, PlanMedida } from "./types";
+import type { LluviaSnapshot } from "./lluviaView";
 
 async function fetchText(path: string): Promise<string> {
   const res = await fetch(path);
@@ -13,7 +14,11 @@ function num(v: string | undefined, fallback = 0): number {
 }
 
 export async function loadRiesgoInmuebles(): Promise<RiesgoInmueble[]> {
-  const text = await fetchText("/data/riesgo_inmuebles.csv");
+  return parseRiesgoInmueblesCsv(await fetchText("/data/riesgo_inmuebles.csv"));
+}
+
+/** También lo usa el servidor (landing) leyendo el mismo CSV del disco. */
+export function parseRiesgoInmueblesCsv(text: string): RiesgoInmueble[] {
   const parsed = Papa.parse<Record<string, string>>(text, {
     header: true,
     skipEmptyLines: true,
@@ -42,7 +47,10 @@ export async function loadRiesgoInmuebles(): Promise<RiesgoInmueble[]> {
 }
 
 export async function loadPlanZonas(): Promise<PlanZona[]> {
-  const text = await fetchText("/data/plan_zonas.csv");
+  return parsePlanZonasCsv(await fetchText("/data/plan_zonas.csv"));
+}
+
+export function parsePlanZonasCsv(text: string): PlanZona[] {
   const parsed = Papa.parse<Record<string, string>>(text, {
     header: true,
     skipEmptyLines: true,
@@ -61,8 +69,22 @@ export async function loadPlanZonas(): Promise<PlanZona[]> {
     costo_mitigar_cop: num(r.costo_mitigar_cop),
     costo_reubicar_cop: num(r.costo_reubicar_cop),
     costo_oportunidad_estimado_cop: num(r.costo_oportunidad_estimado_cop),
+    n_altos: num(r.n_altos),
+    costo_plan_cop: num(r.costo_plan_cop),
+    costo_no_actuar_cop: num(r.costo_no_actuar_cop),
     justificacion: r.justificacion || "",
   }));
+}
+
+/** Señal de lluvia opcional: si no está publicada, la app sigue funcionando sin badge. */
+export async function loadLluviaZonas(): Promise<LluviaSnapshot | null> {
+  try {
+    const res = await fetch("/data/lluvia_zonas.json");
+    if (!res.ok) return null;
+    return (await res.json()) as LluviaSnapshot;
+  } catch {
+    return null;
+  }
 }
 
 export async function loadZonasGeoJSON(): Promise<{

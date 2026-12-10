@@ -1,0 +1,18 @@
+[Unit]
+Description=QVAC Fabric (Territorio Previene)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/opt/qvac-fabric
+Environment=NODE_ENV=production
+Environment=PATH=/usr/bin:/bin:/opt/qvac-fabric/node_modules/.bin
+ExecStart=/opt/qvac-fabric/node_modules/.bin/qvac serve --openai -p 11435 -H 0.0.0.0 --model territorio
+Restart=always
+RestartSec=5
+LimitNOFILE=65535
+
+[Install]
+WantedBy=multi-user.target
