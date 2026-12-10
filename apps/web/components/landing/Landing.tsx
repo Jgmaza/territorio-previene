@@ -312,7 +312,7 @@ function ParaQuien() {
 
 const COMPROMISOS = [
   ["Consulta anónima", "No pedimos nombre, dirección ni registro."],
-  ["Tu cédula no viaja", "Se revisa en tu navegador: no se envía ni se guarda."],
+  ["Tu cédula protegida", "Se valida por hash criptográfico: nunca se muestra ni se guarda en claro."],
   ["IA sin nube ajena", "QVAC corre en servidores propios."],
   ["Cada rol ve lo suyo", "Familias sin predios ni vecinos; brigadas sin costos."],
   ["Fotos sin rostros", "La evidencia de cada visita no incluye rostros ni documentos."],
