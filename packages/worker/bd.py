@@ -79,9 +79,12 @@ class Supabase:
         except (urllib.error.URLError, TimeoutError, OSError) as e:
             raise BDError(f"{metodo} {tabla}: sin conexión con Supabase ({type(e).__name__})") from None
 
-    def insertar(self, tabla: str, filas: list[dict]) -> int:
+    def insertar(self, tabla: str, filas: list[dict], on_conflict: str | None = None) -> int:
+        """Con `on_conflict` ("col1,col2") hace upsert: actualiza la fila si ya existe esa llave."""
+        params = {"on_conflict": on_conflict} if on_conflict else None
+        prefer = "resolution=merge-duplicates,return=minimal" if on_conflict else None
         for i in range(0, len(filas), LOTE):
-            self._pedir("POST", tabla, cuerpo=filas[i:i + LOTE])
+            self._pedir("POST", tabla, params=params, cuerpo=filas[i:i + LOTE], prefer=prefer)
         return len(filas)
 
     def actualizar(self, tabla: str, filtros: dict[str, str], datos: dict) -> None:
@@ -92,3 +95,13 @@ class Supabase:
 
     def seleccionar(self, tabla: str, **params) -> list[dict]:
         return self._pedir("GET", tabla, params=params or None, prefer="count=none") or []
+
+    def borrar(self, tabla: str, filtros: dict[str, str]) -> None:
+        """DELETE con filtros PostgREST. Sin filtros no se permite (borraría la tabla entera)."""
+        if not filtros:
+            raise BDError("borrar sin filtros no está permitido")
+        self._pedir("DELETE", tabla, params=filtros)
+
+    def rpc(self, funcion: str, args: dict):
+        """Llama una función SQL expuesta por PostgREST (POST /rpc/<funcion>) y devuelve su resultado."""
+        return self._pedir("POST", f"rpc/{funcion}", cuerpo=args, prefer="return=representation")

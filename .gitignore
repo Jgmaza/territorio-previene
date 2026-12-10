@@ -33,3 +33,9 @@ out/
 *.kmz
 tmp/
 .cache/
+data/worker/
+
+# Pencil design sources (fileToken UUIDs trip GitGuardian false positives)
+*.pen
+docs/ux/**/*.pen
+

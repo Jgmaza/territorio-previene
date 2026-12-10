@@ -62,6 +62,9 @@ export async function loadPlanZonas(): Promise<PlanZona[]> {
     costo_mitigar_cop: num(r.costo_mitigar_cop),
     costo_reubicar_cop: num(r.costo_reubicar_cop),
     costo_oportunidad_estimado_cop: num(r.costo_oportunidad_estimado_cop),
+    n_altos: num(r.n_altos),
+    costo_plan_cop: num(r.costo_plan_cop),
+    costo_no_actuar_cop: num(r.costo_no_actuar_cop),
     justificacion: r.justificacion || "",
   }));
 }

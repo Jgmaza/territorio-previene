@@ -16,12 +16,17 @@ Fuentes binarias (referencia): `.docx` y `.pdf` en esta carpeta.
 | Doc | Contenido |
 |-----|-----------|
 | [`RETO.md`](RETO.md) | Reto combinado (Territorio Previene + QVAC) |
-| [`MVP_L1.md`](MVP_L1.md) | Alcance del MVP L1 |
+| [`MVP_L1.md`](MVP_L1.md) | Alcance del MVP L1 + **corte / DoD / pendiente demo** |
 | [`FLUJO_MVP.md`](FLUJO_MVP.md) | Flujo end-to-end + gap |
+| [`DESPLIEGUE.md`](DESPLIEGUE.md) | Release `main` + Fabric + checklist demo |
+| [`INTEGRACION.md`](INTEGRACION.md) | Entregable ≤3 pág. (José / pitch) |
+| [`PITCH_PROMESA.md`](PITCH_PROMESA.md) · [`GUION_DEMO.md`](GUION_DEMO.md) | Pitch 5+5 |
 | [`GUION_DEMO.md`](GUION_DEMO.md) | Guion pitch 5 min amarrado a la PWA |
 | [`PLAN_INTEGRAL.md`](PLAN_INTEGRAL.md) | Plan integral del producto |
 | [`PITCH_PROMESA.md`](PITCH_PROMESA.md) | Promesa del pitch 5 min |
 | [`QVAC_TOPOLOGY.md`](QVAC_TOPOLOGY.md) | Topología QVAC (local / Fabric / P2P) |
+| [`QVAC_FABRIC_LOCAL.md`](QVAC_FABRIC_LOCAL.md) | Montar Fabric en Mac M2 / servidor propio (evitar 503 del evento) |
+| [`DESPLIEGUE.md`](DESPLIEGUE.md) | Release `dev`→`main`, Vercel PWA + Fabric aparte |
 | [`INTEGRACION.md`](INTEGRACION.md) | Documento de integración (entregable ≤3 páginas) |
 
 ## Datos
@@ -48,4 +53,5 @@ Fuentes binarias (referencia): `.docx` y `.pdf` en esta carpeta.
 |-----|-----------|
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Flujo Git / PRs |
 | [`PLANES/`](PLANES/) | Planes por persona |
-| [`ux/README.md`](ux/README.md) | UX |
+| [`ux/README.md`](ux/README.md) | UX (flujos por rol) |
+| [`ux/referencia-mediagent/`](ux/referencia-mediagent/) | Theme MediAgent como referencia UX/UI para refresh gráfico |

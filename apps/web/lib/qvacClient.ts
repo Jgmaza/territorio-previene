@@ -3,12 +3,16 @@
  * el token nunca llega al navegador ni a los logs. Sin nubes de inferencia externas.
  *
  * Modos (QVAC_MODE): `fabric` (default, servidor del evento o Fabric propio) | `off` (solo respaldo local).
- * Si QVAC_API_URL apunta a localhost, el token es opcional (Fabric corriendo en la propia máquina).
+ * Token opcional en localhost / túnel (trycloudflare, ngrok).
+ * Si el primario falla (red/timeout/5xx), reintenta y luego `QVAC_API_URL_FALLBACK` (p. ej. Mac del equipo).
  */
 export interface QvacConfig {
   mode: string;
   url: string;
   token: string;
+  /** Fabric propio (túnel) cuando el endpoint del evento está busy/caído. */
+  fallbackUrl: string;
+  fallbackToken: string;
   model?: string;
   timeoutMs: number;
   maxTokens: number;
@@ -31,7 +35,16 @@ export interface OpcionesTools {
 }
 
 export type FabricResultado =
-  | { ok: true; message: string; model: string; latencyMs: number; truncada: boolean; herramientas: string[] }
+  | {
+      ok: true;
+      message: string;
+      model: string;
+      latencyMs: number;
+      truncada: boolean;
+      herramientas: string[];
+      /** `fallback` = respondió el Fabric del equipo (Mac/túnel), no el del evento. */
+      endpoint: "primary" | "fallback";
+    }
   | { ok: false; reason: string };
 
 const MAX_RESULTADO_TOOL = 8000; // caracteres que le volvemos a pasar al modelo por tool
@@ -41,6 +54,8 @@ export function leerConfig(env: NodeJS.ProcessEnv = process.env): QvacConfig {
     mode: (env.QVAC_MODE || "fabric").toLowerCase(),
     url: env.QVAC_API_URL || "https://64.226.114.64/v1/chat/completions",
     token: env.QVAC_API_TOKEN || "",
+    fallbackUrl: (env.QVAC_API_URL_FALLBACK || "").trim(),
+    fallbackToken: (env.QVAC_API_TOKEN_FALLBACK || env.QVAC_API_TOKEN || "").trim(),
     model: env.QVAC_MODEL || undefined,
     timeoutMs: Number(env.QVAC_TIMEOUT_MS) || 30000,
     // El modelo escribe su razonamiento antes de la respuesta y ambos cuentan: con 700 la respuesta salía cortada.
@@ -48,14 +63,23 @@ export function leerConfig(env: NodeJS.ProcessEnv = process.env): QvacConfig {
   };
 }
 
-const esLocal = (url: string) => {
+/** Localhost o túnel del equipo: no exige Bearer. */
+export function esFabricPropio(url: string) {
   try {
     const h = new URL(url).hostname;
-    return h === "localhost" || h === "127.0.0.1" || h === "[::1]";
+    return (
+      h === "localhost" ||
+      h === "127.0.0.1" ||
+      h === "[::1]" ||
+      h.endsWith(".trycloudflare.com") ||
+      h.endsWith(".ngrok-free.app") ||
+      h.endsWith(".ngrok-free.dev") ||
+      h.endsWith(".ngrok.io")
+    );
   } catch {
     return false;
   }
-};
+}
 
 /** Qwen3 puede devolver su razonamiento entre <think>…</think>; no se le muestra a nadie. */
 export function limpiarRespuesta(s: string): string {
@@ -99,6 +123,28 @@ async function conReintento(cfg: QvacConfig, cuerpo: Record<string, unknown>, ti
   return r;
 }
 
+/** Primario (evento) → reintento → fallback Fabric del equipo si está configurado. */
+async function conReintentoYFallback(
+  cfg: QvacConfig,
+  cuerpo: Record<string, unknown>,
+  timeoutMs: number,
+): Promise<Llamada & { endpoint: "primary" | "fallback" }> {
+  const primario = await conReintento(cfg, cuerpo, timeoutMs);
+  if (primario.ok) return { ...primario, endpoint: "primary" };
+  if (!cfg.fallbackUrl || !REINTENTABLE.test(primario.reason)) {
+    return { ...primario, endpoint: "primary" };
+  }
+  const fb: QvacConfig = {
+    ...cfg,
+    url: cfg.fallbackUrl,
+    token: cfg.fallbackToken,
+  };
+  if (!fb.token && !esFabricPropio(fb.url)) return { ...primario, endpoint: "primary" };
+  const segundo = await conReintento(fb, cuerpo, timeoutMs);
+  if (segundo.ok) return { ...segundo, endpoint: "fallback" };
+  return { ...segundo, endpoint: "fallback" };
+}
+
 type Mensaje = Record<string, unknown>;
 
 function resultadoTool(ejecutar: EjecutorTool, nombre: string, argsJson: unknown): string {
@@ -124,7 +170,9 @@ export async function preguntarFabric(
   system: string, user: string, cfg = leerConfig(), tools?: OpcionesTools,
 ): Promise<FabricResultado> {
   if (cfg.mode === "off") return { ok: false, reason: "desactivado" };
-  if (!cfg.token && !esLocal(cfg.url)) return { ok: false, reason: "sin_token" };
+  const primarioOk = !!cfg.token || esFabricPropio(cfg.url);
+  const fallbackOk = !!cfg.fallbackUrl && (!!cfg.fallbackToken || esFabricPropio(cfg.fallbackUrl));
+  if (!primarioOk && !fallbackOk) return { ok: false, reason: "sin_token" };
 
   const t0 = Date.now();
   const presupuesto = cfg.timeoutMs * 2; // varias rondas no pueden colgar la UI
@@ -132,16 +180,18 @@ export async function preguntarFabric(
   const mensajes: Mensaje[] = [{ role: "system", content: system }, { role: "user", content: user }];
   const usadas: string[] = [];
   let conTools = !!tools?.defs.length;
+  let endpoint: "primary" | "fallback" = "primary";
 
   for (let ronda = 0; ; ronda++) {
     const restante = presupuesto - (Date.now() - t0);
     if (restante <= 0) return { ok: false, reason: "timeout" };
     const ofrecer = conTools && ronda < maxRondas;
-    const r = await conReintento(
+    const r = await conReintentoYFallback(
       cfg,
       { messages: mensajes, ...(ofrecer ? { tools: tools!.defs, tool_choice: "auto" } : {}) },
       Math.min(cfg.timeoutMs, restante),
     );
+    endpoint = r.endpoint;
     if (!r.ok) {
       if (r.reason === "http_400" && ofrecer && ronda === 0) { conTools = false; continue; }
       return { ok: false, reason: r.reason };
@@ -162,7 +212,7 @@ export async function preguntarFabric(
     if (!message) return { ok: false, reason: choice?.finish_reason === "length" ? "sin_tokens" : "respuesta_vacia" };
     return {
       ok: true, message, model: String(r.data?.model ?? cfg.model ?? "qvac-fabric"), latencyMs: Date.now() - t0,
-      truncada: choice?.finish_reason === "length", herramientas: usadas,
+      truncada: choice?.finish_reason === "length", herramientas: usadas, endpoint,
     };
   }
 }

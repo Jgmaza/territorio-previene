@@ -12,7 +12,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from bd import BDError, Supabase  # noqa: E402
-from persistir import _uids, persistir  # noqa: E402
+from persistir import _uids, persistir, persistir_planes  # noqa: E402
 
 KEY = "service-key-secreta"
 LLUVIA = {
@@ -130,6 +130,18 @@ class Pruebas(unittest.TestCase):
         self.assertEqual(len(cierres), 1)  # solo cerró UNGRD; la corrida de lluvia quedó ok=false
         self.assertIn("ungrd", res)  # la otra fuente siguió
         self.assertTrue((self.out / "lluvia_ideam.json").exists())
+
+    def test_planes_upsert_por_llave(self):
+        plan = {"id_inmueble": "INM-00001", "id_zona": "ZI-01", "model_version": "ponderado-v1", "prioridad": "alta", "medida": "mitigar",
+                "nivel": "alto", "puntaje": 61.5, "puntaje_despues": 44.2, "acciones": [], "costo_estimado_cop": 28000000, "por_que": [],
+                "narrativa": "t", "narrativa_origen": "plantilla", "generado_en": "2026-12-10T00:00:00+00:00"}
+        ruta = self.out / "planes_inmueble.json"
+        ruta.write_text(json.dumps({"planes": {"INM-00001": plan}}))
+        self.assertEqual(persistir_planes(self.db, ruta), 1)
+        m, p, h, c = Falso.peticiones[0]
+        self.assertIn("plan_inmueble?on_conflict=id_inmueble%2Cmodel_version", p)
+        self.assertIn("merge-duplicates", {k.lower(): v for k, v in h.items()}["prefer"])
+        self.assertEqual(c[0]["id_inmueble"], "INM-00001")
 
     def test_falta_json(self):
         (self.out / "lluvia_zonas.json").unlink()

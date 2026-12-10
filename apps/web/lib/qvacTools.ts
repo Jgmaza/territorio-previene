@@ -13,6 +13,7 @@ import type { Herramienta } from "./qvacClient";
 import {
   construirContexto, ficha, ID_INMUEBLE, ID_ZONA, incidentesZona, type Datos,
 } from "./qvacContext.ts";
+import { vistaPlan } from "./planInmueble.ts";
 import type { QvacActor } from "./roles";
 
 export interface Alcance {
@@ -46,6 +47,19 @@ const DEFS: Record<string, Herramienta> = {
       },
     },
   },
+  get_plan_inmueble: {
+    type: "function",
+    function: {
+      name: "get_plan_inmueble",
+      description:
+        "Plan de mejoramiento de un inmueble calculado por el worker: medida, puntaje esperado, por qué y acciones concretas. Sin datos personales.",
+      parameters: {
+        type: "object",
+        properties: { id_inmueble: { type: "string", description: "Código de inmueble, p. ej. INM-00045" } },
+        required: ["id_inmueble"],
+      },
+    },
+  },
   list_incidentes_zona: {
     type: "function",
     function: {
@@ -66,8 +80,8 @@ const DEFS: Record<string, Herramienta> = {
 
 /** Qué tools se le ofrecen a cada rol. Familias no recibe `get_inmueble`: no ve hogares. */
 const POR_ACTOR: Record<QvacActor, string[]> = {
-  prevencion: ["get_zona", "get_inmueble", "list_incidentes_zona"],
-  campo: ["get_zona", "get_inmueble", "list_incidentes_zona"],
+  prevencion: ["get_zona", "get_inmueble", "get_plan_inmueble", "list_incidentes_zona"],
+  campo: ["get_zona", "get_inmueble", "get_plan_inmueble", "list_incidentes_zona"],
   familias: ["get_zona", "list_incidentes_zona"],
 };
 
@@ -83,7 +97,7 @@ export function ejecutarTool(actor: QvacActor, d: Datos, alcance: Alcance, nombr
   const a = (args && typeof args === "object" ? args : {}) as Record<string, unknown>;
   const zonaAlcance = alcance.id_zona ?? d.inmuebles.find((i) => i.id_inmueble === alcance.id_inmueble)?.id_zona;
 
-  if (nombre === "get_inmueble") {
+  if (nombre === "get_inmueble" || nombre === "get_plan_inmueble") {
     const id = a.id_inmueble;
     if (typeof id !== "string" || !ID_INMUEBLE.test(id)) return { error: "id_inmueble inválido (formato INM-00000)" };
     const inm = d.inmuebles.find((i) => i.id_inmueble === id);
@@ -91,7 +105,10 @@ export function ejecutarTool(actor: QvacActor, d: Datos, alcance: Alcance, nombr
     if (actor === "campo" && (alcance.id_inmueble ? id !== alcance.id_inmueble : inm.id_zona !== zonaAlcance)) {
       return { error: "fuera de alcance: solo puedes consultar el inmueble de esta visita" };
     }
-    return ficha(inm);
+    if (nombre === "get_inmueble") return ficha(inm);
+    const plan = d.planesInmueble?.[id];
+    // Sin narrativa: el modelo recibe el plan base, no un texto que ya escribió otro modelo. Costos solo para prevención.
+    return plan ? vistaPlan(plan, actor === "prevencion", false) : { error: "el worker aún no generó el plan de este inmueble" };
   }
 
   const id = a.id_zona;

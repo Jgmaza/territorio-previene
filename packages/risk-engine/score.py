@@ -16,6 +16,7 @@ Lee data/clean/ (salida de clean_sample.py) y escribe:
 Uso (desde la raíz del repo):
     python packages/risk-engine/score.py
     python packages/risk-engine/score.py --clean <dir_clean> --out <dir> [--out <dir> ...]
+    python packages/risk-engine/score.py --bd      # + publica el run en Supabase (persistir_score.py)
 
 Solo depende de pandas + stdlib. Mismo data/clean => misma salida. Reutilizable desde el
 job de ingesta / rescore: `from score import score; score(clean_dir, out_dirs)`.
@@ -425,6 +426,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--clean", type=Path, default=DEFAULT_CLEAN, help="carpeta data/clean")
     ap.add_argument("--out", type=Path, action="append",
                     help="carpeta de salida (repetible). Default: data/derived y apps/web/public/data")
+    ap.add_argument("--bd", action="store_true",
+                    help="además publica el run en Supabase (SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY)")
+    ap.add_argument("--forzar", action="store_true",
+                    help="con --bd: publica aunque el run actual tenga los mismos archivos")
     args = ap.parse_args(argv)
     try:
         r = score(args.clean, args.out)
@@ -439,6 +444,19 @@ def main(argv: list[str] | None = None) -> int:
     print(f"  meta: {ind['meta_reduccion_criticos']} críticos y {ind['meta_reduccion_personas']} personas "
           f"salen de crítico (quedan {ind['criticos_despues']}); vulnerables: {ind['meta_reduccion_vulnerables']}")
     print(f"  bajan de nivel: {ind['inmuebles_bajan_nivel']} inmuebles, {ind['personas_bajan_nivel']} personas")
+    if args.bd:
+        # Los CSV ya quedaron escritos: si la BD falla se conservan y se puede reintentar con --bd.
+        from persistir_score import BDError, persistir_score
+        try:
+            res = persistir_score((args.out or DEFAULT_OUTS)[0], forzar=args.forzar)
+        except BDError as e:
+            print(f"BD FALLÓ (CSV conservados): {e}", file=sys.stderr)
+            return 1
+        if res["omitido"]:
+            print(f"BD: omitido (sin cambios), run actual {res['model_run_id']}")
+        else:
+            print(f"BD: publicado model_run {res['model_run_id']} "
+                  f"({res['riesgo']} riesgo_inmueble, {res['plan']} plan_zona)")
     return 0
 
 

@@ -36,9 +36,9 @@ El navegador solo dice **qué** zona o inmueble consulta. El **servidor arma el 
 | `campo` | ficha del inmueble, plan sin costos, visita (checklist y notas), lluvia | costos, coordenadas |
 | `familias` | agregados de la zona y canales verificados | inmuebles, hogares, costos, conteos de vulnerables |
 
-- Con `QVAC_API_TOKEN` → Fabric (`lib/qvacClient.ts`: timeout 30 s, `max_tokens` 2000 (el modelo gasta tokens en razonar antes de responder), un reintento en error de red/5xx/429, el razonamiento `<think>` del modelo se descarta).
-- Si falla (`sin_token`, `timeout`, `http_500`, `tls`, `respuesta_vacia`…) → respaldo local con plantillas, y la respuesta trae `source` y `degraded` (la demo no se cae).
-- `QVAC_MODE=off` fuerza el respaldo; con `QVAC_API_URL` a localhost el token es opcional.
+- Fabric (`lib/qvacClient.ts`): primario `QVAC_API_URL` (evento) → **reintento ~800 ms** en red/timeout/429/5xx → si hay `QVAC_API_URL_FALLBACK`, **túnel de la Mac de José** (`source: qvac-fabric-fallback`). Token opcional en localhost / `*.trycloudflare.com`.
+- Si primario y fallback fallan → respaldo local (plantillas) con `source` / `degraded` (la demo no se cae).
+- `QVAC_MODE=off` fuerza el respaldo. **Cómo usar el túnel si no estaba:** [`ops/qvac-fabric/TUNNEL.md`](../../ops/qvac-fabric/TUNNEL.md) · topología [`docs/QVAC_TOPOLOGY.md`](../../docs/QVAC_TOPOLOGY.md).
 
 Pruebas del contexto, la privacidad y el cliente: `node --test apps/web/tests/qvac.test.mjs` (Node ≥ 22).
 
@@ -87,6 +87,16 @@ Monitoreo y campo piden un **código institucional** al entrar. Se valida en el 
 Variables (`.env.example`): `ACCESO_CODIGO_MONITOREO`, `ACCESO_CODIGO_CAMPO`, `SESION_SECRETO` (≥ 16 caracteres, aleatorio). Sin ningún código: en desarrollo queda **abierto** (`/api/acceso` devuelve `abierto: true` y la UI no pide nada); con `NODE_ENV=production` se niega todo salvo familias. Un rol sin código no se puede desbloquear. Hay límite de 5 intentos fallidos por IP en 5 min (y 30 en total, porque `x-forwarded-for` es falsificable).
 
 Límites conocidos: es un código compartido, no identifica personas ni deja auditoría por usuario (eso es #68: cédula + sesión + RLS), y el límite de intentos vive en memoria de un solo proceso. Pruebas: `node --test apps/web/tests/acceso.test.mjs`.
+
+## Plan de mejoramiento por inmueble (worker)
+
+El worker (`packages/worker/worker.py`, ver `docs/WORKER_COLA.md`) genera `data/raw/ingest/planes_inmueble.json`: por inmueble, medida, puntaje esperado, por qué y acciones (base determinista) y una narrativa que QVAC redacta solo si pasa la validación de cifras. La app lo lee de ahí o de la tabla `plan_inmueble` si existe.
+
+- `GET /api/plan?id_inmueble=` (sesión de campo o monitoreo; campo sin costos) y tarjeta «Plan de mejoramiento» en el panel del inmueble.
+- QVAC campo recibe el plan base en su contexto (sin costos y **sin** la narrativa de otro LLM) y la tool `get_plan_inmueble` (mismo alcance que `get_inmueble`).
+- El PDF de la ficha de inmueble (reporte de riesgo) es una plantilla con los datos del modelo; su sección de plan lleva la explicación redactada por QVAC sobre el plan base (si el worker la validó; si no, un resumen automático) y la tabla de acciones. Costos de referencia solo para monitoreo.
+
+Pruebas: `node --test apps/web/tests/plan.test.mjs`.
 
 ## PWA
 

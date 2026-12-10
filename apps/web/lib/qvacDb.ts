@@ -39,6 +39,11 @@ export async function cargarDatosBD(db: SupabaseClient, canales: Datos["canales"
   ]);
   if (!run || !planes.length) throw new Error("model_run: no hay corrida vigente (is_current)");
 
+  // La tabla plan_inmueble puede no existir todavía (propuesta en docs/WORKER_COLA.md): sin ella se usan los archivos.
+  const planesInmueble = await todas(db, "plan_inmueble", "id_inmueble")
+    .then((f) => Object.fromEntries(f.map((r) => [String(r.id_inmueble), r])) as unknown as Datos["planesInmueble"])
+    .catch(() => null);
+
   const lluvia = lluviaRun
     ? (await db.from("lluvia_zona").select("*").eq("ingest_run_id", lluviaRun.id)).data ?? []
     : [];
@@ -66,6 +71,7 @@ export async function cargarDatosBD(db: SupabaseClient, canales: Datos["canales"
     ungrd: ungrdRun ? { generado_en: ungrdRun.generado_en, nota: ungrdRun.nota, agregados: { total, ...ag } } : null,
     canales,
     incidentes: incidentes as unknown as Datos["incidentes"],
+    planesInmueble,
     origen: "bd",
   };
 }

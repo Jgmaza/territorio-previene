@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { ROLE_ORDER, ROLES, type AppRole } from "@/lib/roles";
+import { FormCodigo } from "./FormCodigo";
 
 const ROLE_META: Record<AppRole, { tag: string; cta: string }> = {
   monitoreo: { tag: "L1 · Admin / Gestión", cta: "Ingresar como Admin" },
@@ -9,14 +10,19 @@ const ROLE_META: Record<AppRole, { tag: string; cta: string }> = {
   ciudadania: { tag: "L3 · Familias (Anónimo)", cta: "Entrar sin registro" },
 };
 
-export function RoleGate({ onSelect }: { onSelect: (role: AppRole) => void }) {
+export function RoleGate({
+  onSelect,
+  onVolver,
+}: {
+  onSelect: (role: AppRole) => void;
+  /** Vuelve a la landing ciudadana (#87). */
+  onVolver?: () => void;
+}) {
   // Monitoreo y campo piden el código institucional (se valida en el servidor, lib/acceso.ts).
   const [abierto, setAbierto] = useState(false);
   const [pidiendo, setPidiendo] = useState<AppRole | null>(null);
-  const [codigo, setCodigo] = useState("");
+  // Cédula mock (#53/#68): solo UI, dígitos; no se guarda ni se envía.
   const [cedulas, setCedulas] = useState<Partial<Record<AppRole, string>>>({});
-  const [error, setError] = useState("");
-  const [enviando, setEnviando] = useState(false);
 
   useEffect(() => {
     fetch("/api/acceso").then((r) => r.json()).then((s) => setAbierto(!!s.abierto)).catch(() => {});
@@ -28,34 +34,20 @@ export function RoleGate({ onSelect }: { onSelect: (role: AppRole) => void }) {
       return onSelect(id);
     }
     setPidiendo(id);
-    setCodigo("");
-    setError("");
-  }
-
-  async function validar(e: React.FormEvent) {
-    e.preventDefault();
-    if (!pidiendo) return;
-    setEnviando(true);
-    setError("");
-    try {
-      const res = await fetch("/api/acceso", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ rol: pidiendo, codigo }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || "No se pudo validar el código");
-      setCedulas({});
-      onSelect(pidiendo);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "No se pudo validar el código");
-    } finally {
-      setEnviando(false);
-    }
   }
 
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center bg-[#F9FAFB] px-4 py-12 text-[#111827]">
       <div className="w-full max-w-4xl">
+        {onVolver && (
+          <button
+            type="button"
+            onClick={onVolver}
+            className="mb-6 text-sm font-medium text-[#374151] underline underline-offset-4 hover:text-[#111827]"
+          >
+            Volver a la consulta ciudadana
+          </button>
+        )}
         <div className="text-center">
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#2563EB]">
             Territorio Previene
@@ -119,24 +111,16 @@ export function RoleGate({ onSelect }: { onSelect: (role: AppRole) => void }) {
                   {meta.cta}
                 </button>
 
-                {pidiendo === id && (
-                  <form onSubmit={validar} className="mt-3 flex flex-col gap-2">
-                    <label className="text-xs font-semibold text-[#374151]" htmlFor={`codigo-${id}`}>
-                      Código institucional
-                    </label>
-                    <input
-                      id={`codigo-${id}`} type="password" autoComplete="off" autoFocus value={codigo}
-                      onChange={(e) => setCodigo(e.target.value)}
-                      className="rounded-lg border border-[#D1D5DB] px-3 py-2 text-sm"
+                {pidiendo === id && id !== "ciudadania" && (
+                  <div className="mt-3">
+                    <FormCodigo
+                      rol={id}
+                      onValidado={() => {
+                        setCedulas({});
+                        onSelect(id);
+                      }}
                     />
-                    <button
-                      type="submit" disabled={!codigo || enviando}
-                      className="rounded-lg border border-[#111827] px-3 py-2 text-xs font-semibold text-[#111827] disabled:opacity-40"
-                    >
-                      {enviando ? "Validando…" : "Validar"}
-                    </button>
-                    {error && <p role="alert" className="text-xs text-red-700">{error}</p>}
-                  </form>
+                  </div>
                 )}
               </div>
             );

@@ -3,9 +3,10 @@
 import { useState } from "react";
 import { ROLES, type AppRole } from "@/lib/roles";
 import type { SelectionContext } from "@/lib/types";
+import { MarkdownMessage } from "./MarkdownMessage";
 
 const QUICK_PROMPTS: Record<AppRole, string[]> = {
-  monitoreo: ["Priorizar ZI-01", "Top críticos", "Plan y costos"],
+  monitoreo: ["Priorizar esta zona", "Top críticos", "Plan y costos"],
   campo: ["Protocolo inundación", "Predio sin acceso", "Guía para familia"],
   ciudadania: ["¿Qué hacer ahora?", "Canales oficiales", "Ruta segura"],
 };
@@ -48,7 +49,13 @@ export function QvacDrawer({
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Error QVAC");
       setAdvice(data.message || "");
-      setSource(data.source === "qvac-fabric" ? "QVAC Fabric" : "Respaldo local");
+      setSource(
+        data.source === "qvac-fabric-fallback"
+          ? "QVAC Fabric (fallback equipo)"
+          : data.source === "qvac-fabric"
+            ? "QVAC Fabric"
+            : "Respaldo local",
+      );
     } catch (e) {
       setError(e instanceof Error ? e.message : "Error al consultar QVAC");
     } finally {
@@ -112,8 +119,8 @@ export function QvacDrawer({
         )}
 
         {advice && (
-          <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 text-xs leading-relaxed whitespace-pre-wrap text-[#1F2937]">
-            {advice}
+          <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 text-[#1F2937]">
+            <MarkdownMessage>{advice}</MarkdownMessage>
             {source && (
               <p className="mt-3 text-[10px] font-semibold uppercase tracking-wide text-[#6B7280]">
                 Fuente: {source}

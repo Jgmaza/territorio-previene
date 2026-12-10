@@ -13,6 +13,36 @@ import {
   type VisitaLocal,
 } from "@/lib/visitas";
 
+/**
+ * Reservado para la capa 2 (QVAC SDK en el dispositivo, docs/QVAC_SDK_PLAN.md). No se usa el dictado del
+ * navegador (Web Speech API) porque manda el audio a la nube del proveedor: la regla es QVAC o nada.
+ */
+function AvisoCapa2({ id, children }: { id: string; children: React.ReactNode }) {
+  return (
+    <p id={id} role="status" className="rounded-md border border-stone-200 bg-white px-2.5 py-2 text-[11px] leading-relaxed text-stone-600">
+      {children}
+    </p>
+  );
+}
+
+function IconoMic() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+      <rect x="9" y="3" width="6" height="11" rx="3" />
+      <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
+    </svg>
+  );
+}
+
+function IconoVisor() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M4 8h3l2-3h6l2 3h3v11H4z" />
+      <circle cx="12" cy="13" r="3.5" />
+    </svg>
+  );
+}
+
 const ESTADOS: { id: EstadoVisita; label: string }[] = [
   { id: "pendiente", label: "Pendiente" },
   { id: "realizada", label: "Realizada" },
@@ -31,6 +61,7 @@ export function VisitaCampo({
 }) {
   const items = checklistPara(tipoAmenaza);
   const [v, setV] = useState<VisitaLocal | null>(null);
+  const [aviso, setAviso] = useState<"dictado" | "visor" | null>(null);
 
   useEffect(() => {
     const cargada = cargarVisita(idInmueble);
@@ -168,6 +199,27 @@ export function VisitaCampo({
         </div>
       </div>
 
+      <button
+        type="button"
+        onClick={() => setAviso(aviso === "visor" ? null : "visor")}
+        aria-expanded={aviso === "visor"}
+        aria-controls="aviso-visor"
+        className="flex w-full items-center justify-between gap-2 rounded-md border border-dashed border-stone-300 px-2.5 py-2 text-left text-xs text-stone-700 hover:bg-stone-50"
+      >
+        <span className="flex items-center gap-2 font-medium">
+          <IconoVisor />
+          Analizar daño en la foto con QVAC
+        </span>
+        <span className="rounded bg-stone-100 px-1.5 py-0.5 text-[10px] font-semibold text-stone-500">Capa 2</span>
+      </button>
+      {aviso === "visor" && (
+        <AvisoCapa2 id="aviso-visor">
+          El visor describe grietas, humedad o socavación en la foto y lo cruza con la ficha del predio. Corre con
+          QVAC en el dispositivo y llega en la fase SDK, si se confirma un modelo multimodal. Por ahora marca lo
+          que ves en el checklist.
+        </AvisoCapa2>
+      )}
+
       <label className="block">
         <span className="text-xs text-stone-500">Notas (sin nombres ni documentos)</span>
         <textarea
@@ -178,6 +230,24 @@ export function VisitaCampo({
           className="mt-1 w-full rounded-md border border-stone-300 p-2 text-sm"
         />
       </label>
+
+      <button
+        type="button"
+        onClick={() => setAviso(aviso === "dictado" ? null : "dictado")}
+        aria-expanded={aviso === "dictado"}
+        aria-controls="aviso-dictado"
+        className="flex w-full items-center justify-center gap-2 rounded-md border border-teal-800 px-3 py-2.5 text-xs font-semibold text-teal-800 hover:bg-teal-50"
+      >
+        <IconoMic />
+        Dictar notas con QVAC
+        <span className="rounded bg-teal-50 px-1.5 py-0.5 text-[10px] font-semibold text-teal-700">Capa 2</span>
+      </button>
+      {aviso === "dictado" && (
+        <AvisoCapa2 id="aviso-dictado">
+          Asistido por QVAC: el dictado transcribe la entrevista en el propio teléfono, sin enviar el audio a
+          ningún servidor. Se conecta en la fase SDK; mientras tanto escribe las notas arriba.
+        </AvisoCapa2>
+      )}
     </div>
   );
 }

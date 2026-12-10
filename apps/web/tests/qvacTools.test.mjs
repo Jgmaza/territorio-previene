@@ -28,7 +28,7 @@ const ej = (actor, alcance, nombre, args) => ejecutarTool(actor, datos, alcance,
 
 test("tools por rol: familias no recibe get_inmueble", () => {
   assert.deepEqual(definicionTools("familias").map((t) => t.function.name), ["get_zona", "list_incidentes_zona"]);
-  assert.equal(definicionTools("campo").length, 3);
+  assert.equal(definicionTools("campo").length, 4);
   assert.deepEqual(ej("familias", { id_zona: crit.id_zona }, "get_inmueble", { id_inmueble: crit.id_inmueble }),
     { error: "herramienta no disponible para este rol" });
 });
@@ -95,7 +95,7 @@ function fabricFalso(respuestas) {
   });
   return new Promise((ok) => srv.listen(0, "127.0.0.1", () => ok({
     pedidos, cierra: () => srv.close(),
-    cfg: { mode: "fabric", url: `http://127.0.0.1:${srv.address().port}/v1/chat/completions`, token: "", timeoutMs: 3000, maxTokens: 100 },
+    cfg: { mode: "fabric", url: `http://127.0.0.1:${srv.address().port}/v1/chat/completions`, token: "", fallbackUrl: "", fallbackToken: "", timeoutMs: 3000, maxTokens: 100 },
   })));
 }
 const llamadaTool = { choices: [{ finish_reason: "tool_calls", message: { role: "assistant", content: null, reasoning_content: "SECRETO",
