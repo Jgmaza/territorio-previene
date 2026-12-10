@@ -32,10 +32,10 @@ function Titulo({ id, children, claro = false }: { id: string; children: React.R
 
 function Nombre() {
   return (
-    <span className="flex items-center gap-2">
-      <Logo className="size-7 shrink-0" />
-      <span className="font-display text-lg font-bold tracking-tight text-ink">Ceiba</span>
-      <span className="rounded-full bg-[#eff6ff] px-2 py-0.5 font-mono text-[10px] font-medium tracking-wider text-[#1d4ed8]">
+    <span className="flex items-center gap-2.5">
+      <Logo className="size-8 shrink-0 mix-blend-multiply" />
+      <span className="font-sans text-[17px] font-semibold leading-none tracking-[-0.025em] text-ink">Ceiba</span>
+      <span className="rounded-md border border-[#1d4ed8]/20 bg-[#eff6ff] px-1.5 py-0.5 font-mono text-[10px] font-medium leading-none tracking-[0.06em] text-[#1d4ed8]">
         CIUDADANÍA
       </span>
     </span>
