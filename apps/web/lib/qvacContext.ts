@@ -60,6 +60,40 @@ export interface Visita {
   notas: string;
 }
 
+export interface TurnoChat {
+  role: "user" | "assistant";
+  content: string;
+}
+
+const PATRON_CEDULA_TEXTO = /(?:c[eé]dula|c\.?\s*c\.?|documento|identificaci[oó]n)\s*(?:n[uú]mero|nro\.?|no\.?|#|:|-)?\s*\d[\d.\s-]{4,13}\d/gi;
+
+/** Limpia una pregunta libre del usuario y redacta menciones explícitas de cédula (Ley 1581). */
+export function limpiarPregunta(raw: unknown, maxLen = 400): string | null {
+  if (typeof raw !== "string") return null;
+  const sinControl = raw
+    .replace(/[\u0000-\u001f\u007f]+/g, " ")
+    .replace(PATRON_CEDULA_TEXTO, "[documento protegido]")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, maxLen);
+  return sinControl ? sinControl : null;
+}
+
+/** Acota el historial de conversación (máx. 6 turnos previos) sin permitir roles de sistema ni PII explícita. */
+export function limpiarHistorial(raw: unknown, maxTurnos = 6): TurnoChat[] {
+  if (!Array.isArray(raw)) return [];
+  const limpio: TurnoChat[] = [];
+  for (const item of raw) {
+    if (!item || typeof item !== "object") continue;
+    const t = item as Record<string, unknown>;
+    if (t.role !== "user" && t.role !== "assistant") continue;
+    const texto = limpiarPregunta(t.content, 700);
+    if (!texto) continue;
+    limpio.push({ role: t.role, content: texto });
+  }
+  return limpio.slice(-maxTurnos);
+}
+
 /** La visita la escribe una persona: se acota y se limpia antes de ir al modelo. */
 export function limpiarVisita(raw: unknown): Visita | null {
   if (!raw || typeof raw !== "object") return null;

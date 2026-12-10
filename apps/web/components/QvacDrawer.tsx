@@ -48,6 +48,7 @@ export function QvacDrawer({
           actor: def.qvacActor,
           id_zona: selection?.id_zona ?? "ZI-01",
           id_inmueble: def.canSeeInmuebles ? selection?.id_inmueble : undefined,
+          pregunta: q,
         }),
       });
       const data = await res.json();

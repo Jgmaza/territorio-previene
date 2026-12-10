@@ -169,7 +169,11 @@ function resultadoTool(ejecutar: EjecutorTool, nombre: string, argsJson: unknown
  * rechaza `tools` (HTTP 400) se repite la pregunta sin ellas: el contexto inyectado ya alcanza para responder.
  */
 export async function preguntarFabric(
-  system: string, user: string, cfg = leerConfig(), tools?: OpcionesTools,
+  system: string,
+  user: string,
+  cfg = leerConfig(),
+  tools?: OpcionesTools,
+  historial?: { role: "user" | "assistant"; content: string }[],
 ): Promise<FabricResultado> {
   if (cfg.mode === "off") return { ok: false, reason: "desactivado" };
   const primarioOk = !!cfg.token || esFabricPropio(cfg.url);
@@ -179,7 +183,8 @@ export async function preguntarFabric(
   const t0 = Date.now();
   const presupuesto = cfg.timeoutMs * 2; // varias rondas no pueden colgar la UI
   const maxRondas = tools?.maxRondas ?? 3;
-  const mensajes: Mensaje[] = [{ role: "system", content: system }, { role: "user", content: user }];
+  const previos: Mensaje[] = (historial ?? []).map((h) => ({ role: h.role, content: h.content }));
+  const mensajes: Mensaje[] = [{ role: "system", content: system }, ...previos, { role: "user", content: user }];
   const usadas: string[] = [];
   let conTools = !!tools?.defs.length;
   let endpoint: "primary" | "fallback" = "primary";

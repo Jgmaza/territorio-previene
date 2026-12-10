@@ -6,7 +6,7 @@ import { readFile } from "fs/promises";
 import path from "path";
 import type { FeatureCollection } from "geojson";
 import { cargarDatos } from "./qvacData";
-import { barriosPorZona, statsLanding, type StatsLanding } from "./landingStats";
+import { barriosPorZona, centrosBarrios, statsLanding, type CentroBarrio, type StatsLanding } from "./landingStats";
 import { parsePlanZonasCsv, parseRiesgoInmueblesCsv } from "./loadData";
 import { nivelZona } from "./l1Ui";
 import { proyectarZonas, type MapaLanding } from "./landingMapa";
@@ -31,6 +31,8 @@ export interface DatosLanding {
   zonas3d: ZonaMapa[];
   planes: PlanZona[];
   barrios: { barrio: string; id_zona: string }[];
+  /** Un punto por barrio para el mapa de la consulta (agregado, nunca predios). */
+  centrosBarrio: CentroBarrio[];
   stats: StatsLanding;
   conteos: ConteosLanding | null;
 }
@@ -75,8 +77,10 @@ export async function cargarDatosLanding(): Promise<DatosLanding> {
   ]);
 
   const planes = planTxt ? parsePlanZonasCsv(planTxt) : [];
-  // Del CSV de predios solo se conserva barrio → zona, para el selector de la consulta.
-  const barrios = inmTxt ? barriosPorZona(parseRiesgoInmueblesCsv(inmTxt)) : [];
+  // Del CSV de predios solo se conserva barrio → zona y un punto promedio por barrio, para la consulta.
+  const inmuebles = inmTxt ? parseRiesgoInmueblesCsv(inmTxt) : [];
+  const barrios = barriosPorZona(inmuebles);
+  const centrosBarrio = centrosBarrios(inmuebles);
 
   let mapa: MapaLanding | null = null;
   let zonas3d: ZonaMapa[] = [];
@@ -99,6 +103,7 @@ export async function cargarDatosLanding(): Promise<DatosLanding> {
     zonas3d,
     planes,
     barrios,
+    centrosBarrio,
     stats: statsLanding(datos?.meta, datos?.ungrd),
     conteos: conteosDesdeMeta(datos?.meta, planes.length, barrios.length),
   };
