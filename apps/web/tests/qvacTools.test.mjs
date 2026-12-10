@@ -28,7 +28,7 @@ const ej = (actor, alcance, nombre, args) => ejecutarTool(actor, datos, alcance,
 
 test("tools por rol: familias no recibe get_inmueble", () => {
   assert.deepEqual(definicionTools("familias").map((t) => t.function.name), ["get_zona", "list_incidentes_zona"]);
-  assert.equal(definicionTools("campo").length, 3);
+  assert.equal(definicionTools("campo").length, 4);
   assert.deepEqual(ej("familias", { id_zona: crit.id_zona }, "get_inmueble", { id_inmueble: crit.id_inmueble }),
     { error: "herramienta no disponible para este rol" });
 });

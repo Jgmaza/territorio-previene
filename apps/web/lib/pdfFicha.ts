@@ -66,14 +66,17 @@ const QUE_HACER: Record<string, string[]> = {
   ],
 };
 
-function pieComun(d: Datos): string[] {
+function pieComun(d: Datos, conQvac = false): string[] {
   const l = d.lluviaZonas;
   const lluvia = l
     ? `Lluvia IDEAM: generado ${String(l.generado_en).slice(0, 16).replace("T", " ")} UTC` +
       (l.tiempo_real ? "." : `; el dato trae ~${Math.round(Number(l.retraso_horas))} h de retraso (no es tiempo real).`)
     : "Sin señal de lluvia cargada.";
   return [
-    `Modelo ${d.meta?.model_version ?? "ponderado-v1"} · datos de ${(d as { origen?: string }).origen === "bd" ? "la base de datos" : "archivos del proyecto"}. Documento generado por plantilla, sin IA.`,
+    `Modelo ${d.meta?.model_version ?? "ponderado-v1"} · datos de ${(d as { origen?: string }).origen === "bd" ? "la base de datos" : "archivos del proyecto"}. ` +
+      (conQvac
+        ? "Documento armado con una plantilla y los datos del modelo; la explicación del plan la redacta QVAC sobre el plan ya calculado y se valida contra sus cifras."
+        : "Documento generado por plantilla, sin IA."),
     lluvia,
     "El puntaje es una priorización preventiva, no un dictamen técnico ni jurídico.",
   ];
@@ -103,14 +106,15 @@ export function armarFicha(
 
   const fecha = new Date().toLocaleString("es-CO", { timeZone: "America/Bogota", dateStyle: "long", timeStyle: "short" });
   const lluvia = filaLluvia(d, idZona);
-  const pie = [`Generado el ${fecha} (hora de Colombia).`, ...pieComun(d)];
+  const conQvac = tipo === "inmueble" && d.planesInmueble?.[req.id_inmueble ?? ""]?.narrativa_origen === "qvac-fabric";
+  const pie = [`Generado el ${fecha} (hora de Colombia).`, ...pieComun(d, conQvac)];
 
-  if (tipo === "inmueble") return { ok: true, ficha: fichaInmueble(inm!, plan, d, req.visita, lluvia, pie) };
+  if (tipo === "inmueble") return { ok: true, ficha: fichaInmueble(inm!, plan, d, req.visita, lluvia, pie, actor) };
   if (tipo === "zona") return { ok: true, ficha: fichaZona(plan, actor, d, lluvia, pie) };
   return { ok: true, ficha: fichaFamilia(plan, d, lluvia, pie) };
 }
 
-function fichaInmueble(i: Row, plan: Row, d: Datos, visitaRaw: unknown, lluvia: [string, string] | null, pie: string[]): Ficha {
+function fichaInmueble(i: Row, plan: Row, d: Datos, visitaRaw: unknown, lluvia: [string, string] | null, pie: string[], actor: QvacActor): Ficha {
   const f = ficha(i);
   const v = limpiarVisita(visitaRaw);
   const estado = (id: string) => {
@@ -142,6 +146,7 @@ function fichaInmueble(i: Row, plan: Row, d: Datos, visitaRaw: unknown, lluvia: 
         ["Críticos / altos en la zona", `${num(plan.n_criticos)} / ${num(plan.n_altos)} de ${num(plan.n_inmuebles)} inmuebles`],
         ...(lluvia ? [lluvia] : []),
       ] },
+      ...bloquePlan(d, f.id_inmueble, actor),
       { t: "checklist", titulo: `Checklist de visita${v ? ` · estado: ${v.estado.replace(/_/g, " ")}` : ""}`,
         items: checklistPara(plan.tipo_amenaza).map((c) => ({ label: c.label, estado: estado(c.id) })) },
       v?.notas
@@ -150,6 +155,28 @@ function fichaInmueble(i: Row, plan: Row, d: Datos, visitaRaw: unknown, lluvia: 
       { t: "firmas", etiquetas: ["Funcionario de campo", "Persona que atiende la visita"] },
     ],
   };
+}
+
+/**
+ * Plan de mejoramiento del worker. La base (acciones, medida, puntaje esperado) es determinista y de ahí sale la tabla; la explicación
+ * que la acompaña la redacta QVAC sobre esa base y solo llega aquí si el worker la validó (cifras y rasgos del caso).
+ * Si no hay narrativa de QVAC, va el resumen automático. Costos de referencia solo para prevención.
+ */
+function bloquePlan(d: Datos, id: string, actor: QvacActor): Bloque[] {
+  const p = d.planesInmueble?.[id];
+  if (!p?.acciones?.length) return [];
+  const conCostos = actor === "prevencion";
+  const titulo = `Plan de mejoramiento · prioridad ${p.prioridad ?? "—"}`;
+  const redactado = p.narrativa_origen === "qvac-fabric";
+  return [
+    { t: "texto", titulo, parrafos: [p.narrativa, redactado ? "Explicación redactada por QVAC a partir del plan calculado por el modelo." : "Resumen automático del plan."] },
+    {
+      t: "tabla", titulo: "Acciones del plan",
+      cols: conCostos ? ["Acción", "Detalle", "Costo ref."] : ["Acción", "Detalle"],
+      anchos: conCostos ? [0.3, 0.52, 0.18] : [0.34, 0.66],
+      filas: p.acciones.map((a) => [a.titulo, a.detalle, ...(conCostos ? [a.costo_ref_cop ? cop(a.costo_ref_cop) : a.costo_nota ? "por metro/área" : "—"] : [])]),
+    },
+  ];
 }
 
 function fichaZona(p: Row, actor: QvacActor, d: Datos, lluvia: [string, string] | null, pie: string[]): Ficha {

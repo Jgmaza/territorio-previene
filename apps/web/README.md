@@ -88,6 +88,16 @@ Variables (`.env.example`): `ACCESO_CODIGO_MONITOREO`, `ACCESO_CODIGO_CAMPO`, `S
 
 Límites conocidos: es un código compartido, no identifica personas ni deja auditoría por usuario (eso es #68: cédula + sesión + RLS), y el límite de intentos vive en memoria de un solo proceso. Pruebas: `node --test apps/web/tests/acceso.test.mjs`.
 
+## Plan de mejoramiento por inmueble (worker)
+
+El worker (`packages/worker/worker.py`, ver `docs/WORKER_COLA.md`) genera `data/raw/ingest/planes_inmueble.json`: por inmueble, medida, puntaje esperado, por qué y acciones (base determinista) y una narrativa que QVAC redacta solo si pasa la validación de cifras. La app lo lee de ahí o de la tabla `plan_inmueble` si existe.
+
+- `GET /api/plan?id_inmueble=` (sesión de campo o monitoreo; campo sin costos) y tarjeta «Plan de mejoramiento» en el panel del inmueble.
+- QVAC campo recibe el plan base en su contexto (sin costos y **sin** la narrativa de otro LLM) y la tool `get_plan_inmueble` (mismo alcance que `get_inmueble`).
+- El PDF de la ficha de inmueble (reporte de riesgo) es una plantilla con los datos del modelo; su sección de plan lleva la explicación redactada por QVAC sobre el plan base (si el worker la validó; si no, un resumen automático) y la tabla de acciones. Costos de referencia solo para monitoreo.
+
+Pruebas: `node --test apps/web/tests/plan.test.mjs`.
+
 ## PWA
 
 `/manifest.webmanifest` — en móvil: añadir a pantalla de inicio.

@@ -42,6 +42,7 @@ export async function cargarDatos(): Promise<Datos> {
     try {
       const canales = await json(path.join(REPO, "prompts", "canales_verificados.json"));
       const datos = await cargarDatosBD(db, canales);
+      datos.planesInmueble ??= await json(path.join(REPO, "data", "raw", "ingest", "planes_inmueble.json")).then((d) => d?.planes ?? null);
       cache = { en: Date.now(), datos };
       return datos;
     } catch (e) {
@@ -52,15 +53,16 @@ export async function cargarDatos(): Promise<Datos> {
 }
 
 async function cargarArchivos(): Promise<Datos> {
-  const [planes, inmuebles, meta, lluviaZonas, ungrd, canales] = await Promise.all([
+  const [planes, inmuebles, meta, lluviaZonas, ungrd, canales, planesDoc] = await Promise.all([
     texto(path.join(WEB, "public", "data", "plan_zonas.csv")).then(csv),
     texto(path.join(WEB, "public", "data", "riesgo_inmuebles.csv")).then(csv),
     json(path.join(WEB, "public", "data", "score_meta.json")),
     json(path.join(REPO, "data", "raw", "ingest", "lluvia_zonas.json")),
     json(path.join(REPO, "data", "raw", "ingest", "ungrd_atlantico.json")),
     json(path.join(REPO, "prompts", "canales_verificados.json")),
+    json(path.join(REPO, "data", "raw", "ingest", "planes_inmueble.json")),
   ]);
-  const datos: Datos = { planes, inmuebles, meta, lluviaZonas, ungrd, canales, incidentes: [], origen: "archivos" };
+  const datos: Datos = { planes, inmuebles, meta, lluviaZonas, ungrd, canales, incidentes: [], origen: "archivos", planesInmueble: planesDoc?.planes ?? null };
   cache = { en: Date.now(), datos };
   return datos;
 }
