@@ -62,6 +62,10 @@ Modo **campo**: cola de "Siguientes visitas" (críticos y altos por orden de zon
 
 Token solo server-side.
 
+### Mapa (Google)
+
+`NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` en Vercel/local. El `MapView` intenta **Map Tiles API**; si la key no tiene permiso (403), usa **Maps JavaScript API** vía GoogleMutant; si falla todo, OSM.
+
 ## PDF (plantillas, sin IA)
 
 `POST /api/pdf` con `{ "tipo": "inmueble"|"zona"|"familia", "actor", "id_zona"?, "id_inmueble"?, "visita"? }` devuelve un PDF A4. **El LLM no redacta ni rellena nada**: `lib/pdfFicha.ts` arma el contenido con las filas de `plan_zonas.csv` / `riesgo_inmuebles.csv`, la señal de lluvia y textos fijos; `lib/pdfRender.ts` lo dibuja con `pdf-lib`. El botón «Descargar PDF» del panel usa la plantilla que corresponde al rol.
