@@ -70,6 +70,8 @@ A veces responde **200** pero con `content` vacío y solo `reasoning_content` (p
 
 Recomendación: **demo día = Fabric en una laptop del equipo con GPU/RAM suficiente** (o un box GPU propio con Fabric); el endpoint del evento queda como atajo de desarrollo. Documentar ambos URLs en el pitch.
 
+**Guía práctica (Mac M2 + servidor propio):** [`QVAC_FABRIC_LOCAL.md`](QVAC_FABRIC_LOCAL.md) · **Release `main`:** [`DESPLIEGUE.md`](DESPLIEGUE.md).
+
 ## Cómo alimentamos QVAC (sin “contrato JSON” aparte)
 
 **No** hay entregable de esquema JSON formal entre risk-engine y QVAC. El servidor Fabric ya recibe mensajes OpenAI-compatible; el backend arma el `context` en la ruta (`apps/web/app/api/qvac`) con lo que ya existe.
