@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { FeatureCollection } from "geojson";
 import { RiskPanel } from "./RiskPanel";
 import { RoleGate } from "./RoleGate";
+import { RoleWelcomeBanner } from "./RoleWelcomeBanner";
 import { QvacDrawer } from "./QvacDrawer";
 import { L1Shell } from "./L1Shell";
 import { L2AlertasView, L2ColaView, L2ReportesView } from "./L2Views";
@@ -135,7 +136,13 @@ export function AppShell() {
   }
 
   if (!role) {
-    return <RoleGate onSelect={selectRole} />;
+    return (
+      <RoleGate
+        onSelect={selectRole}
+        zonasCount={planes.length}
+        prediosCount={inmuebles.length}
+      />
+    );
   }
 
   if (role === "monitoreo") {
@@ -218,6 +225,8 @@ export function AppShell() {
           </button>
         </div>
       </header>
+
+      <RoleWelcomeBanner role={role} />
 
       {error && (
         <div className="border-b border-red-200 bg-red-50 px-5 py-2 text-xs text-red-800">
