@@ -1,6 +1,8 @@
 # deps
 node_modules/
 .pnpm-store/
+apps/web/.next/
+apps/web/out/
 __pycache__/
 .venv/
 venv/
@@ -31,3 +33,9 @@ out/
 *.kmz
 tmp/
 .cache/
+data/worker/
+
+# Pencil design sources (fileToken UUIDs trip GitGuardian false positives)
+*.pen
+docs/ux/**/*.pen
+

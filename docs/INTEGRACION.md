@@ -1,8 +1,17 @@
-# Documento de integración (borrador ≤3 páginas)
+# Documento de integración (≤3 páginas)
 
 **Proyecto:** Territorio Previene  
 **Hackatón:** Tether Caribe Hack 2026 / Territorios Inteligentes  
-**Versión:** 0.1 (borrador de equipo)
+**Versión:** 0.2 — borrador listo para pulir a entrega (owner pitch/integración: **@Jgmaza**, corte 2026-12-10)  
+**Companion:** [`PLAN_INTEGRAL.md`](PLAN_INTEGRAL.md) · prototipo: `apps/web` · inferencia: QVAC Fabric (`ops/qvac-fabric`)
+
+## Checklist entrega (mañana)
+
+- [ ] Cabecera + 5 secciones caben en ≤3 páginas impresas / PDF
+- [ ] Mencionar GeoJSON + REST + roles (monitoreo / campo / familias) + QVAC **sin** cloud de IA
+- [ ] Loop: sample/ETL → clean → `ponderado-v1` → PWA; worker IDEAM/UNGRD → señales → QVAC
+- [ ] Ley 1581: agregados en vista pública; context QVAC sin PII; notificaciones solo con consentimiento
+- [ ] Visión (no demo): catastro, SISBÉN, POT, satélite/drones como *fuentes*, mismo pipeline de score
 
 ## 1. Cómo se conectaría con sistemas institucionales
 
@@ -23,7 +32,7 @@ Detalle y URLs: [`INVESTIGACION_DATOS.md`](INVESTIGACION_DATOS.md). Arquitectura
 - CSV / Parquet para tablas de riesgo y plan
 - API REST (lectura de plan y scores) — a documentar en OpenAPI
 - QVAC Fabric / SDK para inferencia local (sin cloud de IA)
-- Roles: `funcionario` y `consulta_publica`
+- Roles PWA: **Monitoreo** / **Campo** / **Familias** (`monitoreo` · `campo` · `ciudadania`)
 
 ## 3. Actualización de datos
 

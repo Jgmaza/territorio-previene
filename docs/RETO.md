@@ -2,7 +2,7 @@
 
 **Hackatón:** Tether Caribe Hack 2026 / Territorios Inteligentes  
 **Producto:** Territorio Previene  
-**Estado:** Sin entregar
+**Estado:** MVP L1 demoable en `dev` (corte 2026-12-10). Pendiente: release/URL + pitch + doc integración. Capa 2 tras go de demo.
 
 ## Enunciado base (Territorio Previene)
 
@@ -49,8 +49,9 @@ En este producto QVAC **no reemplaza** el modelo de riesgo. Asiste a:
 4. Doc integración ≤3 páginas ([`INTEGRACION.md`](INTEGRACION.md) / [`PLAN_INTEGRAL.md`](PLAN_INTEGRAL.md))
 5. Pitch 5 + 5 min
 
-## Fuentes originales (en esta carpeta)
+## Fuentes / lineamientos (en esta carpeta)
 
-- `Hackaton Territorios Inteligentes - Reto Prevencion del Riesgo v3 (1).docx`
-- `[Tether Caribe Hack 2026] QVAC challenge_final_….pdf`
+- Markdown (trabajo diario): [`LINEAMIENTOS_TERRITORIO_PREVIENE.md`](LINEAMIENTOS_TERRITORIO_PREVIENE.md) · [`LINEAMIENTOS_QVAC.md`](LINEAMIENTOS_QVAC.md)
+- Originales: `.docx` y `.pdf` en esta carpeta
+- Índice: [`README.md`](README.md)
 - Sample: `../data/raw/sample_datos_reto_prevencion/`

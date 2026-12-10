@@ -1,0 +1,18 @@
+{
+  "name": "qvac-fabric",
+  "version": "1.0.0",
+  "description": "Carpeta para correr **QVAC Fabric** en máquina del equipo (`qvac serve --openai`).",
+  "main": "index.js",
+  "scripts": {
+    "doctor": "qvac doctor",
+    "serve": "qvac serve --openai -p 11435 -H 127.0.0.1 --model territorio",
+    "configure": "qvac configure -y --modality chat"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@qvac/cli": "^0.15.0"
+  }
+}

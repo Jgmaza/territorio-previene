@@ -1,0 +1,132 @@
+{
+  "version": 1,
+  "verificado_en": "2026-12-09",
+  "fuente_detalle": "docs/CANALES_OFICIALES_FAMILIAS.md",
+  "regla": "Solo entran canales leídos en una página oficial. No agregar números de prensa, buscadores o memoria. Ver el doc para los 'sin verificar'.",
+  "canales": [
+    {
+      "id": "123",
+      "nombre": "Línea 123 (Atención y Emergencias)",
+      "entidad": "Policía Nacional",
+      "tipo": "emergencia",
+      "para_que": "Reportar una emergencia en curso: inundación, deslizamiento o incendio. Es el primer paso en cualquier amenaza.",
+      "amenazas": [
+        "todas"
+      ],
+      "contacto": "123",
+      "fuente": "https://www.policia.gov.co/",
+      "verificado": true
+    },
+    {
+      "id": "defensa-civil-144",
+      "nombre": "Defensa Civil Colombiana, línea de emergencia",
+      "entidad": "Defensa Civil Colombiana",
+      "tipo": "emergencia",
+      "para_que": "Rescate y atención de emergencias por inundación o deslizamiento.",
+      "amenazas": [
+        "inundacion",
+        "deslizamiento"
+      ],
+      "contacto": "144",
+      "fuente": "https://www.defensacivil.gov.co/nuestra-institucion-1/seccionales/atlantico/institucional/contactenos",
+      "verificado": true
+    },
+    {
+      "id": "defensa-civil-atlantico",
+      "nombre": "Defensa Civil, seccional Atlántico",
+      "entidad": "Defensa Civil Colombiana",
+      "tipo": "emergencia",
+      "para_que": "Contacto local en Barranquilla (Cl 84 # 42C-341). Horario de oficina, no se debe prometer atención 24 h.",
+      "amenazas": [
+        "inundacion",
+        "deslizamiento"
+      ],
+      "contacto": "3118084403",
+      "horario": "L-V 8:00-17:00, sáb 8:00-13:00",
+      "fuente": "https://www.defensacivil.gov.co/nuestra-institucion-1/seccionales/atlantico/institucional/contactenos",
+      "verificado": true
+    },
+    {
+      "id": "ideam-alertas",
+      "nombre": "IDEAM, pronóstico y alertas",
+      "entidad": "IDEAM",
+      "tipo": "informacion",
+      "para_que": "Consultar pronóstico y alertas por lluvias. No es una línea de emergencia.",
+      "amenazas": [
+        "inundacion",
+        "deslizamiento",
+        "incendio_forestal"
+      ],
+      "contacto": "(601) 307 5600 ext. 1334-1336",
+      "horario": "L-V 8:00-17:00",
+      "fuente": "https://www.ideam.gov.co/",
+      "verificado": true
+    },
+    {
+      "id": "ungrd-portal",
+      "nombre": "UNGRD, portal de gestión del riesgo",
+      "entidad": "UNGRD",
+      "tipo": "informacion",
+      "para_que": "Avisos y alertas oficiales de emergencias. No es una línea de emergencia.",
+      "amenazas": [
+        "todas"
+      ],
+      "contacto": "portal.gestiondelriesgo.gov.co",
+      "fuente": "https://portal.gestiondelriesgo.gov.co/",
+      "verificado": true
+    },
+    {
+      "id": "cruz-roja-atlantico",
+      "nombre": "Cruz Roja Colombiana, seccional Atlántico",
+      "entidad": "Cruz Roja Colombiana",
+      "tipo": "informacion",
+      "para_que": "Ayuda humanitaria y consultas después de un evento. No es una línea de emergencia.",
+      "amenazas": [
+        "todas"
+      ],
+      "contacto": "(605) 369 5320",
+      "fuente": "https://www.cruzrojacolombiana.org/conocenos/",
+      "verificado": true
+    },
+    {
+      "id": "bomberos-119",
+      "nombre": "Cuerpo Oficial de Bomberos de Barranquilla",
+      "entidad": "Alcaldía de Barranquilla",
+      "tipo": "emergencia",
+      "para_que": "Reportar incendios (incluido de cobertura vegetal), inundaciones y deslizamientos. Si la 119 no contesta, llamar al 123: en septiembre de 2024 estuvo fuera de servicio y el 123 recibía esas llamadas.",
+      "amenazas": [
+        "todas"
+      ],
+      "contacto": "119 (alternos: (5) 3442345, (5) 3442421, (5) 3446052, (5) 3446445)",
+      "fuente": "https://barranquilla.gov.co/secgobierno/lineas-de-atencion",
+      "verificado": true
+    },
+    {
+      "id": "alcaldia-195",
+      "nombre": "Línea 195, atención al ciudadano del Distrito",
+      "entidad": "Alcaldía de Barranquilla",
+      "tipo": "informacion",
+      "para_que": "Atención al ciudadano de la Alcaldía. No es la línea para una emergencia en curso: para eso 123 o Bomberos.",
+      "amenazas": [
+        "todas"
+      ],
+      "contacto": "195",
+      "horario": "L-V 8:00-16:00",
+      "fuente": "https://barranquilla.gov.co/secgobierno/lineas-de-atencion",
+      "verificado": true
+    },
+    {
+      "id": "alcaldia-whatsapp",
+      "nombre": "WhatsApp de atención al ciudadano de la Alcaldía",
+      "entidad": "Alcaldía de Barranquilla",
+      "tipo": "informacion",
+      "para_que": "Consultas y atención al ciudadano por WhatsApp. No es un canal de emergencias.",
+      "amenazas": [
+        "todas"
+      ],
+      "contacto": "+57 3122195227",
+      "fuente": "https://barranquilla.gov.co/secgobierno/lineas-de-atencion",
+      "verificado": true
+    }
+  ]
+}
