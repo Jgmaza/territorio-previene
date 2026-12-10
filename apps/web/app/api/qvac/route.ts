@@ -61,7 +61,7 @@ export async function POST(req: NextRequest) {
   if (fabric.ok) {
     return NextResponse.json({
       message: fabric.message, source: "qvac-fabric", actor, model: fabric.model,
-      latency_ms: fabric.latencyMs, fuentes: r.fuentes,
+      latency_ms: fabric.latencyMs, truncada: fabric.truncada, fuentes: r.fuentes,
     });
   }
   return NextResponse.json({
