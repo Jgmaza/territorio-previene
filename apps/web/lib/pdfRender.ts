@@ -44,8 +44,8 @@ function partir(texto: string, f: PDFFont, size: number, ancho: number): string[
 export async function renderizarPdf(ficha: Ficha): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
   doc.setTitle(ficha.titulo);
-  doc.setAuthor("Territorio Previene");
-  doc.setCreator("Territorio Previene (plantilla)");
+  doc.setAuthor("Ceiba");
+  doc.setCreator("Ceiba (plantilla)");
   doc.registerFontkit(fontkit);
   const f = await doc.embedFont(await leerFuente("inter-latin-400-normal.woff"), { subset: true });
   const b = await doc.embedFont(await leerFuente("inter-latin-700-normal.woff"), { subset: true });

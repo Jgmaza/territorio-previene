@@ -3,6 +3,7 @@ import { copMilMillones } from "@/lib/landingStats";
 import { LANDING_ROLE_CARDS } from "@/lib/landingData";
 import { Icon } from "../Icon";
 import { Button } from "@/components/ui/button";
+import { Logo } from "@/components/Logo";
 import { MapaZonas } from "./MapaZonas";
 import { HeroMapa3D } from "./HeroMapa3D";
 import { COLOR_CAUCE, COLOR_NIVEL } from "@/lib/mapa3d/datos";
@@ -30,14 +31,22 @@ function Titulo({ id, children, claro = false }: { id: string; children: React.R
 }
 
 function Nombre() {
-  return <span className="font-display text-lg tracking-tight text-ink">Territorio Previene</span>;
+  return (
+    <span className="flex items-center gap-2">
+      <Logo className="size-7 shrink-0" />
+      <span className="font-display text-lg font-bold tracking-tight text-ink">Ceiba</span>
+      <span className="rounded-full bg-[#eff6ff] px-2 py-0.5 font-mono text-[10px] font-medium tracking-wider text-[#1d4ed8]">
+        CIUDADANÍA
+      </span>
+    </span>
+  );
 }
 
 function Encabezado() {
   return (
-    <header className="lp-header sticky top-0 z-30">
+    <header className="lp-header sticky top-0 z-30 border-t-[3px] border-t-[#1d4ed8]">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-5 lg:h-16 lg:px-8">
-        <a href="#inicio" aria-label="Territorio Previene, ir al inicio">
+        <a href="#inicio" aria-label="Ceiba, ir al inicio">
           <Nombre />
         </a>
         <nav aria-label="Secciones" className="hidden items-center gap-7 text-sm text-body md:flex">

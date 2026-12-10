@@ -1,4 +1,6 @@
-# Guion demo pitch (5 min)
+# Guion demo pitch (5 min) — Ceiba
+
+> *«Raíz firme para prevenir antes de reconstruir.»*
 
 Alineado a [`PITCH_PROMESA.md`](PITCH_PROMESA.md), acceso unificado **#112** y la PWA en `apps/web`.  
 **Owner ensayo:** @Jgmaza · Antes de escena: Fabric local (`ops/qvac-fabric`) + PWA con `QVAC_API_URL` propio.

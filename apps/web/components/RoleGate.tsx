@@ -19,9 +19,9 @@ export function RoleGate({ onSelect }: RoleGateProps) {
     <div className="tema-bn flex min-h-dvh flex-col bg-canvas-soft text-ink">
       <header className="lp-header sticky top-0 z-30">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-5 lg:h-16 lg:px-8">
-          <Link href="/" aria-label="Territorio Previene, ir al inicio" className="flex min-w-0 items-center gap-2.5">
-            <Logo className="size-8 shrink-0" />
-            <span className="font-display text-lg tracking-tight text-ink">Territorio Previene</span>
+          <Link href="/" aria-label="Ceiba, ir al inicio" className="flex min-w-0 items-center gap-2.5">
+            <Logo className="size-8 shrink-0 mix-blend-multiply" />
+            <span className="font-sans text-[17px] font-semibold leading-none tracking-[-0.025em] text-ink">Ceiba</span>
           </Link>
           <Button asChild variant="ghost" size="sm">
             <Link href="/">
