@@ -207,14 +207,96 @@ CREATE TABLE IF NOT EXISTS ungrd_agregado (
   PRIMARY KEY (ingest_run_id, clave)
 );
 
+-- Señales del worker como posibles accidentes / incidentes (no dictamen jurídico).
+CREATE TABLE IF NOT EXISTS incidente_potencial (
+  id                uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  ingest_run_id     uuid REFERENCES ingest_run(id) ON DELETE SET NULL,
+  tipo              text NOT NULL
+                    CHECK (tipo IN ('alerta_lluvia', 'evento_ungrd', 'umbrales_compuestos', 'otro')),
+  severidad         text
+                    CHECK (severidad IN ('info', 'vigilancia', 'sobre_umbral', 'critico', 'evento')),
+  id_zona           text REFERENCES zona(id_zona),
+  id_inmueble       text,                          -- raro en L1; útil si hay vínculo fino
+  amenaza_reto      text
+                    CHECK (amenaza_reto IS NULL OR amenaza_reto IN (
+                      'inundacion', 'deslizamiento', 'incendio_forestal', 'otro')),
+  titulo            text NOT NULL,
+  detalle           jsonb NOT NULL DEFAULT '{}'::jsonb,
+  fuente            text NOT NULL,                 -- ideam_lluvia | ungrd | score
+  iniciado_en       timestamptz NOT NULL DEFAULT now(),
+  vigente           boolean NOT NULL DEFAULT true,
+  created_at        timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_incidente_zona_vigente
+  ON incidente_potencial(id_zona, vigente) WHERE vigente;
+
 -- ---------------------------------------------------------------------------
--- D. Campo (sin PII)
+-- D. Auth / roles (L1: cédula hasheada) + push L2
+-- ---------------------------------------------------------------------------
+
+CREATE TABLE IF NOT EXISTS usuario (
+  id                uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  cedula_hash       text NOT NULL UNIQUE,          -- HMAC-SHA256(pepper, cedula); NUNCA cédula en claro
+  app_rol           text NOT NULL
+                    CHECK (app_rol IN ('monitoreo', 'campo', 'ciudadania')),
+  id_zona           text REFERENCES zona(id_zona), -- vínculo de interés (ciudadanía / zona asignada)
+  id_inmueble       text,                          -- vínculo predio (ciudadanía); sin FK dura a score
+  activo            boolean NOT NULL DEFAULT true,
+  created_at        timestamptz NOT NULL DEFAULT now(),
+  updated_at        timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_usuario_rol ON usuario(app_rol) WHERE activo;
+CREATE INDEX IF NOT EXISTS idx_usuario_zona ON usuario(id_zona) WHERE activo;
+
+CREATE TABLE IF NOT EXISTS sesion (
+  id                uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  usuario_id        uuid NOT NULL REFERENCES usuario(id) ON DELETE CASCADE,
+  token_hash        text NOT NULL UNIQUE,
+  expira_en         timestamptz NOT NULL,
+  created_at        timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_sesion_usuario ON sesion(usuario_id);
+
+-- Dispositivos que “contactaron” una cédula (opt-in push, capa 2).
+CREATE TABLE IF NOT EXISTS usuario_dispositivo (
+  id                uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  usuario_id        uuid NOT NULL REFERENCES usuario(id) ON DELETE CASCADE,
+  plataforma        text NOT NULL CHECK (plataforma IN ('web_push', 'fcm', 'apns', 'otro')),
+  push_token        text NOT NULL,
+  consentimiento    boolean NOT NULL DEFAULT false,
+  ultimo_contacto   timestamptz NOT NULL DEFAULT now(),
+  activo            boolean NOT NULL DEFAULT true,
+  created_at        timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (usuario_id, push_token)
+);
+
+CREATE TABLE IF NOT EXISTS push_envio (
+  id                uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  usuario_dispositivo_id uuid NOT NULL REFERENCES usuario_dispositivo(id) ON DELETE CASCADE,
+  incidente_potencial_id uuid REFERENCES incidente_potencial(id) ON DELETE SET NULL,
+  id_zona           text REFERENCES zona(id_zona),
+  id_inmueble       text,
+  titulo            text NOT NULL,
+  cuerpo            text NOT NULL,
+  payload           jsonb NOT NULL DEFAULT '{}'::jsonb,
+  estado            text NOT NULL DEFAULT 'pendiente'
+                    CHECK (estado IN ('pendiente', 'enviado', 'fallido', 'omitido')),
+  created_at        timestamptz NOT NULL DEFAULT now(),
+  enviado_en        timestamptz
+);
+
+-- ---------------------------------------------------------------------------
+-- E. Campo (sin PII)
 -- ---------------------------------------------------------------------------
 
 CREATE TABLE IF NOT EXISTS visita_campo (
   id                uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   id_zona           text NOT NULL REFERENCES zona(id_zona),
   id_inmueble       text,                          -- opcional
+  usuario_id        uuid REFERENCES usuario(id) ON DELETE SET NULL,
   estado            text NOT NULL
                     CHECK (estado IN ('pendiente', 'realizada', 'no_se_pudo')),
   checklist         jsonb NOT NULL DEFAULT '[]'::jsonb,
@@ -277,3 +359,27 @@ FROM v_mapa_plan_actual p
 JOIN model_run m ON m.is_current
 LEFT JOIN v_lluvia_zona_actual l ON l.id_zona = p.id_zona
 LEFT JOIN ingest_run ir ON ir.id = l.ingest_run_id;
+
+-- Incidentes vigentes por zona (posibles accidentes / alertas worker)
+CREATE OR REPLACE VIEW v_incidentes_zona_vigentes AS
+SELECT *
+FROM incidente_potencial
+WHERE vigente
+ORDER BY iniciado_en DESC;
+
+-- Destinatarios push L2: dispositivos con consentimiento ligados a zona en riesgo
+CREATE OR REPLACE VIEW v_push_destinatarios_zona AS
+SELECT
+  u.id AS usuario_id,
+  u.app_rol,
+  u.id_zona,
+  u.id_inmueble,
+  d.id AS dispositivo_id,
+  d.plataforma,
+  d.push_token
+FROM usuario u
+JOIN usuario_dispositivo d ON d.usuario_id = u.id
+WHERE u.activo
+  AND d.activo
+  AND d.consentimiento
+  AND u.app_rol = 'ciudadania';
