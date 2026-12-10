@@ -1,0 +1,8 @@
+qvac.config.json
+qvac.config.js
+qvac.config.mjs
+qvac.config.ts
+*.gguf
+models/
+.cache/
+node_modules/

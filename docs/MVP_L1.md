@@ -2,6 +2,24 @@
 
 Este es el **MVP que el equipo construye primero**. La capa 2 (app nativa) queda fuera hasta que L1 esté demoable.
 
+## Regla general — IA
+
+**Toda inferencia de IA es QVAC.** Prohibido OpenAI, Anthropic, OpenRouter u otras nubes de inferencia.
+
+La topología se decide en el equipo (owner **@Jgmaza**):
+
+| Opción | Descripción |
+|--------|-------------|
+| Local (SDK) | Inferencia en el dispositivo / máquina del equipo |
+| Server Fabric | Endpoint del evento / servidor QVAC controlado |
+| P2P | Inferencia delegada entre peers (p. ej. Holesail / Fabric P2P) |
+
+**Decisión:** Fabric + API key del evento (`docs/QVAC_TOPOLOGY.md`).  
+QVAC **interpreta** `score/plan` (derived) + datos del **worker**; no inventa el ranking.  
+SDK (speech, visor, poca conexión) = campo/familias en #22/#38, no bloquea L0 datos.
+
+**También owner @Jgmaza:** descubrir **qué datos importan** de verdad y **validar con gestores de riesgo** (mentoría / entidad). Eso alimenta el modelo, el mapa y el cron.
+
 ## Qué debe lograr el MVP L1
 
 | Bloque | Resultado observable |
@@ -14,11 +32,13 @@ Este es el **MVP que el equipo construye primero**. La capa 2 (app nativa) queda
 
 ### Recomendaciones IA por actor (mismo motor, distinto prompt/contexto)
 
-| Actor | Qué debe “escuchar” la entidad | Salida QVAC |
-|-------|--------------------------------|-------------|
-| Gestión de riesgo | Prevención priorizada | Qué **prevenir**, en qué zona, por qué (amarrado al plan) |
-| Campo | Acción operativa | Qué **actuar** ante problemas concretos en visita |
-| Familias | Canales y preparación | **Alertar** + recomendar **a qué canales conectarse** (Defensa Civil, línea distrital, WhatsApp institucional, etc.) |
+Entrada común L1: **puntaje ponderado + plan** + (cuando exista) **payload del cron**. Sin esquema JSON formal entre risk-engine y QVAC.
+
+| Actor | Canal | Salida QVAC |
+|-------|-------|-------------|
+| Gestión (monitoreo) | Fabric chat | Qué **prevenir**, zona, por qué (score + plan) |
+| Campo | Fabric + **SDK** (voz/visor/offline) | Qué **actuar** en la visita |
+| Familias | Fabric + **SDK** (voz / poca red) | **Alertar** + **canales** oficiales |
 
 ## Fuera de MVP L1 (Capa 2+)
 
@@ -88,20 +108,36 @@ Eso es el corazón del **plan integral**: prevención continua = dato fresco + m
 
 ## Definition of done — demo L1
 
-- [ ] Datos limpios cargados
-- [ ] Mapa PWA con polígonos y popups útiles
-- [ ] Tres recomendaciones IA demoables (riesgo / campo / familia-canales)
-- [ ] Un job documentado (aunque sea dry-run) que “consulta → limpia → rescore”
-- [ ] README: cómo correr PWA + cómo disparar el pipeline
+- [x] Datos limpios cargados (`data/clean` → `data/derived` / `apps/web/public/data`, `ponderado-v1`)
+- [x] Mapa PWA con polígonos y popups útiles (3 roles · RoleGate / códigos)
+- [x] Tres recomendaciones IA demoables (prevencion / campo / familias vía `/api/qvac` + Fabric)
+- [x] Un job documentado que “consulta → limpia → rescore” (`packages/worker` + `packages/risk-engine/score.py`)
+- [x] README: cómo correr PWA + pipeline (`apps/web/README.md`, `packages/*/README.md`)
+
+### Corte 2026-12-10 (antes de demo)
+
+**Hecho además del DoD:** contexto QVAC con score descompuesto (`componentesScore` + `score_meta`); worker IDEAM/UNGRD → `data/raw/ingest/`; PDF; visitas campo; Markdown en respuestas del chat; Fabric local en Mac (`ops/qvac-fabric`, modelo 0.6B OK latencia / calidad justa).
+
+**Pendiente para pasar a capa 2 (prioridad mañana):**
+
+| # | Qué | Quién |
+|---|-----|-------|
+| 1 | Smoke demo: PWA + Fabric propio (+ túnel si hace falta) sin 503 del evento | Ops / José + Danel |
+| 2 | Release usable: `dev` → `main` y/o URL Vercel (#80) | Equipo |
+| 3 | **Pitch 5+5** ensayado (`GUION_DEMO.md` + `PITCH_PROMESA.md`) | **@Jgmaza** |
+| 4 | **Doc integración ≤3 pág.** listo para entrega (`INTEGRACION.md`) | **@Jgmaza** |
+| 5 | (Opcional) Modelo 7B+ si el 0.6B no convence en vivo | Ops |
+
+**No bloquea L1 / es L2:** auth cédula + push (#68), worker→BD (#62/#64), SDK voz/visor, pixel-perfect Turriago (#53).
 
 ## Cómo aporta cada quien al MVP
 
 | Persona | Aporte a L1 |
 |---------|-------------|
+| @Jgmaza | Topología QVAC; datos que importan + consulta gestores de riesgo; PWA; plan integral |
 | @Drave18 | Limpieza, modelo, plan, API de rescore/retrain |
-| @danelmott | QVAC×3 actores, investigación de qué consultar en el cron, diseño del job |
+| @danelmott | Implementar QVAC×3 (según topología); cron técnico; research APIs |
 | @turriago | UX PWA mapa + 3 modos de UI |
-| @Jgmaza | PWA shell, mapa, wiring, plan integral estatal, git/PRs |
 
 ## Git
 

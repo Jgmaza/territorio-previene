@@ -1,0 +1,12 @@
+# ggshield / local secret scan config.
+# Note: the GitGuardian *GitHub App* check reads dashboard exclusions, not this
+# file. Keep dashboard filepath exclusions in sync: docs/ux/**/*.pen
+# https://docs.gitguardian.com/secrets-detection/customize-detection/exclusion-rules
+version: 2
+
+secret:
+  ignored_paths:
+    # Pencil design files: UUIDs / fileToken look like high-entropy secrets
+    # (false positive on L3_familias.pen in PR #59, incident 42960562).
+    - 'docs/ux/**/*.pen'
+    - '**/*.pen'

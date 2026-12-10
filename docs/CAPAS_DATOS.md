@@ -10,7 +10,7 @@ Spec de producto: [`MVP_L1.md`](MVP_L1.md).
 | Carga/limpieza | ¿Datos confiables? | `data/clean/` | **Sí** |
 | Modelo + plan | ¿Score y qué hacer por zona? | `riesgo_inmuebles` + `plan_zonas` | **Sí** |
 | Mapa polígonos | ¿Info valiosa en popup? | GeoJSON + derived join | **Sí** |
-| QVAC×3 | ¿Contexto por actor? | JSON ficha + prompts | **Sí** |
+| QVAC×3 | ¿Contexto por actor? | Derived score/plan + worker → `/api/qvac` + prompts (Fabric; SDK campo/familias) | **Sí** |
 | Cron + rescore | ¿Qué consultar cada X tiempo? | Job + `model_version` | **Sí** (aunque dry-run) |
 | Capa 2 nativa | Offline / sync | Más adelante | No L1 |
 | Escala GIS real | Overlays oficiales | Investigación | Pitch |
