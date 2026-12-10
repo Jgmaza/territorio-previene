@@ -11,7 +11,7 @@ Toda IA = **QVAC**. Cero APIs cloud de inferencia.
 
 | Issue | Qué |
 |-------|-----|
-| **#91** | Smoke + conectar LLM (evento / túnel / 3 actores en prod) |
+| **#91** | Smoke + conectar LLM + **reintentos** (evento → retry 800ms → túnel Mac / `qvac-fabric-fallback`) |
 | **#92** | Worker actualidad: instituciones → señales para QVAC |
 | **#64** | Persistir ingest lluvia/UNGRD en BD |
 | **#80** | Release/Fabric propio (ops, con José) |
