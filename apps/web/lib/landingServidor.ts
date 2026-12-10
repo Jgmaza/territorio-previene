@@ -10,6 +10,7 @@ import { barriosPorZona, statsLanding, type StatsLanding } from "./landingStats"
 import { parsePlanZonasCsv, parseRiesgoInmueblesCsv } from "./loadData";
 import { nivelZona } from "./l1Ui";
 import { proyectarZonas, type MapaLanding } from "./landingMapa";
+import { zonasDesdeGeojson, type ZonaMapa } from "./mapa3d/datos";
 import type { PlanZona } from "./types";
 
 const DATA = path.join(process.cwd(), "public", "data");
@@ -26,6 +27,8 @@ export interface ConteosLanding {
 
 export interface DatosLanding {
   mapa: MapaLanding | null;
+  /** Zonas en km para la maqueta 3D del hero (solo zonas y agregados, como el plano). */
+  zonas3d: ZonaMapa[];
   planes: PlanZona[];
   barrios: { barrio: string; id_zona: string }[];
   stats: StatsLanding;
@@ -76,6 +79,7 @@ export async function cargarDatosLanding(): Promise<DatosLanding> {
   const barrios = inmTxt ? barriosPorZona(parseRiesgoInmueblesCsv(inmTxt)) : [];
 
   let mapa: MapaLanding | null = null;
+  let zonas3d: ZonaMapa[] = [];
   try {
     if (geoTxt) {
       const geo = JSON.parse(geoTxt) as FeatureCollection;
@@ -83,13 +87,16 @@ export async function cargarDatosLanding(): Promise<DatosLanding> {
         geo,
         planes.map((p) => ({ id_zona: p.id_zona, orden: p.orden, medida: p.medida, nivel: nivelZona(p) })),
       );
+      if (planes.length) zonas3d = zonasDesdeGeojson(geo, planes);
     }
   } catch {
     mapa = null;
+    zonas3d = [];
   }
 
   return {
     mapa,
+    zonas3d,
     planes,
     barrios,
     stats: statsLanding(datos?.meta, datos?.ungrd),

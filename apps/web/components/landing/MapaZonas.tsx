@@ -1,39 +1,32 @@
 import type { MapaLanding } from "@/lib/landingMapa";
-import { rutaPrioridad } from "@/lib/landingMapa";
 
 const NIVEL_ATRIBUTO = { Crítico: "critico", Alto: "alto", Medio: "medio" } as const;
 
 /**
  * Las zonas de amenaza dibujadas como plano: mismos colores que el mapa de la app (alta naranja, media ámbar,
  * cauces azules). En la landing es SVG puro: no carga Leaflet ni teselas.
- * modo "hero": entrada escalonada en el orden de prioridad del plan.
- * modo "recorrido": el contenedor con data-paso (1 a 5) cambia lo que se resalta; lo maneja Recorrido.
+ * Entrada escalonada en el orden de prioridad del plan. En el hero queda de respaldo si el navegador no tiene WebGL.
  */
 export function MapaZonas({
   mapa,
-  modo,
   idBase,
   titulo,
-  rutaCuantas = 5,
 }: {
   mapa: MapaLanding;
-  modo: "hero" | "recorrido";
   idBase: string;
   titulo: string;
-  rutaCuantas?: number;
 }) {
   const { ancho, alto, zonas, cauces, resumen } = mapa;
   const orden = new Map(resumen.map((z, i) => [z.id, i]));
   const nivel = new Map(resumen.map((z) => [z.id, NIVEL_ATRIBUTO[z.nivel]]));
   const primera = resumen[0]?.id;
-  const enRuta = new Set(resumen.slice(0, rutaCuantas).map((z) => z.id));
 
   return (
     <svg
       viewBox={`0 0 ${ancho} ${alto}`}
       role="img"
       aria-labelledby={`${idBase}-titulo`}
-      className={`mz block w-full ${modo === "hero" ? "mz-hero h-auto" : "h-full"}`}
+      className="mz mz-hero block h-auto w-full"
     >
       <title id={`${idBase}-titulo`}>{titulo}</title>
       <defs>
@@ -63,8 +56,7 @@ export function MapaZonas({
         ))}
       </g>
 
-      {modo === "hero" && (
-        <g className="mz-etiquetas" aria-hidden>
+      <g className="mz-etiquetas" aria-hidden>
           {resumen.map((z) => {
             const derecha = z.cx + z.rx + 52 < ancho;
             return (
@@ -81,29 +73,7 @@ export function MapaZonas({
             );
           })}
         </g>
-      )}
 
-      {modo === "recorrido" && (
-        <>
-          <path d={rutaPrioridad(resumen, rutaCuantas)} pathLength={1} className="mz-ruta" />
-          <g>
-            {resumen.map((z) => (
-              <g
-                key={z.id}
-                className="mz-insignia"
-                data-ruta={enRuta.has(z.id) ? "" : undefined}
-                data-primera={z.id === primera ? "" : undefined}
-                transform={`translate(${z.cx} ${z.cy})`}
-              >
-                <rect x={-11} y={-11} width={22} height={22} />
-                <text textAnchor="middle" dominantBaseline="central">
-                  {z.orden}
-                </text>
-              </g>
-            ))}
-          </g>
-        </>
-      )}
     </svg>
   );
 }
