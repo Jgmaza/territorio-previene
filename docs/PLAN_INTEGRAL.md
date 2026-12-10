@@ -23,6 +23,8 @@ Una sola plataforma que responde, en minutos:
 QVAC (Fabric hoy; SDK en campo/familias) **interpreta** el score del risk-engine + la señal del worker; **no** inventa el ranking ni exige un JSON-contrato aparte.  
 El plan integral se sostiene porque el **modelo se puede recalcular/reentrenar** cuando llegan datos nuevos (sample hoy, fuentes reales vía cron mañana).
 
+**Persistencia (plan de acción):** dataset de referencia del mapa + corridas del worker en BD — ver [`SCHEMA_BD.md`](SCHEMA_BD.md) y [`db/schema.sql`](../db/schema.sql). Archivos CSV/JSON siguen como fallback L1.
+
 ---
 
 ## 2. Arquitectura (1 PWA, 1 núcleo, ingesta periódica)

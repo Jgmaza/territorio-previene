@@ -32,6 +32,7 @@ Fuentes binarias (referencia): `.docx` y `.pdf` en esta carpeta.
 | [`CAPAS_DATOS.md`](CAPAS_DATOS.md) | Capas de datos |
 | [`DATOS_ONLINE_API.md`](DATOS_ONLINE_API.md) | APIs online P0–P3 |
 | [`APIS_CIENCIA_DATOS.md`](APIS_CIENCIA_DATOS.md) | **Tabla de APIs + links** para worker / data science |
+| [`SCHEMA_BD.md`](SCHEMA_BD.md) | Modelado BD: mapa + score + ingest → QVAC (`db/schema.sql`) |
 | [`INVESTIGACION_DATOS.md`](INVESTIGACION_DATOS.md) | Investigación de datos |
 | [`VALIDACION_GESTORES.md`](VALIDACION_GESTORES.md) | Hallazgos con gestores |
 | [`MODELO_RIESGO.md`](MODELO_RIESGO.md) | Modelo de riesgo: variables, pesos, niveles, plan por zona y costos |
