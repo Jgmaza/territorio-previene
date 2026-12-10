@@ -57,8 +57,8 @@ No mergear a `main` sin revisión explícita del equipo.
 
 ## 3. Deploy PWA (Vercel)
 
-**Proyecto:** `jose-mazas-projects/territorio-previene`  
-**URL prod (CLI, 2026-12-10):** https://territorio-previene.vercel.app  
+**Proyecto:** `jose-mazas-projects/ceiba`  
+**URL prod (CLI, 2026-12-10):** https://ceiba-hack.vercel.app  
 **Root del build:** `apps/web` (link local + `apps/web/vercel.json`).
 
 ### CI / CD
@@ -100,7 +100,7 @@ Fabric local + costeo: [`ops/qvac-fabric/BENCH.md`](../ops/qvac-fabric/BENCH.md)
 | `ACCESO_CODIGO_MONITOREO` / `ACCESO_CODIGO_CAMPO` | sí en demo pública | Stopgap #75 — ver 1Password / equipo (también en `.env.local` local) |
 | `SESION_SECRETO` | sí | Firmar cookies (≥16 chars) |
 | `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` / `SUPABASE_ANON_KEY` | opcional | Fallback a CSV en `public/data` si falla BD |
-| `NEXT_PUBLIC_APP_URL` | recomendado | `https://territorio-previene.vercel.app` |
+| `NEXT_PUBLIC_APP_URL` | recomendado | `https://ceiba-hack.vercel.app` |
 
 **Nunca** `NEXT_PUBLIC_` para service role ni token QVAC.
 
