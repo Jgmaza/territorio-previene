@@ -1,0 +1,206 @@
+/**
+ * Contexto que recibe QVAC por actor. Funciones puras (sin fs ni red) para poder probarlas.
+ *
+ * El servidor arma el contexto desde los archivos del modelo (`public/data`, `data/raw/ingest`):
+ * NO usa el plan ni el inmueble que mande el navegador. Así la privacidad por rol (Ley 1581) se
+ * aplica aquí, y un cliente manipulado no puede pedir datos de hogares como "familias".
+ */
+import type { QvacActor } from "./roles";
+
+export type Row = Record<string, string>;
+
+export interface Datos {
+  planes: Row[];
+  inmuebles: Row[];
+  /** score_meta.json */
+  meta: Record<string, any> | null; // eslint-disable-line @typescript-eslint/no-explicit-any
+  /** lluvia_zonas.json del worker */
+  lluviaZonas: Record<string, any> | null; // eslint-disable-line @typescript-eslint/no-explicit-any
+  /** ungrd_atlantico.json del worker */
+  ungrd: Record<string, any> | null; // eslint-disable-line @typescript-eslint/no-explicit-any
+  /** prompts/canales_verificados.json */
+  canales: Record<string, any> | null; // eslint-disable-line @typescript-eslint/no-explicit-any
+}
+
+export interface Peticion {
+  id_zona?: string;
+  id_inmueble?: string;
+  visita?: unknown;
+}
+
+export const ID_ZONA = /^Z[A-Z]-\d{2}$/;
+export const ID_INMUEBLE = /^INM-\d{5}$/;
+export const ESTADOS_VISITA = ["pendiente", "realizada", "no_se_pudo"] as const;
+
+const n = (v: string | undefined, d = 0) => {
+  const x = Number(v);
+  return Number.isFinite(x) ? x : d;
+};
+
+export interface Visita {
+  estado: (typeof ESTADOS_VISITA)[number];
+  checklist: { id: string; ok: boolean | null }[];
+  notas: string;
+}
+
+/** La visita la escribe una persona: se acota y se limpia antes de ir al modelo. */
+export function limpiarVisita(raw: unknown): Visita | null {
+  if (!raw || typeof raw !== "object") return null;
+  const v = raw as Record<string, unknown>;
+  const estado = ESTADOS_VISITA.includes(v.estado as never) ? (v.estado as Visita["estado"]) : "pendiente";
+  const checklist = (Array.isArray(v.checklist) ? v.checklist : [])
+    .slice(0, 20)
+    .map((c) => c as Record<string, unknown>)
+    .filter((c) => typeof c?.id === "string")
+    .map((c) => ({
+      id: String(c.id).replace(/[^\w .-]/g, "").slice(0, 40),
+      ok: typeof c.ok === "boolean" ? c.ok : null,
+    }));
+  const notas = String(typeof v.notas === "string" ? v.notas : "").replace(/[\u0000-\u001f\u007f]+/g, " ").trim().slice(0, 500);
+  return { estado, checklist, notas };
+}
+
+function senalLluvia(d: Datos, idZona: string) {
+  const l = d.lluviaZonas;
+  const z = l?.zonas?.find((x: Row) => x.id_zona === idZona);
+  if (!l || !z) return null;
+  return {
+    estado: z.estado, umbral_mm_h: z.umbral_mm_h, mm_1h_max: z.mm_1h_max_24h,
+    estacion: z.estacion_nombre, distancia_km: z.distancia_km,
+    retraso_horas: l.retraso_horas, tiempo_real: l.tiempo_real, generado_en: l.generado_en,
+    nota: l.nota,
+  };
+}
+
+function historicoUngrd(d: Datos, tipo: string) {
+  const a = d.ungrd?.agregados;
+  if (!a) return null;
+  const g = a.por_amenaza_reto?.[tipo];
+  return {
+    amenaza: tipo, eventos: g?.n ?? 0, personas: g?.personas ?? 0, familias: g?.familias ?? 0,
+    viviendas_averiadas: g?.viviendas_averiadas ?? 0, periodos: Object.keys(a.por_anio ?? {}),
+    nota: d.ungrd?.nota,
+  };
+}
+
+function resumenPlan(p: Row, conCostos: boolean) {
+  const base = {
+    id_zona: p.id_zona, tipo_amenaza: p.tipo_amenaza, medida: p.medida, orden: n(p.orden),
+    n_inmuebles: n(p.n_inmuebles), n_personas: n(p.n_personas),
+    n_criticos: n(p.n_criticos), n_altos: n(p.n_altos), vulnerables_criticos: n(p.vulnerables_criticos),
+    puntaje_promedio: n(p.puntaje_promedio),
+    cobertura_personas: {
+      reubicar: n(p.personas_reubicar), mitigar: n(p.personas_mitigar),
+      vigilar: n(p.personas_vigilar), comunicar: n(p.personas_comunicar),
+    },
+    cobertura_inmuebles: {
+      reubicar: n(p.n_reubicar), mitigar: n(p.n_mitigar), vigilar: n(p.n_vigilar), comunicar: n(p.n_comunicar),
+    },
+    meta: {
+      criticos_salen_de_critico: n(p.meta_reduccion_criticos), personas_salen_de_critico: n(p.meta_reduccion_personas),
+      vulnerables_salen_de_critico: n(p.meta_reduccion_vulnerables),
+      inmuebles_bajan_nivel: n(p.inmuebles_bajan_nivel), personas_bajan_nivel: n(p.personas_bajan_nivel),
+      reduccion_riesgo_pct: n(p.reduccion_riesgo_pct),
+    },
+    justificacion: p.justificacion,
+  };
+  if (!conCostos) return base;
+  return {
+    ...base,
+    costos_cop: {
+      reubicar: n(p.costo_reubicar_cop), mitigar: n(p.costo_mitigar_cop), visitas: n(p.costo_visitas_cop),
+      plan: n(p.costo_plan_cop), no_actuar: n(p.costo_no_actuar_cop),
+      oportunidad_estimado: n(p.costo_oportunidad_estimado_cop),
+    },
+  };
+}
+
+function ficha(i: Row) {
+  return {
+    id_inmueble: i.id_inmueble, barrio: i.barrio, localidad: i.localidad, tipo_amenaza: i.tipo_amenaza,
+    puntaje: n(i.puntaje), nivel: i.nivel, rank: n(i.rank), factores_top: i.factores_top,
+    medida: i.medida, puntaje_despues: n(i.puntaje_despues), nivel_despues: i.nivel_despues,
+    personas: n(i.num_personas), hogares: n(i.num_hogares),
+    vulnerables: { menores_5: n(i.menores_5), adultos_mayores: n(i.adultos_mayores), discapacidad: n(i.personas_discapacidad) },
+  };
+}
+
+/** Nivel de la zona en lenguaje de familias, derivado del plan (no es el puntaje de un inmueble). */
+export function riesgoZona(p: Row): "alto" | "medio" | "bajo" {
+  if (n(p.n_criticos) > 0 || n(p.n_altos) / Math.max(n(p.n_inmuebles), 1) >= 0.1) return "alto";
+  return p.medida === "vigilar" ? "medio" : p.medida === "comunicar" ? "bajo" : "medio";
+}
+
+export type Resultado =
+  | { ok: true; context: Record<string, unknown>; fuentes: Record<string, unknown> }
+  | { ok: false; status: 400 | 404; error: string };
+
+export function construirContexto(actor: QvacActor, d: Datos, req: Peticion): Resultado {
+  const inm = req.id_inmueble ? d.inmuebles.find((i) => i.id_inmueble === req.id_inmueble) : undefined;
+  if (req.id_inmueble && (!ID_INMUEBLE.test(req.id_inmueble) || !inm)) {
+    return { ok: false, status: 404, error: "Inmueble no encontrado" };
+  }
+  const idZona = inm?.id_zona ?? req.id_zona;
+  if (idZona && !ID_ZONA.test(idZona)) return { ok: false, status: 400, error: "id_zona inválido" };
+  const plan = idZona ? d.planes.find((p) => p.id_zona === idZona) : undefined;
+  if (idZona && !plan) return { ok: false, status: 404, error: "Zona no encontrada" };
+
+  const fuentes = {
+    model_version: d.meta?.model_version ?? null,
+    lluvia: d.lluviaZonas ? { generado_en: d.lluviaZonas.generado_en, retraso_horas: d.lluviaZonas.retraso_horas,
+                              tiempo_real: d.lluviaZonas.tiempo_real } : null,
+    ungrd: d.ungrd ? { generado_en: d.ungrd.generado_en } : null,
+  };
+
+  if (actor === "prevencion") {
+    if (!plan) {
+      return { ok: true, fuentes, context: { actor, modelo: d.meta?.model_version, global: d.meta?.indicadores ?? null } };
+    }
+    const criticos = d.inmuebles
+      .filter((i) => i.id_zona === plan.id_zona && i.nivel === "critico")
+      .sort((a, b) => n(a.rank) - n(b.rank)).slice(0, 5)
+      .map((i) => ({ id_inmueble: i.id_inmueble, puntaje: n(i.puntaje), factores_top: i.factores_top, medida: i.medida }));
+    return {
+      ok: true, fuentes,
+      context: {
+        actor, modelo: d.meta?.model_version, zona: resumenPlan(plan, true), criticos_top: criticos,
+        global: d.meta?.indicadores ?? null,
+        senales: { lluvia: senalLluvia(d, plan.id_zona), historico_ungrd: historicoUngrd(d, plan.tipo_amenaza) },
+      },
+    };
+  }
+
+  if (actor === "campo") {
+    if (!plan) return { ok: false, status: 400, error: "Falta id_zona o id_inmueble" };
+    return {
+      ok: true, fuentes,
+      context: {
+        actor, modelo: d.meta?.model_version, zona: resumenPlan(plan, false),
+        inmueble: inm ? ficha(inm) : null, visita: limpiarVisita(req.visita),
+        senales: { lluvia: senalLluvia(d, plan.id_zona) },
+      },
+    };
+  }
+
+  // familias: solo agregados de la zona. Sin inmuebles, hogares, costos ni conteos de vulnerables.
+  if (!plan) return { ok: false, status: 400, error: "Falta id_zona" };
+  const barrios = [...new Set(d.inmuebles.filter((i) => i.id_zona === plan.id_zona).map((i) => i.barrio))].sort();
+  const canales = ((d.canales?.canales ?? []) as Record<string, unknown>[])
+    .filter((c) => c.verificado === true)
+    .filter((c) => {
+      const a = (c.amenazas as string[] | undefined) ?? [];
+      return a.includes("todas") || a.includes(plan.tipo_amenaza);
+    });
+  return {
+    ok: true, fuentes,
+    context: {
+      actor, zona: { id_zona: plan.id_zona, tipo_amenaza: plan.tipo_amenaza, barrios, riesgo_zona: riesgoZona(plan),
+                     medida_plan: plan.medida },
+      senales: { lluvia: senalLluvia(d, plan.id_zona) },
+      canales_verificados: canales,
+      canales_nota: canales.length
+        ? "Solo estos canales están verificados. No agregues otros ni números que no estén aquí."
+        : "No hay canales verificados cargados: no des números; indica consultar al funcionario de la zona.",
+    },
+  };
+}
