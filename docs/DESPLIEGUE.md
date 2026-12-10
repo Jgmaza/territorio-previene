@@ -57,33 +57,46 @@ No mergear a `main` sin revisión explícita del equipo.
 
 ## 3. Deploy PWA (Vercel)
 
-Vercel MCP del workspace requiere **auth en Cursor Desktop** (Settings → MCP → vercel → Connect). Desde el agente CLI no se puede completar el OAuth interactivo.
+**Proyecto:** `jose-mazas-projects/territorio-previene`  
+**URL prod (CLI, 2026-12-10):** https://territorio-previene.vercel.app  
+**Root del build:** `apps/web` (link local + `apps/web/vercel.json`).
 
-Checklist manual si MCP aún no está autenticado:
+### CI / CD
 
-1. Importar repo `Jgmaza/territorio-previene` en [vercel.com](https://vercel.com)  
-2. **Root directory:** `apps/web`  
-3. **Build:** `pnpm install && pnpm build` (o defaults Next)  
-4. **Production branch:** `main`  
-5. Preview opcional desde `dev`  
-6. Env (abajo) apuntando a Fabric propio (túnel o GPU), **no** al `64.226…` del evento en el pitch  
+| Pieza | Estado |
+|-------|--------|
+| **CI** | GitHub Actions [`.github/workflows/ci-web.yml`](../.github/workflows/ci-web.yml) — test QVAC + `pnpm build` en PR/push `dev`/`main` |
+| **CD** | Conectar el repo en Vercel → Production branch **`main`** → cada merge a `main` redeploy. Si Git no está conectado aún: Dashboard → Project → Settings → Git → Connect `Jgmaza/territorio-previene`, **Root Directory = `apps/web`**. Mientras tanto: `cd apps/web && npx vercel deploy --prod` |
+
+### LLM momentáneo (evento + túnel Mac)
+
+| Variable | Valor demo |
+|----------|------------|
+| `QVAC_API_URL` | Endpoint evento `64.226.114.64` |
+| `QVAC_API_TOKEN` | Token del evento |
+| `QVAC_API_URL_FALLBACK` | Túnel Cloudflare → Fabric en la Mac (`ops/qvac-fabric`) |
+| `QVAC_API_TOKEN_FALLBACK` | vacío (túnel / localhost) |
+
+Smoke prod: `POST /api/qvac` devolvió `source: qvac-fabric` (primario). Si el evento da 5xx → `qvac-fabric-fallback`.
 
 Fabric local + costeo: [`ops/qvac-fabric/BENCH.md`](../ops/qvac-fabric/BENCH.md) · túnel: [`ops/qvac-fabric/TUNNEL.md`](../ops/qvac-fabric/TUNNEL.md).
 
-### Variables de entorno (Production)
+### Variables de entorno (Production / Preview) — ya cargadas en Vercel
 
 | Variable | Obligatoria | Notas |
 |----------|-------------|-------|
 | `QVAC_MODE` | sí | `fabric` |
-| `QVAC_API_URL` | sí | URL Fabric **propio** (túnel/GPU) o evento solo si no hay plan B |
-| `QVAC_API_TOKEN` | si no es localhost | Token evento **o** token/basic que pongan delante de su Fabric |
+| `QVAC_API_URL` | sí | Primario: endpoint del evento |
+| `QVAC_API_TOKEN` | sí (evento) | Token del hack |
+| `QVAC_API_URL_FALLBACK` | sí (demo) | Túnel → Mac |
+| `QVAC_API_TOKEN_FALLBACK` | no | vacío en trycloudflare |
 | `QVAC_MAX_TOKENS` | recomendado | `2000` |
 | `QVAC_TIMEOUT_MS` | recomendado | `60000` |
 | `QVAC_TOOLS` | opcional | `off` si el Fabric propio no soporta tools aún |
-| `ACCESO_CODIGO_MONITOREO` / `ACCESO_CODIGO_CAMPO` | sí en demo pública | Stopgap #75 |
-| `SESSION_SECRET` (o el nombre que use `lib/acceso.ts`) | sí | Firmar cookies |
-| `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` | opcional | Si quieren lectura BD; si no, CSV en `public/data` |
-| `NEXT_PUBLIC_APP_URL` | recomendado | URL canónica del deploy |
+| `ACCESO_CODIGO_MONITOREO` / `ACCESO_CODIGO_CAMPO` | sí en demo pública | Stopgap #75 — ver 1Password / equipo (también en `.env.local` local) |
+| `SESION_SECRETO` | sí | Firmar cookies (≥16 chars) |
+| `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` / `SUPABASE_ANON_KEY` | opcional | Fallback a CSV en `public/data` si falla BD |
+| `NEXT_PUBLIC_APP_URL` | recomendado | `https://territorio-previene.vercel.app` |
 
 **Nunca** `NEXT_PUBLIC_` para service role ni token QVAC.
 
