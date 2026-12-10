@@ -2,7 +2,7 @@
 
 **Owner:** @Jgmaza (producto) · implementación data: @Drave18 / @danelmott  
 **Motor:** PostgreSQL 15+ (Supabase u otro). PostGIS **opcional** en L1 (geometría puede ir en `jsonb` GeoJSON).  
-**SQL:** [`db/schema.sql`](../db/schema.sql)
+**SQL:** [`db/schema.sql`](../db/schema.sql) · **Operación (migraciones, seed, RLS, env):** [`db/README.md`](../db/README.md)
 
 ## 1. Por qué hace falta
 
@@ -204,11 +204,11 @@ erDiagram
 ## 9. Checklist equipo
 
 - [ ] Aprobar este doc + `db/schema.sql` (incluye auth/incidentes/push)
-- [ ] Proyecto Postgres/Supabase **dedicado**
-- [ ] Migración + seed derived/ingest → también `incidente_potencial`
+- [x] Proyecto Postgres/Supabase **dedicado** (`territorio-previene`, #62)
+- [x] Migración + seed derived/ingest → también `incidente_potencial` (#62; ingest vía worker #64)
 - [ ] `/api/qvac` lee BD por id (fallback archivo); tools = backlog L2
-- [ ] Documentar pepper de cédula solo en secretos (1Password / env)
-- [ ] RLS + políticas por `app_rol` antes de anon key
+- [x] Documentar pepper de cédula solo en secretos (1Password / env) — `db/README.md`
+- [ ] RLS + políticas por `app_rol` antes de anon key (L1: RLS deny-by-default aplicado; plan L2 en `db/README.md`)
 - [ ] Issues #62 #64 #50 #38 #52
 
 ## 10. Seguridad
