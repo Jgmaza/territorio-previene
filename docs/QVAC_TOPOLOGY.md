@@ -13,15 +13,62 @@
 
 Endpoint Fabric del evento: `https://64.226.114.64/v1/chat/completions`
 
-## Decisión (cerrada)
+## Las 3 formas del reto (lineamientos QVAC)
 
-- [x] Elegida: **B — Fabric server** (plan B: A local si el server cae en demo)
-- [x] Fecha: 2026-12-09
-- [x] Justificación: el evento entregó API key / acceso al server de inferencia; maximiza probabilidad de demo estable con Qwen vía QVAC sin depender del hardware de cada teammate. Local/P2P quedan como escala / plan de contingencia en el pitch.
-- [x] Variables (valores secretos **solo** en `.env.local`, nunca en git):
+| # | Forma | Qué es | ¿Nube OpenAI/etc.? |
+|---|--------|--------|---------------------|
+| 1 | **Fabric en máquina que controlas** | Corres QVAC Fabric en laptop/GPU propia (o VPS/GPU **tuya**, no API de terceros) y expones `/v1/chat/completions` | No — es inferencia delegada bajo tu control |
+| 2 | **SDK on-device** | Inferencia en el dispositivo (campo/familias / laptop demo) | No |
+| 3 | **Servidor del evento** | Endpoint gratis del hack (`64.226.114.64`) + token org | No — lo opera Tether para el evento |
+
+P2P / túnel (p. ej. Holesail) = cómo **publicar** la opción 1 si el teléfono no tiene GPU.
+
+**Prohibido:** OpenAI, Anthropic, OpenRouter u otras nubes de inferencia cerradas → descalificación.
+
+## Decisión (viva — con contingencia 503)
+
+- [x] **Primario:** forma **3** — Fabric del evento (`QVAC_MODE=fabric` + token)
+- [x] Fecha: 2026-12-09; revisada 2026-12-10 tras 503 intermitentes
+- [x] **Contingencia demo (obligatoria si el endpoint satura):**
+  1. Forma **1** — Fabric propio en laptop del equipo (o GPU alquilada **solo** para correr Fabric/QVAC, no ChatGPT API)
+  2. Forma **2** — SDK local como plan C / offline
+  3. Mientras tanto la PWA ya cae a **`fallback-local`** (plantillas) si Fabric falla — la demo no se rompe, pero hay que decir “respaldo sin LLM”
+- [x] Variables (secretos **solo** en `.env.local`):
   - `QVAC_MODE=fabric`
-  - `QVAC_API_URL=https://64.226.114.64/v1/chat/completions`
-  - `QVAC_API_TOKEN=` *(pedir a José / 1Password del equipo — no pegar en issues ni chat público)*
+  - `QVAC_API_URL=` evento **o** `http://localhost:…` / URL de vuestro Fabric
+  - `QVAC_API_TOKEN=` *(evento; opcional si URL es localhost)*
+  - `QVAC_MAX_TOKENS=2000` (el modelo “piensa” antes; tokens bajos → respuesta vacía)
+  - `QVAC_TIMEOUT_MS=30000` (+ reintento 5xx en cliente)
+
+### Diagnóstico 503 / degradación (2026-12-10)
+
+Sonda al endpoint del evento:
+
+```text
+HTTP 503  {"error":{"code":503,"message":"The server is busy, try again later","type":"unavailable_error"}}
+```
+
+A veces responde **200** pero con `content` vacío y solo `reasoning_content` (presupuesto de tokens gastado en “pensar”).
+
+| Síntoma en la PWA | Causa probable | Qué hacer |
+|-------------------|----------------|-----------|
+| `degraded: http_503` + `source: fallback-local` | **Capacidad del servidor del evento** (busy), no bug de contexto | Reintentar; en demo usar Fabric propio (forma 1) |
+| `degraded: timeout` / `red` | Latencia o red | Subir timeout; Fabric local |
+| `degraded: sin_tokens` / `respuesta_vacia` | `max_tokens` corto vs razonamiento | Mantener `QVAC_MAX_TOKENS≥2000` |
+| HTTP **503** en `/api/qvac` con “Datos del modelo no disponibles” | No hay `plan_zonas` (archivos/BD vacíos) | Distinto: arreglar datos, no Fabric |
+| Respuesta OK amarrada al plan | Context injection + tools L2 funcionando | Nada |
+
+**Conclusión:** los 503 con mensaje *server is busy* **sí** son del servidor compartido del hack. Solución de producto: **no depender solo de él en el pitch** — tener Fabric local apuntando con `QVAC_API_URL=http://127.0.0.1:…` (misma ruta `/api/qvac`, cero cambio de UI).
+
+### ¿Alquilar nube para el LLM?
+
+| Opción | ¿Válida en el reto? |
+|--------|---------------------|
+| OpenAI / Anthropic / OpenRouter | **No** — descalifica |
+| VPS/GPU donde **ustedes** instalan **QVAC Fabric** y solo ustedes lo usan | **Sí** — es forma 1 (dispositivo que controlan) |
+| Seguir con el endpoint del evento + fallback | Sí, pero frágil si está busy |
+
+Recomendación: **demo día = Fabric en una laptop del equipo con GPU/RAM suficiente** (o un box GPU propio con Fabric); el endpoint del evento queda como atajo de desarrollo. Documentar ambos URLs en el pitch.
 
 ## Cómo alimentamos QVAC (sin “contrato JSON” aparte)
 
