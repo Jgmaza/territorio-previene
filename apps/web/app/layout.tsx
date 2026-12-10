@@ -1,9 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Source_Sans_3 } from "next/font/google";
+import { Fraunces, Inter, Source_Sans_3 } from "next/font/google";
 import "./globals.css";
 
 const display = Fraunces({
   variable: "--font-display",
+  subsets: ["latin"],
+});
+
+const inter = Inter({
+  variable: "--font-inter",
   subsets: ["latin"],
 });
 
@@ -36,7 +41,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="es">
-      <body className={`${display.variable} ${sans.variable} antialiased`}>
+      <body className={`${display.variable} ${sans.variable} ${inter.variable} antialiased`}>
         {children}
       </body>
     </html>

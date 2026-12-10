@@ -8,6 +8,8 @@ import { checklistPara, visitaParaQvac, type VisitaLocal } from "@/lib/visitas";
 import type { FiltroCampo } from "@/lib/campoFiltros";
 import { VisitaCampo } from "./VisitaCampo";
 import { ColaVisitas } from "./ColaVisitas";
+import { FamiliasPanel } from "./FamiliasPanel";
+import { MonitoreoPanel } from "./MonitoreoPanel";
 import { descargarPdf } from "@/lib/descargarPdf";
 
 export function RiskPanel({
@@ -178,6 +180,12 @@ export function RiskPanel({
             </>
           )}
         </div>
+      )}
+
+      {role === "ciudadania" && plan && <FamiliasPanel plan={plan} />}
+
+      {role === "monitoreo" && !selection && onSelect && (
+        <MonitoreoPanel planes={Object.values(planByZona)} onSelect={onSelect} />
       )}
 
       {role === "campo" && inm && (
