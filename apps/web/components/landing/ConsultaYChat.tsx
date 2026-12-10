@@ -11,6 +11,11 @@ import { cedulaValida } from "@/lib/landingStats";
 import { EVENTO_ELEGIR_ZONA } from "@/lib/mapa3d/datos";
 import type { PlanZona } from "@/lib/types";
 
+function lugarDeZona(id: string, barrios: { barrio: string; id_zona: string }[]): string {
+  const nombres = barrios.filter((b) => b.id_zona === id).map((b) => b.barrio);
+  return nombres.length ? `Zona de ${nombres.join(", ")}` : "Tu zona";
+}
+
 /**
  * Consulta ciudadana (#87) y chat con QVAC como actor "familias".
  * Ley 1581: la cédula se valida aquí y no se envía ni se guarda; el resultado solo muestra datos de la zona.
@@ -51,13 +56,20 @@ export function ConsultaYChat({
       const id = (e as CustomEvent<string>).detail;
       const plan = planPorZona.get(id);
       if (!plan) return;
-      const nombres = barrios.filter((b) => b.id_zona === id).map((b) => b.barrio);
       setError("");
       desdeMapa.current = true;
-      setResultado({ lugar: nombres.length ? `Zona de ${nombres.join(", ")}` : "Tu zona", plan });
+      setResultado({ lugar: lugarDeZona(id, barrios), plan });
     };
     window.addEventListener(EVENTO_ELEGIR_ZONA, alElegir);
     return () => window.removeEventListener(EVENTO_ELEGIR_ZONA, alElegir);
+  }, [planPorZona, barrios]);
+
+  // Enlace de un aviso push (/?zona=ZI-05#consulta): abre directo el resultado de esa zona.
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("zona");
+    const plan = id ? planPorZona.get(id) : undefined;
+    if (!plan) return;
+    setResultado({ lugar: lugarDeZona(plan.id_zona, barrios), plan });
   }, [planPorZona, barrios]);
 
   const zonaChat = chatPlan ?? [...planes].sort((a, b) => a.orden - b.orden)[0] ?? null;

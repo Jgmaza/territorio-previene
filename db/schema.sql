@@ -273,20 +273,46 @@ CREATE TABLE IF NOT EXISTS usuario_dispositivo (
   UNIQUE (usuario_id, push_token)
 );
 
+-- Suscripción Web Push por ZONA, sin cédula (migración 20261210000300, #68): opt-in desde la consulta anónima.
+-- `usuario_id` vincula la suscripción a la persona cuando exista el usuario por cédula (#105).
+CREATE TABLE IF NOT EXISTS push_suscripcion (
+  id                uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  endpoint          text NOT NULL UNIQUE,          -- URL del servicio de push del navegador (FCM, Mozilla, Apple, WNS)
+  p256dh            text NOT NULL,                 -- clave pública del navegador (base64url)
+  auth              text NOT NULL,                 -- secreto de autenticación del navegador (base64url)
+  id_zona           text NOT NULL REFERENCES zona(id_zona),
+  usuario_id        uuid REFERENCES usuario(id) ON DELETE SET NULL,
+  consentimiento_en timestamptz NOT NULL DEFAULT now(),
+  activo            boolean NOT NULL DEFAULT true,
+  created_at        timestamptz NOT NULL DEFAULT now(),
+  updated_at        timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_push_suscripcion_zona ON push_suscripcion(id_zona) WHERE activo;
+
+-- Auditoría de cada aviso. Destino: un dispositivo de usuario (cédula) o una suscripción por zona; null si se
+-- dio de baja (la auditoría se conserva sin identificador del navegador).
 CREATE TABLE IF NOT EXISTS push_envio (
   id                uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  usuario_dispositivo_id uuid NOT NULL REFERENCES usuario_dispositivo(id) ON DELETE CASCADE,
+  usuario_dispositivo_id uuid REFERENCES usuario_dispositivo(id) ON DELETE CASCADE,
+  push_suscripcion_id uuid REFERENCES push_suscripcion(id) ON DELETE SET NULL,
   incidente_potencial_id uuid REFERENCES incidente_potencial(id) ON DELETE SET NULL,
   id_zona           text REFERENCES zona(id_zona),
   id_inmueble       text,
   titulo            text NOT NULL,
   cuerpo            text NOT NULL,
   payload           jsonb NOT NULL DEFAULT '{}'::jsonb,
+  clave_dedupe      text,                          -- tipo:zona:severidad:día — un aviso por suscripción y clave
   estado            text NOT NULL DEFAULT 'pendiente'
                     CHECK (estado IN ('pendiente', 'enviado', 'fallido', 'omitido')),
+  error             text,
   created_at        timestamptz NOT NULL DEFAULT now(),
-  enviado_en        timestamptz
+  enviado_en        timestamptz,
+  CONSTRAINT push_envio_un_destino CHECK (num_nonnulls(usuario_dispositivo_id, push_suscripcion_id) <= 1),
+  CONSTRAINT push_envio_dedupe UNIQUE (push_suscripcion_id, clave_dedupe)
 );
+
+CREATE INDEX IF NOT EXISTS idx_push_envio_pendiente ON push_envio(created_at) WHERE estado = 'pendiente';
 
 -- ---------------------------------------------------------------------------
 -- E. Campo (sin PII)
