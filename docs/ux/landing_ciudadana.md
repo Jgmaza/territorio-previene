@@ -2,9 +2,9 @@
 
 **Epic:** [#86](https://github.com/Jgmaza/territorio-previene/issues/86) · **Issue:** [#87](https://github.com/Jgmaza/territorio-previene/issues/87) · Código: `apps/web/components/LandingCiudadana.tsx`, `apps/web/lib/landingStats.ts`, `GET /api/landing`
 
-Primera pantalla de la PWA. Reemplaza al selector de roles como entrada: la ciudadanía se queda aquí y el
-personal institucional entra por **Acceso institucional** (abre `RoleGate`, que sigue pidiendo el código del
-servidor para monitoreo y campo).
+Primera pantalla de la PWA. La ciudadanía **se queda aquí** y consulta por **cédula del dueño del inmueble**
+(sin crear usuario). Solo **monitoreo (riesgo)** y **funcionario (campo)** pasan al lado con **auth / usuarios**:
+el CTA **Acceso institucional** redirige a login (no un selector de tres roles como puerta principal). Ver epic #86.
 
 ## Wireframe
 
@@ -36,9 +36,16 @@ Escritorio (1440). En móvil las dos columnas de cada bloque se apilan en el mis
 │ qué hace y qué no               │ │ zona activa · chips · input         │  │
 │                                 │ └────────────────────────────────────┘  │
 ├──────────────────────────────────────────────────────────────────────────┤
-│ Ley 1581                        Soy funcionario: entrar a monitoreo/campo │
+│ Ley 1581     [Acceso institucional → login]  solo riesgo + funcionario   │
 └──────────────────────────────────────────────────────────────────────────┘
 ```
+
+### Dos puertas en la misma pantalla
+
+| Bloque | Quién | Sistema |
+|--------|-------|---------|
+| Consulta rápida (cédula dueño inmueble) | Familias / ciudadanía | Sin auth; resultado por zona + canales |
+| Acceso institucional → login | Monitoreo y Campo | Auth / usuarios; luego shell #88 |
 
 ## Cifras: fuente y fórmula
 

@@ -31,11 +31,13 @@ En móvil se usa **drawer** y no barra inferior porque Monitoreo ya tiene su pro
 
 | Destino | Quién | Entra con | Ve | No ve |
 |---|---|---|---|---|
-| **Consulta ciudadana** | Familias, propietarios | Nada (público) | Landing (#87): cifras del pitch, consulta por barrio, chat QVAC `familias`; mapa anónimo de zonas | Inmuebles, hogares, cola de visitas, costos por zona |
-| **Monitoreo** | Agencia de riesgos / admin | Código institucional de monitoreo | Mapa, plan por zona, alertas, costos, QVAC `prevencion` | — |
-| **Campo** | Funcionario de campo | Código de campo (o sesión de monitoreo) | Cola de visitas, mapa de campo, reportes, alertas, QVAC `campo` | Costos COP |
+| **Consulta ciudadana** | Familias, propietarios | **Cédula dueño inmueble** (público; sin cuenta) | Landing (#87): cifras del pitch, consulta, chat QVAC `familias`; mapa anónimo de zonas | Inmuebles, hogares, cola de visitas, costos por zona; **no** usa auth/usuarios |
+| **Monitoreo** | Agencia de riesgos / admin | **Login / auth usuarios** (código o sesión institucional) | Mapa, plan por zona, alertas, costos, QVAC `prevencion` | — |
+| **Campo** | Funcionario de campo | **Login / auth usuarios** (código de campo o sesión) | Cola de visitas, mapa de campo, reportes, alertas, QVAC `campo` | Costos COP |
 
-La regla vive en `puedeEntrar()` y es la misma que aplica el servidor en `/api/*` (`puedeActuar()` en
+**Regla de producto (#86):** al área con auth y usuarios solo entran **funcionarios** y **gestión del riesgo**. Las familias no se registran; consultan por cédula en la landing y el CTA institucional redirige a login.
+
+La regla de permisos vive en `puedeEntrar()` y es la misma que aplica el servidor en `/api/*` (`puedeActuar()` en
 `lib/acceso.ts`); un test (`tests/navegacion.test.mjs`) compara las dos para que no se separen.
 
 ## Sesión y transiciones
@@ -46,8 +48,8 @@ La regla vive en `puedeEntrar()` y es la misma que aplica el servidor en `/api/*
 - Un destino con candado abre un diálogo con el código; al validarlo se entra directo a ese destino.
 - Ir a **Consulta ciudadana** no cierra la sesión institucional: un funcionario puede ver lo mismo que ve la
   ciudadanía y volver. Para salir hay **Cerrar sesión institucional** al pie del menú.
-- "Acceso institucional" en la landing sigue abriendo el selector con las tres tarjetas (`RoleGate`).
-- En desarrollo sin códigos configurados todo queda abierto y el pie del menú lo dice.
+- "Acceso institucional" en la landing **redirige a login** (monitoreo / campo). No es la puerta de familias.
+- En desarrollo sin códigos configurados el acceso institucional puede quedar abierto; el pie del menú lo dice.
 
 ## Pendiente de decisión
 
