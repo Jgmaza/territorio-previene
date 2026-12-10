@@ -36,12 +36,12 @@ web     despachar ──► push_suscripcion de esas zonas ──► push_envio 
    node -e 'const e=require("crypto").createECDH("prime256v1");e.generateKeys();console.log("VAPID_PUBLIC_KEY="+e.getPublicKey("base64url")+"\nVAPID_PRIVATE_KEY="+e.getPrivateKey("base64url"))'
    ```
 3. **Vercel** (Production y Preview): `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (opcional, por defecto `NEXT_PUBLIC_APP_URL`), `PUSH_DESPACHO_SECRETO` (`openssl rand -hex 32`), más `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY`. Sin VAPID o sin Supabase el botón no aparece.
-4. **Worker:** `PUSH_DESPACHO_URL=https://territorio-previene.vercel.app/api/push/despachar` y el mismo `PUSH_DESPACHO_SECRETO`. Con eso `ingest.py --bd` (y `worker.py ciclo --bd`) despacha al terminar de guardar la lluvia.
+4. **Worker:** `PUSH_DESPACHO_URL=https://ceiba-hack.vercel.app/api/push/despachar` y el mismo `PUSH_DESPACHO_SECRETO`. Con eso `ingest.py --bd` (y `worker.py ciclo --bd`) despacha al terminar de guardar la lluvia.
 
 Despacho manual (simulacro o si el worker no llegó):
 
 ```bash
-curl -X POST -H "Authorization: Bearer $PUSH_DESPACHO_SECRETO" https://territorio-previene.vercel.app/api/push/despachar
+curl -X POST -H "Authorization: Bearer $PUSH_DESPACHO_SECRETO" https://ceiba-hack.vercel.app/api/push/despachar
 # {"incidentes":1,"zonas":1,"nuevos":3,"enviados":3,"fallidos":0,"expiradas":0}
 ```
 
