@@ -33,3 +33,28 @@ export function levelLabel(nivel: string): string {
   };
   return map[nivel] ?? nivel;
 }
+
+const NOMBRE_AMENAZA: Record<string, string> = {
+  inundacion: "inundación",
+  deslizamiento: "deslizamiento",
+  incendio_forestal: "incendio forestal",
+  incendio: "incendio",
+};
+
+/** Nombre legible del tipo de amenaza ("inundacion" → "inundación"), en minúscula. */
+export function nombreAmenaza(tipo: string): string {
+  return NOMBRE_AMENAZA[tipo] ?? tipo.replace(/_/g, " ");
+}
+
+/** "amenaza alta +20|15 personas +9" → [{ texto: "Amenaza alta", puntos: "+20" }, …] (factores_top del modelo). */
+export function factoresLegibles(raw: string): { texto: string; puntos: string }[] {
+  return (raw || "")
+    .split("|")
+    .map((f) => f.trim())
+    .filter(Boolean)
+    .map((f) => {
+      const m = f.match(/^(.*?)\s*([+-]\d+(?:[.,]\d+)?)$/);
+      const texto = (m ? m[1] : f).trim();
+      return { texto: texto.charAt(0).toUpperCase() + texto.slice(1), puntos: m ? m[2] : "" };
+    });
+}

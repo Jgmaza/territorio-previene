@@ -1,7 +1,18 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import Link from "next/link";
 import { FormCodigo } from "./FormCodigo";
+import { Icon } from "./Icon";
+import { Logo } from "./Logo";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import {
   DESTINOS,
   etiquetaSesion,
@@ -10,46 +21,22 @@ import {
   type SesionAcceso,
 } from "@/lib/navegacion";
 
-function IconoDestino({ id }: { id: Destino }) {
-  const p = {
-    width: 18,
-    height: 18,
-    viewBox: "0 0 24 24",
-    fill: "none",
-    stroke: "currentColor",
-    strokeWidth: 1.8,
-    strokeLinecap: "round" as const,
-    strokeLinejoin: "round" as const,
-    "aria-hidden": true,
-  };
-  if (id === "ciudadano")
-    return (
-      <svg {...p}>
-        <path d="M4 11l8-6 8 6v8a1 1 0 0 1-1 1h-4v-5h-6v5H5a1 1 0 0 1-1-1z" />
-      </svg>
-    );
-  if (id === "monitoreo")
-    return (
-      <svg {...p}>
-        <path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z" />
-        <path d="M9 4v14M15 6v14" />
-      </svg>
-    );
-  return (
-    <svg {...p}>
-      <path d="M9 5h6M9 3h6v4H9z" />
-      <path d="M7 5H5v16h14V5h-2" />
-      <path d="M9 13l2 2 4-4" />
-    </svg>
-  );
-}
+const ICONO_DESTINO: Record<Destino, string> = {
+  ciudadano: "home",
+  monitoreo: "map",
+  campo: "assignment_turned_in",
+};
 
-function Candado() {
+/** Marca: el logo (techo sobre curvas de nivel) y el nombre en Manrope. */
+export function Marca({ compacta = false }: { compacta?: boolean }) {
   return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
-      <rect x="5" y="11" width="14" height="10" rx="2" />
-      <path d="M8 11V8a4 4 0 0 1 8 0v3" />
-    </svg>
+    <span className="flex min-w-0 items-center gap-2.5">
+      <Logo className="size-8 shrink-0" />
+      <span className="min-w-0">
+        <span className="block truncate font-display text-[15px] leading-tight text-ink">Territorio Previene</span>
+        {!compacta && <span className="block truncate text-xs text-mute">Barranquilla, Atlántico</span>}
+      </span>
+    </span>
   );
 }
 
@@ -67,42 +54,46 @@ function ListaDestinos({
 }) {
   return (
     <div className="flex h-full flex-col">
-      <div className="px-4 pb-4 pt-5">
-        <p className="text-base font-semibold text-[#111827]">Territorio Previene</p>
-        <p className="text-xs text-[#6B7280]">Prevención del riesgo · Barranquilla</p>
+      <div className="px-4 pb-5 pt-5">
+        <Link href="/" aria-label="Territorio Previene, página principal" className="block">
+          <Marca />
+        </Link>
       </div>
 
-      <ul className="flex flex-col gap-1 px-2">
+      <ul className="flex flex-col gap-0.5 px-2">
         {DESTINOS.map((d, i) => {
           const activo = d.id === actual;
           const bloqueado = !puedeEntrar(d.id, sesion);
           return (
             <li key={d.id}>
-              {i === 1 && (
-                <p className="mb-1 mt-4 px-2 text-xs font-medium text-[#6B7280]">Equipo institucional</p>
-              )}
+              {i === 1 && <p className="mb-1.5 mt-5 px-2.5 text-xs font-medium text-mute">Equipo institucional</p>}
               <button
                 type="button"
                 onClick={() => onIr(d.id)}
                 aria-current={activo ? "page" : undefined}
-                className={`nav-destino flex w-full items-start gap-3 rounded-lg px-2.5 py-2.5 text-left ${
-                  activo ? "bg-white text-[#111827] shadow-[inset_3px_0_0_#0F3D3A]" : "text-[#374151] hover:bg-white/70"
+                className={`flex w-full items-start gap-3 border-l-[3px] px-2.5 py-2.5 text-left transition-colors ${
+                  activo
+                    ? "border-primary bg-primary-pale text-ink"
+                    : "border-transparent text-body hover:bg-canvas-soft hover:text-ink"
                 }`}
               >
-                <span className={`mt-0.5 ${activo ? "text-[#0F3D3A]" : "text-[#6B7280]"}`}>
-                  <IconoDestino id={d.id} />
-                </span>
+                <Icon
+                  name={ICONO_DESTINO[d.id]}
+                  filled={activo}
+                  size={20}
+                  className={activo ? "text-ink-deep" : "text-mute"}
+                />
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center gap-1.5 text-sm font-semibold">
                     {d.label}
                     {bloqueado && (
-                      <span className="text-[#9CA3AF]" title="Requiere código institucional">
-                        <Candado />
+                      <span className="inline-flex text-mute-soft" title="Requiere código institucional">
+                        <Icon name="lock" size={14} />
                         <span className="sr-only">(requiere código institucional)</span>
                       </span>
                     )}
                   </span>
-                  <span className="block text-xs text-[#6B7280]">{d.descripcion}</span>
+                  <span className="mt-0.5 block text-xs leading-snug text-mute">{d.descripcion}</span>
                 </span>
               </button>
             </li>
@@ -110,18 +101,30 @@ function ListaDestinos({
         })}
       </ul>
 
-      <div className="mt-auto border-t border-[#E5E7EB] px-4 py-4">
-        <p className="text-xs text-[#6B7280]">{etiquetaSesion(sesion)}</p>
+      <div className="mt-auto px-2 pb-2">
+        <Link
+          href="/"
+          className="flex items-center gap-3 px-2.5 py-2.5 text-sm font-medium text-body transition-colors hover:bg-canvas-soft hover:text-ink"
+        >
+          <Icon name="arrow_back" size={20} className="text-mute" />
+          Página principal
+        </Link>
+      </div>
+
+      <div className="border-t border-hairline px-4 py-4">
+        <p className="flex items-center gap-2 text-xs font-medium text-body">
+          <span
+            className={`size-2 shrink-0 rounded-full ${sesion.rol || sesion.abierto ? "bg-positive" : "bg-mute-soft"}`}
+            aria-hidden
+          />
+          {etiquetaSesion(sesion)}
+        </p>
         {sesion.rol && !sesion.abierto && (
-          <button
-            type="button"
-            onClick={onCerrarSesion}
-            className="nav-destino mt-2 rounded-md text-xs font-semibold text-[#374151] underline underline-offset-4 hover:text-[#111827]"
-          >
+          <Button variant="link" size="xs" onClick={onCerrarSesion} className="mt-2 text-xs">
             Cerrar sesión institucional
-          </button>
+          </Button>
         )}
-        <p className="mt-3 text-[11px] leading-relaxed text-[#9CA3AF]">
+        <p className="mt-3 text-xs leading-relaxed text-mute">
           La consulta ciudadana nunca muestra costos ni la cola de visitas.
         </p>
       </div>
@@ -136,10 +139,7 @@ export function NavLateral(props: {
   onCerrarSesion: () => void;
 }) {
   return (
-    <nav
-      aria-label="Navegación principal"
-      className="hidden h-dvh w-60 shrink-0 border-r border-[#E5E7EB] bg-[#F7F8F8] lg:block"
-    >
+    <nav aria-label="Navegación principal" className="hidden h-dvh w-64 shrink-0 border-r border-hairline bg-canvas lg:block">
       <ListaDestinos {...props} />
     </nav>
   );
@@ -157,45 +157,31 @@ export function NavDrawer({
   onIr: (d: Destino) => void;
   onCerrarSesion: () => void;
 }) {
-  const panel = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!abierto) return;
-    panel.current?.querySelector<HTMLButtonElement>("button")?.focus();
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && onCerrar();
-    window.addEventListener("keydown", esc);
-    return () => window.removeEventListener("keydown", esc);
-  }, [abierto, onCerrar]);
-
-  if (!abierto) return null;
   return (
-    <div className="fixed inset-0 z-[60] lg:hidden" role="dialog" aria-modal="true" aria-label="Navegación principal">
-      <button type="button" aria-label="Cerrar menú" onClick={onCerrar} className="absolute inset-0 bg-[#111827]/40" />
-      <div ref={panel} className="nav-drawer absolute inset-y-0 left-0 w-[min(20rem,85vw)] bg-[#F7F8F8] shadow-xl">
-        <ListaDestinos
-          {...props}
-          onIr={(d) => {
-            onCerrar();
-            props.onIr(d);
-          }}
-        />
-      </div>
-    </div>
+    <Sheet open={abierto} onOpenChange={(v) => !v && onCerrar()}>
+      <SheetContent side="left" className="w-[min(20rem,85vw)] gap-0 p-0 lg:hidden">
+        <SheetTitle className="sr-only">Navegación principal</SheetTitle>
+        <SheetDescription className="sr-only">Elige a qué parte de la aplicación ir.</SheetDescription>
+        <nav aria-label="Navegación principal" className="h-full pb-[env(safe-area-inset-bottom)]">
+          <ListaDestinos
+            {...props}
+            onIr={(d) => {
+              onCerrar();
+              props.onIr(d);
+            }}
+          />
+        </nav>
+      </SheetContent>
+    </Sheet>
   );
 }
 
 /** Botón de menú para los encabezados en móvil. */
 export function BotonMenu({ onClick }: { onClick: () => void }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-label="Abrir menú"
-      className="nav-destino -ml-1 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-[#111827] hover:bg-[#F3F4F6] lg:hidden"
-    >
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
-        <path d="M4 7h16M4 12h16M4 17h16" />
-      </svg>
-    </button>
+    <Button variant="ghost" size="icon" onClick={onClick} aria-label="Abrir menú" className="-ml-2 text-ink lg:hidden">
+      <Icon name="menu" size={22} />
+    </Button>
   );
 }
 
@@ -210,24 +196,20 @@ export function DialogoCodigo({
   onCancelar: () => void;
 }) {
   const def = DESTINOS.find((d) => d.id === destino)!;
-  useEffect(() => {
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && onCancelar();
-    window.addEventListener("keydown", esc);
-    return () => window.removeEventListener("keydown", esc);
-  }, [onCancelar]);
-
   return (
-    <div className="fixed inset-0 z-[70] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="dialogo-codigo-titulo">
-      <button type="button" aria-label="Cancelar" onClick={onCancelar} className="absolute inset-0 bg-[#111827]/40" />
-      <div className="relative w-full max-w-sm rounded-xl bg-white p-5 shadow-xl">
-        <h2 id="dialogo-codigo-titulo" className="text-base font-bold text-[#111827]">
-          Entrar a {def.label}
-        </h2>
-        <p className="mb-4 mt-1 text-xs leading-relaxed text-[#6B7280]">
-          {def.descripcion}. Es solo para personal institucional: escribe el código que te dio tu entidad.
-        </p>
+    <Dialog open onOpenChange={(v) => !v && onCancelar()}>
+      <DialogContent className="max-w-sm">
+        <DialogHeader>
+          <span className="mb-1 flex size-10 items-center justify-center bg-canvas-soft text-ink">
+            <Icon name="lock" size={22} />
+          </span>
+          <DialogTitle>Entrar a {def.label}</DialogTitle>
+          <DialogDescription>
+            {def.descripcion}. Es solo para personal institucional: escribe el código que te dio tu entidad.
+          </DialogDescription>
+        </DialogHeader>
         <FormCodigo rol={destino} onValidado={onValidado} onCancelar={onCancelar} />
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }

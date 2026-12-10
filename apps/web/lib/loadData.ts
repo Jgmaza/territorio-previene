@@ -14,7 +14,11 @@ function num(v: string | undefined, fallback = 0): number {
 }
 
 export async function loadRiesgoInmuebles(): Promise<RiesgoInmueble[]> {
-  const text = await fetchText("/data/riesgo_inmuebles.csv");
+  return parseRiesgoInmueblesCsv(await fetchText("/data/riesgo_inmuebles.csv"));
+}
+
+/** También lo usa el servidor (landing) leyendo el mismo CSV del disco. */
+export function parseRiesgoInmueblesCsv(text: string): RiesgoInmueble[] {
   const parsed = Papa.parse<Record<string, string>>(text, {
     header: true,
     skipEmptyLines: true,
@@ -43,7 +47,10 @@ export async function loadRiesgoInmuebles(): Promise<RiesgoInmueble[]> {
 }
 
 export async function loadPlanZonas(): Promise<PlanZona[]> {
-  const text = await fetchText("/data/plan_zonas.csv");
+  return parsePlanZonasCsv(await fetchText("/data/plan_zonas.csv"));
+}
+
+export function parsePlanZonasCsv(text: string): PlanZona[] {
   const parsed = Papa.parse<Record<string, string>>(text, {
     header: true,
     skipEmptyLines: true,

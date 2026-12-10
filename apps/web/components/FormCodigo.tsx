@@ -1,6 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { Icon } from "./Icon";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 /**
  * Pide el código institucional y lo valida en el servidor (POST /api/acceso → cookie httpOnly firmada).
@@ -19,6 +23,7 @@ export function FormCodigo({
   const [error, setError] = useState("");
   const [enviando, setEnviando] = useState(false);
   const id = `codigo-${rol}`;
+  const idError = `${id}-error`;
 
   async function validar(e: React.FormEvent) {
     e.preventDefault();
@@ -42,39 +47,33 @@ export function FormCodigo({
 
   return (
     <form onSubmit={validar} className="flex flex-col gap-2">
-      <label className="text-xs font-semibold text-[#374151]" htmlFor={id}>
+      <Label htmlFor={id} className="text-xs font-semibold text-body">
         Código institucional
-      </label>
-      <input
+      </Label>
+      <Input
         id={id}
         type="password"
         autoComplete="off"
         autoFocus
         value={codigo}
         onChange={(e) => setCodigo(e.target.value)}
-        className="rounded-lg border border-[#D1D5DB] px-3 py-2 text-sm"
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? idError : undefined}
       />
       {error && (
-        <p role="alert" className="text-xs text-red-700">
+        <p id={idError} role="alert" className="flex items-center gap-1.5 text-xs text-negative-deep">
+          <Icon name="error" size={16} />
           {error}
         </p>
       )}
-      <div className="flex gap-2">
-        <button
-          type="submit"
-          disabled={!codigo || enviando}
-          className="flex-1 rounded-lg bg-[#111827] px-3 py-2 text-xs font-semibold text-white disabled:opacity-40"
-        >
+      <div className="mt-2 flex gap-2">
+        <Button type="submit" disabled={!codigo || enviando} className="flex-1">
           {enviando ? "Validando…" : "Validar y entrar"}
-        </button>
+        </Button>
         {onCancelar && (
-          <button
-            type="button"
-            onClick={onCancelar}
-            className="rounded-lg border border-[#D1D5DB] px-3 py-2 text-xs font-semibold text-[#374151]"
-          >
+          <Button type="button" variant="outline" onClick={onCancelar}>
             Cancelar
-          </button>
+          </Button>
         )}
       </div>
     </form>

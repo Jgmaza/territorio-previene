@@ -1,11 +1,23 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { factoresLegibles, nombreAmenaza } from "@/lib/format";
 import type { PlanZona, RiesgoInmueble } from "@/lib/types";
-import { levelColor } from "@/lib/format";
 import { CANALES_OFICIALES_VERIFICADOS } from "@/lib/familiasView";
 import type { EstadoLluvia } from "@/lib/lluviaView";
 import { LluviaBadge } from "./LluviaBadge";
+import { Icon } from "./Icon";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import {
   contarFiltros,
   copCorto,
@@ -29,29 +41,24 @@ import {
 /* Átomos                                                              */
 /* ------------------------------------------------------------------ */
 
+/** Nivel de riesgo: el punto lleva el color semántico del README UX; el texto va en tinta (contraste AA). */
 export function NivelPill({ nivel }: { nivel: string }) {
-  const color =
-    nivel === "Crítico" || nivel === "critica" || nivel === "Crítica"
-      ? "#DC2626"
-      : nivel === "Alto" || nivel === "alta"
-        ? "#EA580C"
-        : "#CA8A04";
+  const critico = nivel === "Crítico" || nivel === "critica" || nivel === "Crítica";
+  const alto = nivel === "Alto" || nivel === "alta";
+  const punto = critico ? "bg-riesgo-critico" : alto ? "bg-riesgo-alto" : "bg-riesgo-medio";
   return (
-    <span
-      className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold"
-      style={{ color, backgroundColor: `${color}14` }}
-    >
-      <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: color }} />
+    <Badge variant={critico ? "destructive" : "outline"} className="font-semibold">
+      <span className={`size-1.5 shrink-0 rounded-full ${punto}`} aria-hidden />
       {nivel}
-    </span>
+    </Badge>
   );
 }
 
-const TONO_SENAL: Record<NivelSenal, { fg: string; bg: string }> = {
-  alerta: { fg: "#B42318", bg: "#FEE4E2" },
-  vigilancia: { fg: "#B54708", bg: "#FEF0C7" },
-  normal: { fg: "#3F6212", bg: "#ECFCCB" },
-  sin_dato: { fg: "#6B7280", bg: "#F3F4F6" },
+const TONO_SENAL: Record<NivelSenal, { variant: "destructive" | "warning" | "secondary"; punto: string }> = {
+  alerta: { variant: "destructive", punto: "bg-riesgo-critico" },
+  vigilancia: { variant: "warning", punto: "bg-warning-deep" },
+  normal: { variant: "secondary", punto: "bg-positive" },
+  sin_dato: { variant: "secondary", punto: "bg-mute-soft" },
 };
 
 /** Badge del estado de señales (lluvia vs umbral, incidentes) de una zona. */
@@ -59,22 +66,19 @@ export function SenalBadge({ senal }: { senal: SenalZona | undefined }) {
   const t = TONO_SENAL[nivelSenal(senal)];
   const detalle = detalleLluvia(senal);
   return (
-    <span
-      className="inline-flex whitespace-nowrap rounded-md px-2 py-0.5 text-[11px] font-medium"
-      style={{ color: t.fg, backgroundColor: t.bg }}
-      title={detalle ?? undefined}
-    >
+    <Badge variant={t.variant} title={detalle ?? undefined}>
+      <span className={`size-1.5 shrink-0 rounded-full ${t.punto}`} aria-hidden />
       {etiquetaSenal(senal)}
-    </span>
+    </Badge>
   );
 }
 
-function KpiCard({ label, value, hint }: { label: string; value: string; hint: string }) {
+function Kpi({ label, value, hint }: { label: string; value: string; hint: string }) {
   return (
-    <div className="rounded-lg border border-[#E5E7EB] bg-white px-4 py-3">
-      <p className="text-[11px] text-[#6B7280]">{label}</p>
-      <p className="mt-1 text-xl font-semibold text-[#111827]">{value}</p>
-      <p className="mt-0.5 text-[11px] text-[#9CA3AF]">{hint}</p>
+    <div className="flex flex-col bg-canvas px-4 py-3.5">
+      <dt className="text-xs text-body">{label}</dt>
+      <dd className="cifra order-first font-display text-[28px] leading-tight text-ink">{value}</dd>
+      <dd className="mt-0.5 text-xs text-mute">{hint}</dd>
     </div>
   );
 }
@@ -89,78 +93,26 @@ function FiltroBoton({
   children: React.ReactNode;
 }) {
   return (
-    <button
+    <Button
       type="button"
+      size="sm"
+      variant={activo ? "ink" : "outline"}
       onClick={onClick}
       aria-pressed={activo}
-      className={`whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-medium transition ${
-        activo
-          ? "bg-[#111827] text-white"
-          : "border border-[#E5E7EB] text-[#374151] hover:bg-[#F9FAFB]"
-      }`}
+      className="font-medium"
     >
       {children}
-    </button>
+    </Button>
   );
 }
 
-/* ------------------------------------------------------------------ */
-/* Mini mapa de predios (proyección real de lat/lon de la zona)        */
-/* ------------------------------------------------------------------ */
-
-function MiniMapa({
-  predios,
-  resaltadoId,
-}: {
-  predios: RiesgoInmueble[];
-  resaltadoId?: string;
-}) {
-  const W = 416;
-  const H = 192;
-  const P = 18;
-  const pts = predios.slice(0, 80);
-  if (!pts.length) {
-    return <div className="h-48 rounded-md border border-[#E5E7EB] bg-[#F9FAFB]" />;
-  }
-  const lats = pts.map((p) => p.latitud);
-  const lons = pts.map((p) => p.longitud);
-  const minLat = Math.min(...lats);
-  const maxLat = Math.max(...lats);
-  const minLon = Math.min(...lons);
-  const maxLon = Math.max(...lons);
-  const sx = (lon: number) =>
-    maxLon === minLon ? W / 2 : P + ((lon - minLon) / (maxLon - minLon)) * (W - 2 * P);
-  const sy = (lat: number) =>
-    maxLat === minLat ? H / 2 : P + ((maxLat - lat) / (maxLat - minLat)) * (H - 2 * P);
-
+/** Fila de dato en una ficha: etiqueta a la izquierda, valor a la derecha. */
+function Dato({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <svg
-      viewBox={`0 0 ${W} ${H}`}
-      className="h-48 w-full rounded-md border border-[#E5E7EB] bg-[#F9FAFB]"
-      role="img"
-      aria-label="Mapa de predios de la zona seleccionada"
-    >
-      <path
-        d={`M0 ${H / 4}H${W}M0 ${H / 2}H${W}M0 ${(3 * H) / 4}H${W}M${W / 4} 0V${H}M${W / 2} 0V${H}M${(3 * W) / 4} 0V${H}`}
-        stroke="#E5E7EB"
-        strokeWidth={1}
-        fill="none"
-      />
-      {pts.map((p) => {
-        const destacado = p.id_inmueble === resaltadoId;
-        return (
-          <circle
-            key={p.id_inmueble}
-            cx={sx(p.longitud)}
-            cy={sy(p.latitud)}
-            r={destacado ? 6 : 3.5}
-            fill={levelColor(p.nivel)}
-            stroke="#FFFFFF"
-            strokeWidth={1.5}
-          />
-        );
-      })}
-    </svg>
+    <div className="flex items-start justify-between gap-4 px-3.5 py-2.5">
+      <dt className="shrink-0 text-mute">{label}</dt>
+      <dd className="text-right font-medium text-ink">{children}</dd>
+    </div>
   );
 }
 
@@ -204,131 +156,109 @@ export function DetalleZona({
   return (
     <div className="flex flex-col gap-5 p-5 lg:p-6">
       <div>
-        <div className="flex flex-wrap items-center gap-2">
-          <p className="text-[11px] font-medium uppercase tracking-wide text-[#6B7280]">
-            Predio prioritario · {plan.id_zona}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-xs text-mute">
+            Predio prioritario de la zona <span className="id-mono font-medium text-ink">{plan.id_zona}</span>
           </p>
           <LluviaBadge estado={lluvia} />
         </div>
-        <p className="mt-1 text-lg font-semibold text-[#111827]">
-          {top?.id_inmueble ?? plan.id_zona}
-        </p>
-        <p className="text-xs text-[#6B7280]">
-          {top
-            ? `${top.barrio} · ${top.localidad} · ${plan.tipo_amenaza}`
-            : `${plan.tipo_amenaza} · ${plan.n_inmuebles} predios`}
+        <h2 className="id-mono mt-1.5 text-xl font-medium text-ink">{top?.id_inmueble ?? plan.id_zona}</h2>
+        <p className="text-sm text-body">
+          {top ? (
+            <>
+              {top.barrio}, {top.localidad}. Amenaza de {nombreAmenaza(plan.tipo_amenaza)}.
+            </>
+          ) : (
+            <>
+              Amenaza de {nombreAmenaza(plan.tipo_amenaza)}, {plan.n_inmuebles} predios.
+            </>
+          )}
         </p>
       </div>
 
-      <MiniMapa predios={predios} resaltadoId={top?.id_inmueble} />
-
-      <div className="flex items-end justify-between gap-4">
-        <div className="flex items-end gap-1">
-          <span className="text-[38px] font-semibold leading-none text-[#111827]">
+      <div className="flex items-end justify-between gap-4 border-b border-hairline pb-5">
+        <p className="flex items-baseline gap-1">
+          <span className="cifra font-display text-[44px] leading-none text-ink">
             {Math.round(top?.puntaje ?? plan.puntaje_promedio)}
           </span>
-          <span className="pb-1 text-lg text-[#9CA3AF]">/ 100</span>
-        </div>
-        <div className="text-right">
+          <span className="text-base text-mute">/ 100</span>
+        </p>
+        <div className="flex flex-col items-end gap-1">
           <NivelPill nivel={top?.nivel === "critico" ? "Crítico" : nivel} />
-          <p className="mt-1 text-[11px] text-[#6B7280]">
-            {plan.n_criticos} críticos en la zona
-          </p>
+          <p className="text-xs text-mute">{plan.n_criticos} críticos en la zona</p>
         </div>
       </div>
 
-      <dl className="divide-y divide-[#F3F4F6] rounded-md border border-[#E5E7EB] text-xs">
-        <div className="flex justify-between gap-4 px-3 py-2">
-          <dt className="text-[#6B7280]">Factores principales</dt>
-          <dd className="text-right font-medium text-[#111827]">
-            {top?.factores_top || "—"}
-          </dd>
-        </div>
-        <div className="flex justify-between gap-4 px-3 py-2">
-          <dt className="text-[#6B7280]">Personas · hogares</dt>
-          <dd className="font-medium text-[#111827]">
-            {plan.n_personas} · {plan.n_hogares}
-          </dd>
-        </div>
-        <div className="flex justify-between gap-4 px-3 py-2">
-          <dt className="text-[#6B7280]">Medida del plan</dt>
-          <dd className="font-medium text-[#111827]">
-            {ETIQUETA_MEDIDA[plan.medida]} · prioridad {plan.orden}
-          </dd>
-        </div>
-        <div className="flex justify-between gap-4 px-3 py-2">
-          <dt className="text-[#6B7280]">Meta de reducción</dt>
-          <dd className="font-medium text-[#111827]">
-            {plan.meta_reduccion_criticos} críticos menos
-          </dd>
-        </div>
-        <div className="flex items-center justify-between gap-4 px-3 py-2">
-          <dt className="text-[#6B7280]">Señal</dt>
-          <dd className="text-right">
-            <SenalBadge senal={senal} />
-            {detalleLluvia(senal) && (
-              <p className="mt-0.5 text-[11px] text-[#6B7280]">{detalleLluvia(senal)}</p>
-            )}
-          </dd>
-        </div>
+      <dl className="divide-y divide-hairline border border-hairline text-[13px]">
+        {top?.factores_top && (
+          <div className="px-3.5 py-2.5">
+            <dt className="text-mute">Lo que más sube el puntaje del predio</dt>
+            <dd className="mt-1.5">
+              <ul className="space-y-1">
+                {factoresLegibles(top.factores_top).map((f) => (
+                  <li key={f.texto} className="flex justify-between gap-4">
+                    <span className="font-medium text-ink">{f.texto}</span>
+                    {f.puntos && <span className="cifra shrink-0 text-mute">{f.puntos} pts</span>}
+                  </li>
+                ))}
+              </ul>
+            </dd>
+          </div>
+        )}
+        <Dato label="Personas / hogares">
+          <span className="cifra">
+            {plan.n_personas} / {plan.n_hogares}
+          </span>
+        </Dato>
+        <Dato label="Medida del plan">
+          {ETIQUETA_MEDIDA[plan.medida]}, prioridad {plan.orden}
+        </Dato>
+        <Dato label="Meta de reducción">{plan.meta_reduccion_criticos} críticos menos</Dato>
+        <Dato label="Señal">
+          <SenalBadge senal={senal} />
+          {detalleLluvia(senal) && <p className="mt-1 text-xs font-normal text-mute">{detalleLluvia(senal)}</p>}
+        </Dato>
       </dl>
 
       <div className="space-y-2">
-        <div className="flex items-center justify-between text-[11px] text-[#6B7280]">
-          <span>Prevención vs emergencia</span>
+        <div className="flex items-center justify-between text-xs text-body">
+          <span>Prevención frente a emergencia</span>
           <span>
-            Ahorro estimado <strong className="text-[#111827]">x{c.factor}</strong>
+            Ahorro estimado <strong className="cifra font-semibold text-ink">x{c.factor}</strong>
           </span>
         </div>
-        <div className="h-2.5 overflow-hidden rounded-full bg-[#D1D5DB]">
-          <div
-            className="h-full rounded-full bg-[#111827]"
-            style={{ width: `${c.pctPrevencion}%` }}
-          />
+        <div className="flex h-2.5 overflow-hidden bg-hairline">
+          <div className="h-full bg-ink-deep" style={{ width: `${c.pctPrevencion}%` }} />
         </div>
-        <div className="flex justify-between text-[11px]">
-          <span className="font-medium text-[#111827]">{copCorto(c.prevencionCop)} prevención</span>
-          <span className="font-medium text-[#DC2626]">{copCorto(c.emergenciaCop)} emergencia</span>
+        <div className="flex justify-between text-xs">
+          <span className="cifra font-medium text-ink">{copCorto(c.prevencionCop)} prevención</span>
+          <span className="cifra font-medium text-negative-deep">{copCorto(c.emergenciaCop)} emergencia</span>
         </div>
       </div>
 
-      <p className="text-[11px] leading-relaxed text-[#6B7280] line-clamp-3">
-        {plan.justificacion}
-      </p>
+      <p className="line-clamp-3 text-xs leading-relaxed text-mute">{plan.justificacion}</p>
 
-      {onPreguntarQvac && (
-        <button
-          type="button"
-          onClick={onPreguntarQvac}
-          className="inline-flex h-[42px] items-center justify-center gap-2 rounded-md border border-[#111827] bg-white px-4 text-xs font-semibold text-[#111827] hover:bg-[#F9FAFB]"
-        >
-          <span className="h-1.5 w-1.5 rounded-full bg-[#22C55E]" />
-          Explicar esta zona con QVAC
-        </button>
-      )}
-
-      <div className="flex flex-wrap gap-2">
-        <button
-          type="button"
-          onClick={onAsignar}
-          disabled={asignada}
-          className="h-[42px] flex-1 rounded-md bg-[#111827] px-4 text-xs font-semibold text-white hover:bg-[#1F2937] disabled:bg-[#374151]"
-        >
-          {asignada ? "Asignada a Campo" : "Asignar a Campo"}
-        </button>
-        <button
-          type="button"
-          onClick={onVerAlerta}
-          disabled={!tieneAlerta}
-          className="h-[42px] flex-1 rounded-md border border-[#D1D5DB] bg-white px-4 text-xs font-semibold text-[#111827] hover:bg-[#F9FAFB] disabled:text-[#9CA3AF]"
-        >
-          Ver alerta
-        </button>
+      <div className="flex flex-col gap-2">
+        <div className="flex flex-wrap gap-2">
+          <Button onClick={onAsignar} disabled={asignada} className="flex-1">
+            <Icon name={asignada ? "check" : "assignment_ind"} size={18} />
+            {asignada ? "Asignada a Campo" : "Asignar a Campo"}
+          </Button>
+          <Button variant="outline" onClick={onVerAlerta} disabled={!tieneAlerta} className="flex-1">
+            <Icon name="notifications" size={18} />
+            Ver alerta
+          </Button>
+        </div>
+        {onPreguntarQvac && (
+          <Button variant="outline" onClick={onPreguntarQvac}>
+            <Icon name="neurology" size={18} />
+            Explicar esta zona con QVAC
+          </Button>
+        )}
       </div>
       {asignada && (
-        <p className="text-[11px] text-[#6B7280]">
-          Asignación registrada en esta sesión. La brigada la verá en Mapa de campo cuando el
-          backend esté conectado.
+        <p className="text-xs text-mute">
+          Asignación registrada en esta sesión. La brigada la verá en Mapa de campo cuando el backend esté conectado.
         </p>
       )}
     </div>
@@ -366,50 +296,58 @@ export function L1PrevencionView({
   ];
 
   return (
-    <div className="flex min-h-full flex-col">
-      <div className="space-y-3 border-b border-[#E5E7EB] px-4 py-3 lg:px-6">
-        <div className="flex flex-wrap items-center gap-2">
-          <input
+    <div className="flex min-h-full flex-col bg-canvas">
+      <div className="flex flex-col gap-3 border-b border-hairline px-4 py-3 lg:flex-row lg:items-center lg:justify-between lg:px-6">
+        <div className="relative w-full lg:max-w-[300px]">
+          <Icon
+            name="search"
+            size={18}
+            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-mute"
+          />
+          <Input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Buscar zona, amenaza o medida..."
+            placeholder="Buscar zona, amenaza o medida"
             aria-label="Buscar zona"
-            className="h-[38px] w-full rounded-md border border-[#D1D5DB] px-3 text-xs text-[#111827] outline-none placeholder:text-[#9CA3AF] focus:border-[#111827] lg:max-w-[300px]"
+            className="h-9 pl-9"
           />
         </div>
-        <div className="flex gap-2 overflow-x-auto pb-0.5">
+        <div className="flex gap-1.5 overflow-x-auto pb-0.5" role="group" aria-label="Filtrar zonas">
           {FILTROS.map((f) => (
-            <FiltroBoton
-              key={f.id}
-              activo={filtro === f.id}
-              onClick={() => setFiltro(f.id)}
-            >
-              {f.label} ({conteos[f.id]})
+            <FiltroBoton key={f.id} activo={filtro === f.id} onClick={() => setFiltro(f.id)}>
+              {f.label}
+              <span className="cifra opacity-70">{conteos[f.id]}</span>
             </FiltroBoton>
           ))}
         </div>
       </div>
 
       {/* Tabla desktop/tablet */}
-      <div className="hidden min-h-0 flex-1 overflow-x-auto md:block">
-        <table className="w-full min-w-[760px] border-collapse text-left text-xs">
-          <thead>
-            <tr className="border-b border-[#E5E7EB] text-[11px] font-medium uppercase tracking-wide text-[#6B7280]">
-              <th className="py-2.5 pl-4 pr-1 text-right font-medium" title="Orden de intervención del plan">Orden</th>
-              <th className="px-2 py-2.5 font-medium">Zona</th>
-              <th className="px-2 py-2.5 font-medium" title="Nivel de la zona y puntaje promedio (ponderado-v1)">Nivel · score</th>
-              <th className="px-2 py-2.5 font-medium">Medida</th>
-              <th className="px-2 py-2.5 text-right font-medium" title="Reubicar + mitigar + visitas">Costo plan</th>
-              <th className="px-2 py-2.5 text-right font-medium" title="Críticos + altos × 135 M: techo, no predicción">No actuar</th>
-              <th className="px-4 py-2.5 font-medium">Señal</th>
-            </tr>
-          </thead>
-          <tbody>
-            {filas.map((p, i) => {
+      <div className="hidden min-h-0 flex-1 md:block">
+        <Table regionLabel="Zonas del plan" className="min-w-[760px] text-[13px]">
+          <TableHeader>
+            <TableRow className="hover:bg-transparent">
+              <TableHead className="w-14 pl-4 text-right lg:pl-6" title="Orden de intervención del plan">
+                Orden
+              </TableHead>
+              <TableHead>Zona</TableHead>
+              <TableHead title="Nivel de la zona y puntaje promedio (ponderado-v1)">Nivel y puntaje</TableHead>
+              <TableHead>Medida</TableHead>
+              <TableHead className="text-right" title="Reubicar + mitigar + visitas">
+                Costo plan
+              </TableHead>
+              <TableHead className="text-right" title="Críticos + altos × 135 M: techo, no predicción">
+                No actuar
+              </TableHead>
+              <TableHead className="pr-4 lg:pr-6">Señal</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {filas.map((p) => {
               const activa = selectedZonaId === p.id_zona;
               return (
-                <tr
+                <TableRow
                   key={p.id_zona}
                   onClick={() => onSelect(p)}
                   onKeyDown={(e) => {
@@ -420,54 +358,47 @@ export function L1PrevencionView({
                   }}
                   tabIndex={0}
                   aria-selected={activa}
-                  className={`l1-fila cursor-pointer border-b border-[#F3F4F6] align-middle transition ${
-                    activa
-                      ? "bg-[#F3F4F6] shadow-[inset_3px_0_0_#111827]"
-                      : i % 2 === 0
-                        ? "bg-[#F7F8F9] hover:bg-[#F3F4F6]"
-                        : "bg-white hover:bg-[#F9FAFB]"
-                  }`}
+                  data-state={activa ? "selected" : undefined}
+                  className={`l1-fila cursor-pointer ${activa ? "shadow-[inset_3px_0_0_var(--color-ink-deep)]" : ""}`}
                 >
-                  <td className="h-[58px] py-3 pl-4 pr-1 text-right text-sm font-semibold tabular-nums text-[#111827]">
+                  <TableCell className="cifra h-[58px] pl-4 text-right font-display text-base text-ink lg:pl-6">
                     {p.orden}
-                  </td>
-                  <td className="px-2 py-3">
-                    <p className="font-semibold text-[#111827]">{p.id_zona}</p>
-                    <p className="text-[11px] text-[#6B7280]">
-                      {p.tipo_amenaza.replace(/_/g, " ")}
-                      {asignadas.has(p.id_zona) && " · asignada a Campo"}
+                  </TableCell>
+                  <TableCell>
+                    <p className="id-mono font-medium text-ink">{p.id_zona}</p>
+                    <p className="text-xs text-mute">
+                      {nombreAmenaza(p.tipo_amenaza)}
+                      {asignadas.has(p.id_zona) && ", asignada a Campo"}
                     </p>
-                  </td>
-                  <td className="px-2 py-3">
+                  </TableCell>
+                  <TableCell>
                     <NivelPill nivel={nivelZona(p)} />
-                    <p className="mt-0.5 text-[11px] tabular-nums text-[#6B7280]">
-                      {p.puntaje_promedio.toLocaleString("es-CO")} · {p.n_criticos} críticos
+                    <p className="cifra mt-1 text-xs text-mute">
+                      {p.puntaje_promedio.toLocaleString("es-CO")} pts, {p.n_criticos} críticos
                     </p>
-                  </td>
-                  <td className="px-2 py-3 font-medium text-[#111827]">{ETIQUETA_MEDIDA[p.medida]}</td>
-                  <td className="px-2 py-3 text-right font-medium tabular-nums text-[#111827]">
+                  </TableCell>
+                  <TableCell className="font-medium text-ink">{ETIQUETA_MEDIDA[p.medida]}</TableCell>
+                  <TableCell className="cifra text-right font-medium text-ink">
                     {copCorto(p.costo_plan_cop ?? costosZona(p).prevencionCop)}
-                  </td>
-                  <td className="px-2 py-3 text-right font-medium tabular-nums text-[#B42318]">
+                  </TableCell>
+                  <TableCell className="cifra text-right font-medium text-negative-deep">
                     {p.costo_no_actuar_cop ? copCorto(p.costo_no_actuar_cop) : "—"}
-                  </td>
-                  <td className="px-4 py-3">
-                    {senales ? <SenalBadge senal={senales.zonas[p.id_zona]} /> : <span className="text-[#9CA3AF]">—</span>}
-                  </td>
-                </tr>
+                  </TableCell>
+                  <TableCell className="pr-4 lg:pr-6">
+                    {senales ? <SenalBadge senal={senales.zonas[p.id_zona]} /> : <span className="text-mute-soft">—</span>}
+                  </TableCell>
+                </TableRow>
               );
             })}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
         {!filas.length && (
-          <p className="px-6 py-10 text-center text-xs text-[#6B7280]">
-            Ninguna zona coincide con la búsqueda o filtro.
-          </p>
+          <p className="px-6 py-10 text-center text-sm text-mute">Ninguna zona coincide con la búsqueda o el filtro.</p>
         )}
       </div>
 
       {/* Tarjetas móvil */}
-      <ul className="space-y-2 p-4 md:hidden">
+      <ul className="space-y-2 bg-canvas-soft p-4 md:hidden">
         {filas.map((p) => {
           const c = costosZona(p);
           const activa = selectedZonaId === p.id_zona;
@@ -477,48 +408,60 @@ export function L1PrevencionView({
                 type="button"
                 onClick={() => onSelect(p)}
                 aria-pressed={activa}
-                className={`w-full rounded-lg border px-4 py-3 text-left transition ${
-                  activa ? "border-[#111827] bg-[#F9FAFB]" : "border-[#E5E7EB] bg-white"
+                className={`w-full border bg-canvas px-4 py-3 text-left transition-colors ${
+                  activa ? "border-ink shadow-[inset_3px_0_0_var(--color-ink-deep)]" : "border-hairline"
                 }`}
               >
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="text-sm font-semibold text-[#111827]">{p.id_zona}</p>
-                    <p className="text-[11px] text-[#6B7280]">
-                      {p.tipo_amenaza} · {ETIQUETA_MEDIDA[p.medida]}
+                    <p className="flex items-baseline gap-2">
+                      <span className="cifra font-display text-base text-mute">{p.orden}</span>
+                      <span className="id-mono text-[15px] font-medium text-ink">{p.id_zona}</span>
+                    </p>
+                    <p className="text-xs text-mute">
+                      {nombreAmenaza(p.tipo_amenaza)}, {ETIQUETA_MEDIDA[p.medida].toLowerCase()}
                     </p>
                   </div>
                   <NivelPill nivel={nivelZona(p)} />
                 </div>
-                <p className="mt-2 text-xs text-[#374151]">
-                  Orden {p.orden} · score {p.puntaje_promedio.toLocaleString("es-CO")} · plan{" "}
-                  {copCorto(p.costo_plan_cop ?? c.prevencionCop)} · no actuar{" "}
-                  {p.costo_no_actuar_cop ? copCorto(p.costo_no_actuar_cop) : "—"}
-                </p>
-                {senales && (
-                  <div className="mt-1.5">
-                    <SenalBadge senal={senales.zonas[p.id_zona]} />
+                <dl className="mt-3 grid grid-cols-3 gap-2 border-t border-hairline pt-2.5 text-xs">
+                  <div>
+                    <dt className="text-mute">Puntaje</dt>
+                    <dd className="cifra font-semibold text-ink">{p.puntaje_promedio.toLocaleString("es-CO")}</dd>
                   </div>
-                )}
-                <p className="mt-1 text-[11px] text-[#6B7280]">
-                  {p.n_criticos} críticos · {p.n_hogares} hogares · {p.n_personas} personas
-                </p>
+                  <div>
+                    <dt className="text-mute">Plan</dt>
+                    <dd className="cifra font-semibold text-ink">{copCorto(p.costo_plan_cop ?? c.prevencionCop)}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-mute">No actuar</dt>
+                    <dd className="cifra font-semibold text-negative-deep">
+                      {p.costo_no_actuar_cop ? copCorto(p.costo_no_actuar_cop) : "—"}
+                    </dd>
+                  </div>
+                </dl>
+                <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-xs text-mute">
+                    {p.n_criticos} críticos, {p.n_hogares} hogares, {p.n_personas} personas
+                  </p>
+                  {senales && <SenalBadge senal={senales.zonas[p.id_zona]} />}
+                </div>
               </button>
             </li>
           );
         })}
         {!filas.length && (
-          <li className="py-10 text-center text-xs text-[#6B7280]">
-            Ninguna zona coincide con la búsqueda o filtro.
-          </li>
+          <li className="py-10 text-center text-sm text-mute">Ninguna zona coincide con la búsqueda o el filtro.</li>
         )}
       </ul>
 
-      <p className="mt-auto border-t border-[#F3F4F6] px-4 py-3 text-[11px] text-[#6B7280] lg:px-6">
-        Mostrando {filas.length} de {planes.length} zonas · ordenado por prioridad del plan
+      <p className="mt-auto border-t border-hairline px-4 py-3 text-xs text-mute lg:px-6">
+        Mostrando {filas.length} de {planes.length} zonas, en orden de prioridad del plan.
         {senales?.generado_en && (
           <>
-            {" "}· lluvia IDEAM {senales.tiempo_real ? "en tiempo real" : `con ${Math.round(senales.retraso_horas ?? 0)} h de retraso`}
+            {" "}
+            Lluvia IDEAM{" "}
+            {senales.tiempo_real ? "en tiempo real." : `con ${Math.round(senales.retraso_horas ?? 0)} h de retraso.`}
           </>
         )}
       </p>
@@ -545,103 +488,115 @@ export function L1AlertasView({
   const personas = alertas.reduce((acc, a) => acc + a.n_personas, 0);
 
   return (
-    <div className="flex min-h-full flex-col">
-      <div className="space-y-4 border-b border-[#E5E7EB] px-4 py-4 lg:px-6">
-        <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-          <KpiCard label="Alertas activas" value={String(alertas.length)} hint="Desde el plan y envíos de esta sesión" />
-          <KpiCard label="Hogares en alerta" value={hogares.toLocaleString("es-CO")} hint={`${personas.toLocaleString("es-CO")} personas`} />
-          <KpiCard label="Canales oficiales" value={String(CANALES_OFICIALES_VERIFICADOS.length)} hint="Línea 123, UNGRD, Cruz Roja…" />
-          <KpiCard label="Zonas con crítico" value={String(alertas.filter((a) => a.origen === "plan").length)} hint="Según el plan de zonas" />
+    <div className="flex min-h-full flex-col bg-canvas">
+      <div className="space-y-4 border-b border-hairline px-4 py-4 lg:px-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="font-display text-xl text-ink">Centro de alertas</h2>
+          <Button variant="destructive" onClick={onNueva}>
+            <Icon name="add_alert" size={18} />
+            Nueva alerta
+          </Button>
         </div>
-        <div className="flex justify-end">
-          <button
-            type="button"
-            onClick={onNueva}
-            className="h-[38px] rounded-md bg-[#DC2626] px-4 text-xs font-semibold text-white hover:bg-[#B91C1C]"
-          >
-            + Nueva alerta
-          </button>
-        </div>
+        <dl className="grid grid-cols-2 gap-px border border-hairline bg-hairline xl:grid-cols-4">
+          <Kpi label="Alertas activas" value={String(alertas.length)} hint="Del plan y de esta sesión" />
+          <Kpi
+            label="Hogares en alerta"
+            value={hogares.toLocaleString("es-CO")}
+            hint={`${personas.toLocaleString("es-CO")} personas`}
+          />
+          <Kpi
+            label="Canales oficiales"
+            value={String(CANALES_OFICIALES_VERIFICADOS.length)}
+            hint="Línea 123, UNGRD, Cruz Roja…"
+          />
+          <Kpi
+            label="Zonas con crítico"
+            value={String(alertas.filter((a) => a.origen === "plan").length)}
+            hint="Según el plan de zonas"
+          />
+        </dl>
       </div>
 
-      <div className="hidden overflow-x-auto md:block">
-        <table className="w-full min-w-[720px] border-collapse text-left text-xs">
-          <thead>
-            <tr className="border-b border-[#E5E7EB] text-[11px] font-medium uppercase tracking-wide text-[#6B7280]">
-              <th className="px-6 py-2.5 font-medium">Alerta</th>
-              <th className="px-3 py-2.5 font-medium">Amenaza</th>
-              <th className="px-3 py-2.5 font-medium">Nivel</th>
-              <th className="px-3 py-2.5 text-right font-medium">Afectación</th>
-              <th className="px-3 py-2.5 font-medium">Canal / estado</th>
-              <th className="px-6 py-2.5 font-medium">Origen</th>
-            </tr>
-          </thead>
-          <tbody>
-            {alertas.map((a, i) => {
+      <div className="hidden md:block">
+        <Table regionLabel="Alertas" className="min-w-[720px] text-[13px]">
+          <TableHeader>
+            <TableRow className="hover:bg-transparent">
+              <TableHead className="pl-4 lg:pl-6">Alerta</TableHead>
+              <TableHead>Amenaza</TableHead>
+              <TableHead>Nivel</TableHead>
+              <TableHead className="text-right">Afectación</TableHead>
+              <TableHead>Canal y estado</TableHead>
+              <TableHead className="pr-4 lg:pr-6">Origen</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {alertas.map((a) => {
               const activa = selectedId === a.id;
               return (
-                <tr
+                <TableRow
                   key={a.id}
                   onClick={() => onSelect(a)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      onSelect(a);
+                    }
+                  }}
+                  tabIndex={0}
                   aria-selected={activa}
-                  className={`cursor-pointer border-b border-[#F3F4F6] transition ${
-                    activa
-                      ? "bg-[#F3F4F6] shadow-[inset_3px_0_0_#111827]"
-                      : i % 2 === 0
-                        ? "bg-[#F7F8F9] hover:bg-[#F3F4F6]"
-                        : "bg-white hover:bg-[#F9FAFB]"
-                  }`}
+                  data-state={activa ? "selected" : undefined}
+                  className={`l1-fila cursor-pointer ${activa ? "shadow-[inset_3px_0_0_var(--color-ink-deep)]" : ""}`}
                 >
-                  <td className="h-[62px] px-6 py-3">
-                    <p className="font-semibold text-[#111827]">{a.id}</p>
-                    <p className="text-[11px] text-[#6B7280]">Zona {a.id_zona}</p>
-                  </td>
-                  <td className="px-3 py-3 text-[#374151]">{a.tipo_amenaza}</td>
-                  <td className="px-3 py-3">
+                  <TableCell className="h-[60px] pl-4 lg:pl-6">
+                    <p className="id-mono font-medium text-ink">{a.id}</p>
+                    <p className="text-xs text-mute">Zona {a.id_zona}</p>
+                  </TableCell>
+                  <TableCell className="text-body">{nombreAmenaza(a.tipo_amenaza)}</TableCell>
+                  <TableCell>
                     <NivelPill nivel={a.nivel === "critica" ? "Crítica" : "Alta"} />
-                  </td>
-                  <td className="px-3 py-3 text-right text-[#374151]">
-                    {a.n_hogares} hogares · {a.n_personas} pers.
-                  </td>
-                  <td className="px-3 py-3 text-[#374151]">{a.canal}</td>
-                  <td className="px-6 py-3 text-[#6B7280]">
+                  </TableCell>
+                  <TableCell className="cifra text-right text-body">
+                    {a.n_hogares} hogares, {a.n_personas} pers.
+                  </TableCell>
+                  <TableCell className="text-body">{a.canal}</TableCell>
+                  <TableCell className="pr-4 text-mute lg:pr-6">
                     {a.origen === "plan" ? "Plan de zona" : "Envío manual"}
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               );
             })}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </div>
 
-      <ul className="space-y-2 p-4 md:hidden">
+      <ul className="space-y-2 bg-canvas-soft p-4 md:hidden">
         {alertas.map((a) => (
           <li key={a.id}>
             <button
               type="button"
               onClick={() => onSelect(a)}
               aria-pressed={selectedId === a.id}
-              className={`w-full rounded-lg border px-4 py-3 text-left ${
-                selectedId === a.id ? "border-[#111827] bg-[#F9FAFB]" : "border-[#E5E7EB] bg-white"
+              className={`w-full border bg-canvas px-4 py-3 text-left ${
+                selectedId === a.id ? "border-ink shadow-[inset_3px_0_0_var(--color-ink-deep)]" : "border-hairline"
               }`}
             >
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <p className="text-sm font-semibold text-[#111827]">{a.id}</p>
-                  <p className="text-[11px] text-[#6B7280]">
-                    Zona {a.id_zona} · {a.tipo_amenaza}
+                  <p className="id-mono text-[15px] font-medium text-ink">{a.id}</p>
+                  <p className="text-xs text-mute">
+                    Zona {a.id_zona}, {nombreAmenaza(a.tipo_amenaza)}
                   </p>
                 </div>
                 <NivelPill nivel={a.nivel === "critica" ? "Crítica" : "Alta"} />
               </div>
-              <p className="mt-2 text-xs text-[#374151]">{a.canal}</p>
+              <p className="mt-2 text-sm text-body">{a.canal}</p>
             </button>
           </li>
         ))}
       </ul>
 
-      <p className="mt-auto border-t border-[#F3F4F6] px-4 py-3 text-[11px] text-[#6B7280] lg:px-6">
-        {alertas.length} alertas · mensajes sin datos personales ni coordenadas
+      <p className="mt-auto border-t border-hairline px-4 py-3 text-xs text-mute lg:px-6">
+        {alertas.length} alertas. Los mensajes no llevan datos personales ni coordenadas.
       </p>
     </div>
   );
@@ -666,59 +621,39 @@ export function AlertaDetalle({
     <div className="flex flex-col gap-5 p-5 lg:p-6">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-[11px] font-medium uppercase tracking-wide text-[#6B7280]">
-            Detalle de alerta
-          </p>
-          <p className="mt-1 text-lg font-semibold text-[#111827]">{alerta.id}</p>
-          <p className="text-xs text-[#6B7280]">
-            Zona {alerta.id_zona} · {alerta.tipo_amenaza}
+          <p className="text-xs text-mute">Detalle de alerta</p>
+          <h2 className="id-mono mt-1 text-xl font-medium text-ink">{alerta.id}</h2>
+          <p className="text-sm text-body">
+            Zona <span className="id-mono">{alerta.id_zona}</span>, amenaza de {nombreAmenaza(alerta.tipo_amenaza)}
           </p>
         </div>
         <NivelPill nivel={alerta.nivel === "critica" ? "Crítica" : "Alta"} />
       </div>
 
-      <dl className="divide-y divide-[#F3F4F6] rounded-md border border-[#E5E7EB] text-xs">
-        <div className="flex justify-between px-3 py-2">
-          <dt className="text-[#6B7280]">Hogares / personas</dt>
-          <dd className="font-medium text-[#111827]">
-            {alerta.n_hogares} · {alerta.n_personas}
-          </dd>
-        </div>
-        <div className="flex justify-between px-3 py-2">
-          <dt className="text-[#6B7280]">Canal</dt>
-          <dd className="font-medium text-[#111827]">{alerta.canal}</dd>
-        </div>
-        <div className="flex justify-between px-3 py-2">
-          <dt className="text-[#6B7280]">Origen</dt>
-          <dd className="font-medium text-[#111827]">
-            {alerta.origen === "plan" ? "Plan de zona" : "Envío manual"}
-          </dd>
-        </div>
+      <dl className="divide-y divide-hairline border border-hairline text-[13px]">
+        <Dato label="Hogares / personas">
+          <span className="cifra">
+            {alerta.n_hogares} / {alerta.n_personas}
+          </span>
+        </Dato>
+        <Dato label="Canal">{alerta.canal}</Dato>
+        <Dato label="Origen">{alerta.origen === "plan" ? "Plan de zona" : "Envío manual"}</Dato>
       </dl>
 
-      <div className="rounded-md bg-[#F9FAFB] p-4">
-        <p className="text-[11px] font-medium uppercase tracking-wide text-[#6B7280]">
-          Mensaje enviado
-        </p>
-        <p className="mt-2 text-xs leading-relaxed text-[#111827]">{alerta.mensaje}</p>
+      <div className="border-l-[3px] border-primary bg-canvas-soft p-4">
+        <p className="text-xs font-medium text-mute">Mensaje enviado</p>
+        <p className="mt-1.5 text-sm leading-relaxed text-ink">{alerta.mensaje}</p>
       </div>
 
       <div className="flex flex-wrap gap-2">
-        <button
-          type="button"
-          onClick={onVerZona}
-          className="h-[42px] flex-1 rounded-md bg-[#111827] px-4 text-xs font-semibold text-white hover:bg-[#1F2937]"
-        >
+        <Button onClick={onVerZona} className="flex-1">
+          <Icon name="map" size={18} />
           Ver zona en mapa
-        </button>
-        <button
-          type="button"
-          onClick={onVerPlan}
-          disabled={!plan}
-          className="h-[42px] flex-1 rounded-md border border-[#D1D5DB] bg-white px-4 text-xs font-semibold text-[#111827] hover:bg-[#F9FAFB] disabled:text-[#9CA3AF]"
-        >
+        </Button>
+        <Button variant="outline" onClick={onVerPlan} disabled={!plan} className="flex-1">
+          <Icon name="format_list_numbered" size={18} />
           Ver plan de zona
-        </button>
+        </Button>
       </div>
     </div>
   );

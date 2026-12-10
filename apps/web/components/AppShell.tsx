@@ -2,15 +2,17 @@
 
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { flushSync } from "react-dom";
 import type { FeatureCollection } from "geojson";
 import { RiskPanel } from "./RiskPanel";
 import { RoleGate } from "./RoleGate";
 import { RoleWelcomeBanner } from "./RoleWelcomeBanner";
-import { LandingCiudadana } from "./LandingCiudadana";
 import { QvacDrawer } from "./QvacDrawer";
 import { L1Shell } from "./L1Shell";
 import { BotonMenu, DialogoCodigo, NavDrawer, NavLateral } from "./NavPrincipal";
 import { CampoShell } from "./CampoShell";
+import { Icon } from "./Icon";
+import { Button } from "@/components/ui/button";
 import { getTerritorioDataSource } from "@/lib/dataSource";
 import {
   clearStoredRole,
@@ -34,21 +36,39 @@ const MapView = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="flex h-full items-center justify-center bg-[#F3F4F6] text-xs text-[#6B7280]">
+      <div className="flex h-full items-center justify-center bg-canvas-soft text-xs text-mute">
         Cargando mapa…
       </div>
     ),
   },
 );
 
-/** Qué superficie se ve. "mapa-ciudadano" es el mapa anónimo de zonas al que se llega desde la landing. */
-type Vista = "ciudadano" | "mapa-ciudadano" | "monitoreo" | "campo";
+/**
+ * Qué superficie se ve. La landing pública vive en "/" (components/landing); aquí empieza la app:
+ * "inicio" es el selector de perfil y "mapa-ciudadano" el mapa anónimo de zonas para familias.
+ */
+type Vista = "inicio" | "mapa-ciudadano" | "monitoreo" | "campo";
 
 const VISTA_A_ROL: Partial<Record<Vista, AppRole>> = {
   "mapa-ciudadano": "ciudadania",
   monitoreo: "monitoreo",
   campo: "campo",
 };
+
+/** Enlaces desde la landing: /app?vista=mapa | monitoreo | campo. */
+function vistaDesdeUrl(): "mapa-ciudadano" | "monitoreo" | "campo" | null {
+  const v = new URLSearchParams(window.location.search).get("vista");
+  if (v === "mapa") return "mapa-ciudadano";
+  if (v === "monitoreo" || v === "campo") return v;
+  return null;
+}
+
+/** Cambio de vista con View Transition (mismo documento) cuando el navegador la soporta y hay movimiento. */
+function conTransicion(cambio: () => void) {
+  const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
+  if (!doc.startViewTransition || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return cambio();
+  doc.startViewTransition(() => flushSync(cambio));
+}
 
 async function leerSesion(): Promise<SesionAcceso> {
   try {
@@ -60,11 +80,10 @@ async function leerSesion(): Promise<SesionAcceso> {
 
 export function AppShell() {
   // La vista y la sesión institucional van por separado: ir a la consulta ciudadana no cierra la sesión.
-  const [vista, setVista] = useState<Vista>("ciudadano");
+  const [vista, setVista] = useState<Vista>("inicio");
   const [sesion, setSesion] = useState<SesionAcceso>(SIN_SESION);
   const [qvacOpen, setQvacOpen] = useState(false);
   const [hydrated, setHydrated] = useState(false);
-  const [gateAbierto, setGateAbierto] = useState(false);
   const [menuAbierto, setMenuAbierto] = useState(false);
   const [pidiendoCodigo, setPidiendoCodigo] = useState<"monitoreo" | "campo" | null>(null);
   const [geojson, setGeojson] = useState<FeatureCollection | null>(null);
@@ -80,8 +99,19 @@ export function AppShell() {
       // La vista guardada en el navegador no es una credencial: se confirma con la sesión del servidor.
       const s = await leerSesion();
       const guardada = loadStoredRole();
+      const pedida = vistaDesdeUrl();
       setSesion(s);
-      if (guardada === "ciudadania") setVista("mapa-ciudadano");
+      if (pedida) {
+        // El parámetro solo elige la vista de entrada; la URL queda limpia.
+        window.history.replaceState(null, "", "/app");
+        if (pedida === "mapa-ciudadano") {
+          storeRole("ciudadania");
+          setVista(pedida);
+        } else if (puedeEntrar(pedida, s)) {
+          storeRole(pedida);
+          setVista(pedida);
+        } else setPidiendoCodigo(pedida);
+      } else if (guardada === "ciudadania") setVista("mapa-ciudadano");
       else if (guardada && puedeEntrar(guardada, s)) setVista(guardada);
       else clearStoredRole();
       setHydrated(true);
@@ -120,10 +150,12 @@ export function AppShell() {
     const rol = VISTA_A_ROL[next];
     if (rol) storeRole(rol);
     else clearStoredRole();
-    setVista(next);
-    setGateAbierto(false);
-    setSelection(null);
-    setQvacOpen(false);
+    conTransicion(() => {
+      setVista(next);
+      setSelection(null);
+      setQvacOpen(false);
+      setMenuAbierto(false);
+    });
   }
 
   /** Tras validar el código en el servidor: relee la sesión (cookie nueva) y entra. */
@@ -135,7 +167,7 @@ export function AppShell() {
   }
 
   function irA(destino: Destino) {
-    if (destino === "ciudadano") return abrirVista("ciudadano");
+    if (destino === "ciudadano") return abrirVista("mapa-ciudadano");
     if (puedeEntrar(destino, sesion)) return abrirVista(destino);
     setPidiendoCodigo(destino);
   }
@@ -143,7 +175,7 @@ export function AppShell() {
   function cerrarSesion() {
     fetch("/api/acceso", { method: "DELETE" }).catch(() => {});
     setSesion((s) => ({ ...s, rol: null }));
-    if (vista === "monitoreo" || vista === "campo") abrirVista("ciudadano");
+    if (vista === "monitoreo" || vista === "campo") abrirVista("inicio");
   }
 
   const abrirMenu = useCallback(() => setMenuAbierto(true), []);
@@ -153,7 +185,7 @@ export function AppShell() {
 
   function envolver(superficie: React.ReactNode) {
     return (
-      <div className="flex h-dvh overflow-hidden bg-white">
+      <div className="flex h-dvh overflow-hidden bg-canvas-soft">
         <NavLateral actual={destinoActual} sesion={sesion} onIr={irA} onCerrarSesion={cerrarSesion} />
         <div className="min-w-0 flex-1 overflow-y-auto">{superficie}</div>
         <NavDrawer
@@ -177,33 +209,25 @@ export function AppShell() {
 
   if (!hydrated) {
     return (
-      <div className="flex h-dvh items-center justify-center bg-[#F9FAFB] text-sm text-[#6B7280]">
+      <div className="flex h-dvh items-center justify-center bg-canvas-soft text-sm text-mute">
         Cargando…
       </div>
     );
   }
 
-  if (vista === "ciudadano") {
-    // Entrada pública = landing ciudadana (#87); "Acceso institucional" abre el selector con código.
-    if (gateAbierto) {
-      return envolver(
-        <RoleGate
-          onSelect={(r) => (r === "ciudadania" ? abrirVista("mapa-ciudadano") : entrarValidado(r))}
-          onVolver={() => setGateAbierto(false)}
-          zonasCount={planes.length}
-          prediosCount={inmuebles.length}
-        />,
-      );
-    }
-    return envolver(
-      <LandingCiudadana
-        planes={planes}
-        inmuebles={inmuebles}
-        datosListos={ready}
-        onAccesoInstitucional={() => setGateAbierto(true)}
-        onVerMapa={() => abrirVista("mapa-ciudadano")}
-        onAbrirMenu={abrirMenu}
-      />,
+  if (vista === "inicio") {
+    // Selector de perfil: la explicación completa está en la landing ("/").
+    return (
+      <>
+        <RoleGate onSelect={(r) => (r === "ciudadania" ? abrirVista("mapa-ciudadano") : entrarValidado(r))} />
+        {pidiendoCodigo && (
+          <DialogoCodigo
+            destino={pidiendoCodigo}
+            onValidado={() => entrarValidado(pidiendoCodigo)}
+            onCancelar={cancelarCodigo}
+          />
+        )}
+      </>
     );
   }
 
@@ -237,39 +261,37 @@ export function AppShell() {
   const def = ROLES.ciudadania;
 
   return envolver(
-    <div className="flex h-dvh flex-col bg-white text-[#111827]">
-      <header className="flex min-h-[64px] items-center justify-between gap-3 border-b border-[#E5E7EB] bg-white px-4 py-2.5 lg:px-5">
+    <div className="flex h-dvh flex-col bg-canvas-soft text-ink">
+      <header className="flex min-h-14 items-center justify-between gap-3 border-b border-hairline bg-canvas px-4 py-2 lg:h-16 lg:px-6">
         <div className="flex min-w-0 items-center gap-2">
           <BotonMenu onClick={abrirMenu} />
           <div className="min-w-0">
-            <p className="truncate text-sm font-bold tracking-tight text-[#111827]">Mapa de zonas</p>
-            <p className="truncate text-[11px] text-[#6B7280]">{def.who}</p>
+            <h1 className="truncate font-display text-lg leading-tight text-ink">Mapa de zonas</h1>
+            <p className="truncate text-xs text-mute">{def.who}</p>
           </div>
         </div>
 
         <div className="flex items-center gap-3">
-          <p className="hidden text-right text-xs text-[#6B7280] md:block">
-            {ready ? `${planes.length} zonas · Consulta anónima (Ley 1581)` : "Cargando…"}
+          <p className="hidden items-center gap-1.5 text-right text-xs text-mute md:flex">
+            <Icon name="visibility_off" size={16} />
+            {ready ? `${planes.length} zonas. Consulta anónima (Ley 1581)` : "Cargando…"}
           </p>
-          <button
-            type="button"
+          <Button
+            variant={qvacOpen ? "ink" : "default"}
+            size="sm"
             onClick={() => setQvacOpen((v) => !v)}
             aria-pressed={qvacOpen}
-            className={`rounded-md border px-3 py-1.5 text-xs font-semibold transition ${
-              qvacOpen
-                ? "border-[#111827] bg-[#111827] text-white"
-                : "border-[#E5E7EB] bg-[#F9FAFB] text-[#111827] hover:bg-[#F3F4F6]"
-            }`}
           >
+            <Icon name="neurology" size={16} />
             QVAC IA
-          </button>
+          </Button>
         </div>
       </header>
 
       <RoleWelcomeBanner role="ciudadania" />
 
       {error && (
-        <div className="border-b border-red-200 bg-red-50 px-5 py-2 text-xs text-red-800">
+        <div role="alert" className="border-b border-hairline bg-[#fde8e8] px-5 py-2 text-xs text-negative-deep">
           {error}
         </div>
       )}
@@ -285,12 +307,12 @@ export function AppShell() {
               onSelect={setSelection}
             />
           ) : (
-            <div className="flex h-full items-center justify-center text-xs text-[#6B7280]">
+            <div className="flex h-full items-center justify-center text-xs text-mute">
               Preparando capas…
             </div>
           )}
         </div>
-        <div className="min-h-[40vh] overflow-hidden lg:min-h-0">
+        <div className="min-h-[40vh] overflow-hidden border-t border-hairline bg-canvas lg:min-h-0 lg:border-l lg:border-t-0">
           {qvacOpen ? (
             <QvacDrawer role="ciudadania" selection={selection} onClose={() => setQvacOpen(false)} />
           ) : (
