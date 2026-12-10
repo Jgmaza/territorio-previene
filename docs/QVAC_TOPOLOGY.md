@@ -35,6 +35,15 @@ Endpoint Fabric del evento: `https://64.226.114.64/v1/chat/completions`
 
 **Modelo interpretativo (Fabric, demo L1):** lee score + plan + payload del worker y responde en lenguaje de entidad (qué prevenir / qué actuar / a qué canales).
 
+### Lectura de BD / datos (L1 vs L2)
+
+| Capa | Mecanismo | Cómo se limita por inmueble |
+|------|-----------|------------------------------|
+| **L1 (ahora)** | El backend busca por `id_inmueble` / `id_zona` e **inyecta** el context en el prompt. QVAC **no** tiene acceso SQL. | Regex id + `SELECT … WHERE id = $1` (+ filtros de rol). Ver `qvacContext.ts` / `docs/SCHEMA_BD.md` |
+| **L2** | Tools acotadas (`get_inmueble`, `get_zona`, `list_incidentes_zona`) ejecutadas en el servidor | Mismos ids y roles; **nunca** SQL libre |
+
+El worker alimenta señales que en BD se modelan como **`incidente_potencial`** (posibles accidentes / alertas), no solo JSON suelto.
+
 ## SDK — campo y familias (capa 2 / bonus L1)
 
 Además del chat interpretativo en Fabric, el **QVAC SDK** habilita capacidades on-device cuando hay poca conexión o hace falta multimodal:
