@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { useMemo, useState } from "react";
 import type { FeatureCollection } from "geojson";
 import { QvacDrawer } from "./QvacDrawer";
+import { BotonMenu } from "./NavPrincipal";
 import {
   AlertaDetalle,
   DetalleZona,
@@ -85,12 +86,13 @@ export function L1Shell({
   geojson,
   inmuebles,
   planes,
-  onCambiarRol,
+  onAbrirMenu,
 }: {
   geojson: FeatureCollection | null;
   inmuebles: RiesgoInmueble[];
   planes: PlanZona[];
-  onCambiarRol: () => void;
+  /** Abre el drawer de navegación principal en móvil (#88). */
+  onAbrirMenu: () => void;
 }) {
   const ordenadas = useMemo(() => [...planes].sort((a, b) => a.orden - b.orden), [planes]);
   const planByZona = useMemo(() => {
@@ -219,7 +221,8 @@ export function L1Shell({
     <div className="flex h-dvh flex-col bg-white text-[#111827] [font-family:var(--font-inter),system-ui,sans-serif]">
       {/* Cabecera */}
       <header className="flex min-h-14 flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-[#E5E7EB] bg-white px-4 py-2.5 lg:h-[70px] lg:flex-nowrap lg:px-6 lg:py-0">
-        <div className="flex min-w-0 items-center gap-6">
+        <div className="flex min-w-0 items-center gap-3 lg:gap-6">
+          <BotonMenu onClick={onAbrirMenu} />
           <div className="min-w-0">
             <p className="truncate text-base font-semibold leading-tight">Territorio Previene</p>
             <p className="truncate text-[11px] text-[#6B7280]">Monitoreo · Admin / Gestión (L1)</p>
@@ -280,13 +283,6 @@ export function L1Shell({
           >
             <span className="h-1.5 w-1.5 rounded-full bg-[#22C55E]" />
             QVAC IA
-          </button>
-          <button
-            type="button"
-            onClick={onCambiarRol}
-            className="h-[32px] rounded-md px-2 text-xs font-medium text-[#6B7280] hover:text-[#111827]"
-          >
-            Cambiar rol
           </button>
         </div>
       </header>

@@ -53,6 +53,8 @@ Transcripción + skill: [`../FLUJO_MVP.md`](../FLUJO_MVP.md) · [`.cursor/skills
 
 ## Flujos de interacción por actor
 
+> Navegación entre los tres destinos (sidebar / drawer, quién ve qué): [`navegacion.md`](navegacion.md) (#88).
+
 ### 1. Equipo de prevención de riesgo (escritorio)
 
 **Objetivo:** priorizar dónde prevenir y ver qué plan aplicar por zona.

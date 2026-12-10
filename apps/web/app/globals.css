@@ -170,3 +170,22 @@ body {
     animation: none;
   }
 }
+
+/* Navegación principal (#88): foco visible y el drawer entra desde la izquierda al abrirlo. */
+.nav-destino:focus-visible {
+  outline: 3px solid #3c7a6f;
+  outline-offset: 1px;
+}
+.nav-drawer {
+  animation: nav-entra 180ms ease-out both;
+}
+@keyframes nav-entra {
+  from {
+    transform: translateX(-100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nav-drawer {
+    animation: none;
+  }
+}
