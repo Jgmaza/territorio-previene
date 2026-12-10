@@ -2,38 +2,61 @@
 
 import { ROLE_ORDER, ROLES, type AppRole } from "@/lib/roles";
 
+const ROLE_META: Record<AppRole, { tag: string; cta: string }> = {
+  monitoreo: { tag: "L1 · Admin / Gestión", cta: "Ingresar como Admin" },
+  campo: { tag: "L2 · Funcionario de campo", cta: "Ingresar a Campo" },
+  ciudadania: { tag: "L3 · Familias (Anónimo)", cta: "Entrar sin registro" },
+};
+
 export function RoleGate({ onSelect }: { onSelect: (role: AppRole) => void }) {
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-center bg-[#0f3d3a] px-4 py-10 text-stone-50">
-      <div className="w-full max-w-lg">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-teal-200/90">
-          Territorio Previene
-        </p>
-        <h1 className="mt-2 font-serif text-3xl leading-tight">
-          ¿Quién usa la plataforma?
-        </h1>
-        <p className="mt-2 text-sm text-teal-100/85">
-          Demo de roles (sin login institucional). Elige el perfil para ver el mapa
-          y las acciones que le corresponden.
-        </p>
+    <div className="flex min-h-dvh flex-col items-center justify-center bg-[#F9FAFB] px-4 py-12 text-[#111827]">
+      <div className="w-full max-w-4xl">
+        <div className="text-center">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#2563EB]">
+            Territorio Previene
+          </p>
+          <h1 className="mt-2 text-3xl font-bold tracking-tight text-[#111827]">
+            Selecciona tu perfil de acceso
+          </h1>
+          <p className="mt-2 text-sm text-[#6B7280]">
+            Plataforma PWA de gestión preventiva del riesgo por rol · Sin login institucional para demo
+          </p>
+        </div>
 
-        <div className="mt-8 flex flex-col gap-3">
+        <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-3">
           {ROLE_ORDER.map((id) => {
             const r = ROLES[id];
+            const meta = ROLE_META[id];
             return (
-              <button
+              <div
                 key={id}
-                type="button"
-                onClick={() => onSelect(id)}
-                className="rounded-xl border border-teal-700/60 bg-teal-950/40 px-4 py-4 text-left transition hover:border-teal-400 hover:bg-teal-900/50"
+                className="flex flex-col justify-between rounded-xl border border-[#E5E7EB] bg-white p-6 shadow-xs transition hover:border-[#111827]"
               >
-                <div className="text-sm font-semibold text-white">{r.label}</div>
-                <div className="mt-0.5 text-xs text-teal-200/90">{r.who}</div>
-                <div className="mt-2 text-sm text-stone-200">{r.mission}</div>
-              </button>
+                <div>
+                  <span className="inline-block rounded-md bg-[#F3F4F6] px-2.5 py-1 text-[11px] font-semibold text-[#374151]">
+                    {meta.tag}
+                  </span>
+                  <h2 className="mt-3 text-lg font-bold text-[#111827]">{r.label}</h2>
+                  <p className="mt-1 text-xs text-[#6B7280]">{r.who}</p>
+                  <p className="mt-3 text-sm leading-relaxed text-[#4B5563]">{r.mission}</p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => onSelect(id)}
+                  className="mt-6 w-full rounded-lg bg-[#111827] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#1F2937]"
+                >
+                  {meta.cta}
+                </button>
+              </div>
             );
           })}
         </div>
+
+        <p className="mt-8 text-center text-xs text-[#6B7280]">
+          Datos personales protegidos bajo Ley 1581 · Inferencia IA local / Fabric vía QVAC
+        </p>
       </div>
     </div>
   );

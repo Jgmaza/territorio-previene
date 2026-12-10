@@ -3,9 +3,11 @@
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useState } from "react";
 import type { FeatureCollection } from "geojson";
-import { ModeSwitcher } from "./ModeSwitcher";
 import { RiskPanel } from "./RiskPanel";
 import { RoleGate } from "./RoleGate";
+import { QvacDrawer } from "./QvacDrawer";
+import { L1AlertasView, L1PrevencionView } from "./L1Views";
+import { L2AlertasView, L2ColaView, L2ReportesView } from "./L2Views";
 import { getTerritorioDataSource } from "@/lib/dataSource";
 import {
   clearStoredRole,
@@ -21,15 +23,34 @@ const MapView = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="flex h-full items-center justify-center bg-stone-100 text-stone-600">
+      <div className="flex h-full items-center justify-center bg-[#F3F4F6] text-xs text-[#6B7280]">
         Cargando mapa…
       </div>
     ),
   },
 );
 
+type NavTab = "mapa" | "prevencion" | "alertas" | "cola" | "reportes";
+
+const ROLE_TABS: Record<AppRole, { id: NavTab; label: string; alert?: boolean }[]> = {
+  monitoreo: [
+    { id: "mapa", label: "Mapa" },
+    { id: "prevencion", label: "Prevención" },
+    { id: "alertas", label: "Alertas" },
+  ],
+  campo: [
+    { id: "cola", label: "Cola de visitas" },
+    { id: "mapa", label: "Mapa de campo" },
+    { id: "reportes", label: "Reportes" },
+    { id: "alertas", label: "Alertas", alert: true },
+  ],
+  ciudadania: [{ id: "mapa", label: "Mi zona y canales" }],
+};
+
 export function AppShell() {
   const [role, setRole] = useState<AppRole | null>(null);
+  const [tab, setTab] = useState<NavTab>("mapa");
+  const [qvacOpen, setQvacOpen] = useState(false);
   const [hydrated, setHydrated] = useState(false);
   const [geojson, setGeojson] = useState<FeatureCollection | null>(null);
   const [inmuebles, setInmuebles] = useState<RiesgoInmueble[]>([]);
@@ -39,7 +60,9 @@ export function AppShell() {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    setRole(loadStoredRole());
+    const stored = loadStoredRole();
+    setRole(stored);
+    if (stored === "campo") setTab("cola");
     setHydrated(true);
   }, []);
 
@@ -76,23 +99,20 @@ export function AppShell() {
     storeRole(next);
     setRole(next);
     setSelection(null);
-  }
-
-  function changeRole(next: AppRole) {
-    storeRole(next);
-    setRole(next);
-    setSelection(null);
+    setQvacOpen(false);
+    setTab(next === "campo" ? "cola" : "mapa");
   }
 
   function exitRole() {
     clearStoredRole();
     setRole(null);
     setSelection(null);
+    setQvacOpen(false);
   }
 
   if (!hydrated) {
     return (
-      <div className="flex h-dvh items-center justify-center bg-[#0f3d3a] text-teal-100">
+      <div className="flex h-dvh items-center justify-center bg-[#F9FAFB] text-sm text-[#6B7280]">
         Cargando…
       </div>
     );
@@ -103,54 +123,114 @@ export function AppShell() {
   }
 
   const def = ROLES[role];
+  const tabs = ROLE_TABS[role];
 
   return (
-    <div className="flex h-dvh flex-col bg-stone-100 text-stone-900">
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-200 bg-[#0f3d3a] px-4 py-3 text-white">
-        <div>
-          <p className="font-serif text-lg tracking-tight">Territorio Previene</p>
-          <p className="text-xs text-teal-100/90">{def.who}</p>
-        </div>
-        <div className="min-w-[280px] max-w-md flex-1">
-          <ModeSwitcher role={role} onChange={changeRole} />
-        </div>
-        <div className="flex items-center gap-3">
-          <div className="text-right text-xs text-teal-50">
-            {ready ? (
-              role === "ciudadania" ? (
-                <>
-                  <div>{planes.length} zonas</div>
-                  <div>Vista agregada</div>
-                </>
-              ) : (
-                <>
-                  <div>{inmuebles.length} inmuebles</div>
-                  <div>
-                    {criticos} críticos · {planes.length} zonas
-                  </div>
-                </>
-              )
-            ) : (
-              "Cargando…"
-            )}
+    <div className="flex h-dvh flex-col bg-white text-[#111827]">
+      <header className="flex min-h-[68px] flex-wrap items-center justify-between gap-3 border-b border-[#E5E7EB] bg-white px-5 py-2.5">
+        <div className="flex items-center gap-5">
+          <div>
+            <p className="text-sm font-bold tracking-tight text-[#111827]">Territorio Previene</p>
+            <p className="text-[11px] text-[#6B7280]">{def.who}</p>
           </div>
+
+          <div className="hidden h-6 w-px bg-[#E5E7EB] sm:block" />
+
+          <nav className="flex items-center gap-4" aria-label="Navegación principal">
+            {tabs.map((t) => {
+              const active = tab === t.id;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setTab(t.id)}
+                  className={`text-[13px] transition ${
+                    active
+                      ? t.alert
+                        ? "font-bold text-[#DC2626]"
+                        : "font-semibold text-[#111827]"
+                      : t.alert
+                        ? "font-semibold text-[#DC2626]/80 hover:text-[#DC2626]"
+                        : "font-normal text-[#6B7280] hover:text-[#111827]"
+                  }`}
+                >
+                  {t.label}
+                </button>
+              );
+            })}
+          </nav>
+        </div>
+
+        <div className="flex items-center gap-3">
+          <div className="hidden text-right text-xs text-[#6B7280] md:block">
+            {ready
+              ? role === "ciudadania"
+                ? `${planes.length} zonas · Consulta anónima (Ley 1581)`
+                : `${inmuebles.length} predios · ${criticos} críticos · ${planes.length} zonas`
+              : "Cargando…"}
+          </div>
+
           <button
             type="button"
             onClick={exitRole}
-            className="rounded-md border border-teal-600/50 px-2 py-1 text-[11px] text-teal-100 hover:bg-teal-900/40"
+            className="rounded-md border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-xs font-medium text-[#374151] hover:bg-[#F9FAFB]"
           >
             Cambiar rol
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setQvacOpen((v) => !v)}
+            className={`rounded-md border px-3 py-1.5 text-xs font-semibold transition ${
+              qvacOpen
+                ? "border-[#111827] bg-[#111827] text-white"
+                : "border-[#E5E7EB] bg-[#F9FAFB] text-[#111827] hover:bg-[#F3F4F6]"
+            }`}
+          >
+            + {role === "campo" ? "QVAC Campo" : "QVAC IA"}
           </button>
         </div>
       </header>
 
       {error && (
-        <div className="bg-red-50 px-4 py-2 text-sm text-red-800">{error}</div>
+        <div className="border-b border-red-200 bg-red-50 px-5 py-2 text-xs text-red-800">
+          {error}
+        </div>
       )}
 
-      <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[1fr_360px]">
-        <div className="relative min-h-[50vh] lg:min-h-0">
-          {geojson ? (
+      <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[1fr_420px]">
+        <div className="relative min-h-[50vh] overflow-hidden lg:min-h-0">
+          {role === "monitoreo" && tab === "prevencion" ? (
+            <L1PrevencionView
+              planes={planes}
+              selectedZonaId={selection?.id_zona}
+              onSelect={setSelection}
+            />
+          ) : role === "monitoreo" && tab === "alertas" ? (
+            <L1AlertasView planes={planes} onSelect={setSelection} />
+          ) : role === "campo" && tab === "cola" ? (
+            <L2ColaView
+              inmuebles={inmuebles}
+              planByZona={planByZona}
+              selectedInmId={selection?.id_inmueble}
+              onSelect={setSelection}
+              onOpenAlertas={() => setTab("alertas")}
+            />
+          ) : role === "campo" && tab === "reportes" ? (
+            <L2ReportesView
+              inmuebles={inmuebles}
+              planByZona={planByZona}
+              onSelect={setSelection}
+            />
+          ) : role === "campo" && tab === "alertas" ? (
+            <L2AlertasView
+              planes={planes}
+              onGoToMap={(p) => {
+                setSelection({ kind: "zona", id_zona: p.id_zona, plan: p });
+                setTab("mapa");
+              }}
+            />
+          ) : geojson ? (
             <MapView
               role={role}
               geojson={geojson}
@@ -159,19 +239,28 @@ export function AppShell() {
               onSelect={setSelection}
             />
           ) : (
-            <div className="flex h-full items-center justify-center text-stone-500">
+            <div className="flex h-full items-center justify-center text-xs text-[#6B7280]">
               Preparando capas…
             </div>
           )}
         </div>
-        <div className="min-h-[40vh] lg:min-h-0">
-          <RiskPanel
-            role={role}
-            selection={selection}
-            inmuebles={inmuebles}
-            planByZona={planByZona}
-            onSelect={setSelection}
-          />
+
+        <div className="min-h-[40vh] overflow-hidden lg:min-h-0">
+          {qvacOpen ? (
+            <QvacDrawer
+              role={role}
+              selection={selection}
+              onClose={() => setQvacOpen(false)}
+            />
+          ) : (
+            <RiskPanel
+              role={role}
+              selection={selection}
+              inmuebles={inmuebles}
+              planByZona={planByZona}
+              onSelect={setSelection}
+            />
+          )}
         </div>
       </div>
     </div>
