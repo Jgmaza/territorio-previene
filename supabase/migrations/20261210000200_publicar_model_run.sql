@@ -1,4 +1,4 @@
--- Territorio Previene — publicar un model_run del score (issue #50)
+-- Ceiba — publicar un model_run del score (issue #50)
 -- Cambia el run "actual" (mapa / QVAC) en una sola transacción: nunca queda un instante sin
 -- run current ni con dos. Solo service_role (risk-engine, score.py --bd) puede llamarla.
 

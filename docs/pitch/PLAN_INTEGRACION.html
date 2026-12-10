@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <title>Ceiba — Plan de integración</title>
+  <link rel="stylesheet" href="plan-app.css" />
+</head>
+<body>
+
+  <header class="cover">
+    <p class="eyebrow">Entregable · Tether Caribe Hack 2026</p>
+    <h1>Plan de integración</h1>
+    <p class="lede display" style="font-size:1.05rem;font-weight:600;color:var(--ink)">
+      Ceiba — interoperabilidad de prevención de riesgos
+    </p>
+    <p class="lede">
+      Documento técnico de <strong>cómo conectar entidades</strong>, recalcular una fórmula explicable
+      y publicar el mismo plan de acción a gestión, campo y familias.
+      La PWA / worker son el vehículo. Marco: <strong>Ley 1523 arts. 45–46</strong> ·
+      Privacidad: <strong>Ley 1581 de 2012</strong>.
+    </p>
+    <div class="meta">
+      <span>Versión 0.4 · sin material de pitch</span>
+      <span>Owner @Jgmaza</span>
+      <span>Companion: PLAN_INTEGRAL.md · prototipo apps/web</span>
+      <span>Pitch / diapos: ruta /pitch en la PWA</span>
+    </div>
+  </header>
+
+  <h2>1. Motivación de negocio (contexto, no guion)</h2>
+
+  <div class="callout">
+    <p class="label">Referencia operativa</p>
+    <p>
+      Eventos como el deslizamiento de <strong>La Manga (14 sep 2022)</strong> muestran el patrón:
+      amenaza conocida (estudios de ladera), reubicaciones previas incompletas, y respuesta
+      fragmentada entre entidades. El plan de integración existe para que esa información
+      <strong>no quede en silos</strong> y alimente un único plan por zona.
+      Detalle narrativo y cifras de pitch viven en <code>/pitch</code> y
+      <code>docs/GUION_DEMO.md</code> — no en este entregable.
+    </p>
+  </div>
+
+  <h2>2. Visión del plan</h2>
+
+  <p>
+    Conectar, por etapas, IDEAM, POT / Planeación, catastro, SISBÉN, UNGRD y organismos de socorro
+    en un <strong>solo plan por zona</strong>: medida (mitigar / reubicar / vigilar / comunicar) y orden.
+    Fórmula explicable (amenaza × vulnerabilidad × exposición, Ley 1523), recalculable con cada
+    dato nuevo. Tres consumidores: gestión, campo, familia. QVAC traduce; no decide el ranking.
+  </p>
+
+  <div class="flow">
+    <strong>El plan responde:</strong>
+    dónde está el crítico · qué medida · en qué orden · referencia de costo de no actuar ·
+    cómo ejecuta campo · cómo se orienta la familia.
+  </div>
+
+  <h2>3. Conexión con sistemas institucionales</h2>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Sistema</th>
+        <th>Dato / uso</th>
+        <th>Formato</th>
+        <th>Fase</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Planeación / POT</td>
+        <td>Amenaza, usos del suelo</td>
+        <td>GeoJSON / ArcGIS REST</td>
+        <td>Post-hack (90 d)</td>
+      </tr>
+      <tr>
+        <td>Catastro / IGAC</td>
+        <td>Predios, construcciones → exposición</td>
+        <td>GeoJSON / LADM-COL</td>
+        <td>Post-hack (90 d)</td>
+      </tr>
+      <tr>
+        <td>Gestión del Riesgo Distrital</td>
+        <td>Eventos, visitas, umbrales</td>
+        <td>API REST + CSV</td>
+        <td>Mesa piloto</td>
+      </tr>
+      <tr>
+        <td>IDEAM</td>
+        <td>Lluvia observada → umbrales</td>
+        <td>DHIME / datos.gov.co</td>
+        <td>L1 (P0)</td>
+      </tr>
+      <tr>
+        <td>UNGRD / SIRE</td>
+        <td>Históricos, validación</td>
+        <td>API / abiertos</td>
+        <td>L1 / escala</td>
+      </tr>
+      <tr>
+        <td>SISBÉN (DNP)</td>
+        <td>Vulnerabilidad (agregado)</td>
+        <td>Cruce institucional seguro</td>
+        <td>6–12 meses</td>
+      </tr>
+      <tr>
+        <td>Bomberos / Defensa Civil</td>
+        <td>Atención en campo, canales</td>
+        <td>Procedimientos + alertas</td>
+        <td>Escala</td>
+      </tr>
+      <tr>
+        <td>Canales ciudadanos</td>
+        <td>SMS / WhatsApp / push</td>
+        <td>APIs + habeas data</td>
+        <td>Con consentimiento</td>
+      </tr>
+      <tr>
+        <td>QVAC Fabric (Tether)</td>
+        <td>Inferencia local por actor</td>
+        <td>OpenAI-compatible local</td>
+        <td>L1</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Principios</h3>
+  <ol>
+    <li><strong>Sample-first:</strong> el MVP no depende de un servicio municipal arriba.</li>
+    <li><strong>Misma semántica:</strong> <code>id_zona</code>, amenazas y medidas ↔ POT/UNGRD.</li>
+    <li><strong>API hacia afuera:</strong> plan y scores (GeoJSON/REST).</li>
+    <li><strong>API hacia adentro:</strong> ETL → limpieza → rescore → plan.</li>
+    <li><strong>Privacidad por diseño:</strong> sin hogares/teléfonos en capa pública.</li>
+  </ol>
+
+  <h2>4. Loop técnico</h2>
+
+  <pre>Ingesta (sample → capas oficiales)
+  → Limpieza / calidad
+  → Score explicable (ponderado-v1)
+  → Reglas → medida + orden por zona
+  → Meta de reducción (“si se aplica”)
+  → Publicación PWA + QVAC × 3 actores
+  → Visitas / seguimiento → nuevo score</pre>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Medida</th>
+        <th>Cuándo</th>
+        <th>Efecto al recalcular</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Mitigar</td>
+        <td>Alto/crítico con obra viable</td>
+        <td>Baja amenaza o vulnerabilidad física</td>
+      </tr>
+      <tr>
+        <td>Reubicar</td>
+        <td>Crítico + amenaza muy alta / no mitigable</td>
+        <td>Exposición → 0 en ese sitio</td>
+      </tr>
+      <tr>
+        <td>Vigilar</td>
+        <td>Medio/alto, ocupación informal</td>
+        <td>Prioriza control y visitas</td>
+      </tr>
+      <tr>
+        <td>Comunicar</td>
+        <td>Medio/bajo o masivo</td>
+        <td>Preparación + canales</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>5. Roles y Ley 1581</h2>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Rol</th>
+        <th>Ve</th>
+        <th>Límites</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Monitoreo</td>
+        <td>Mapa, plan, costos de referencia, QVAC prevenir</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td>Campo</td>
+        <td>Cola, ficha visita, QVAC actuar</td>
+        <td>Sin costos COP de alcaldía</td>
+      </tr>
+      <tr>
+        <td>Familias / consulta</td>
+        <td>Consulta ciudadana, canales</td>
+        <td>Sin listados; sin login institucional</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <ul>
+    <li>Minimización: mapa público agregado.</li>
+    <li>QVAC: contexto resumido, no dumps de PII.</li>
+    <li>Notificaciones a hogar: solo con consentimiento.</li>
+    <li>Hackathon: sin teléfonos ni documentos reales.</li>
+  </ul>
+
+  <h2>6. Secuencia post-hack</h2>
+
+  <ol>
+    <li><strong>Hoy:</strong> sample + IDEAM + UNGRD.</li>
+    <li><strong>90 días — piloto Suroccidente:</strong> POT amenaza + catastro + mesa Gestión del Riesgo.</li>
+    <li><strong>6–12 meses:</strong> SISBÉN agregado + API del plan (SNIGRD) + QVAC on-device.</li>
+  </ol>
+
+  <div class="callout">
+    <p class="label">Criterios de éxito</p>
+    <ul style="margin:0.35rem 0 0;padding-left:1.1rem">
+      <li>Exportar plan por zona en &lt; 5 minutos.</li>
+      <li>Mismo orden de intervención en tablero y campo.</li>
+      <li>Familia entiende nivel + qué hacer sin jerga.</li>
+      <li>Puente documentado a catastro, SISBÉN, POT y emergencias.</li>
+      <li>QVAC local verificable.</li>
+    </ul>
+  </div>
+
+  <h2>7. Pendientes técnicos</h2>
+
+  <ul>
+    <li>Tabla de equivalencias sample ↔ vocabularios oficiales BQ.</li>
+    <li>OpenAPI mínimo <code>/plan</code>, <code>/riesgo</code>, <code>/zonas</code>.</li>
+    <li>Revisión legal 1523 / 1581 con el equipo.</li>
+  </ul>
+
+  <p class="footer-note">
+    Ceiba · Plan de integración v0.4 · Estilo PWA (Manrope + Inter).
+    Regenerar: <code>node docs/pitch/render-pdf.mjs</code>
+  </p>
+
+</body>
+</html>

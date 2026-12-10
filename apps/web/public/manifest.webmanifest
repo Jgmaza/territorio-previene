@@ -1,11 +1,11 @@
 {
-  "name": "Territorio Previene",
-  "short_name": "Previene",
-  "description": "Plan de prevención del riesgo para Barranquilla, con IA local QVAC",
+  "name": "Ceiba",
+  "short_name": "Ceiba",
+  "description": "Raíz firme para prevenir antes de reconstruir. Plan de prevención del riesgo para Barranquilla con IA local QVAC.",
   "start_url": "/app",
   "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#ffffff",
+  "theme_color": "#1d4ed8",
   "lang": "es",
   "icons": [
     {

@@ -1,13 +1,13 @@
 ---
 name: territorio-mvp-flow
 description: >-
-  Canonical MVP architecture for Territorio Previene (Tether Caribe Hack).
+  Canonical MVP architecture for Ceiba (Tether Caribe Hack).
   Use when updating flow docs, GitHub issues, PWA roles, QVAC wiring, worker/cron,
   live entity APIs, or when the user mentions flujo MVP, diagrama de cuaderno,
   admin/funcionario/familias, or the hand-drawn MVP photo.
 ---
 
-# Territorio Previene — flujo MVP canónico
+# Ceiba — flujo MVP canónico
 
 ## Fuentes visuales
 

@@ -35,6 +35,15 @@
   --color-primary-active: #262626;
   --color-primary-neutral: #e5e5e5;
   --color-primary-pale: #f0f0f0;
+
+  /* Marca Ceiba y acentos por superficie (no chocan con rojo/amarillo/verde de riesgo) */
+  --color-brand: #1d4ed8;
+  --color-surface-ciudadania: #1d4ed8;
+  --color-surface-ciudadania-bg: #eff6ff;
+  --color-surface-monitoreo: #5235a8;
+  --color-surface-monitoreo-bg: #f3f0ff;
+  --color-surface-campo: #0e7490;
+  --color-surface-campo-bg: #ecfeff;
 }
 
 @theme inline {
@@ -601,6 +610,74 @@
     transition:
       stroke-dashoffset 1200ms cubic-bezier(0.4, 0, 0.2, 1),
       opacity 200ms ease;
+  }
+}
+
+/* Mapa para elegir barrio (consulta ciudadana): pin propio en negro; el cursor indica que se puede tocar. */
+.mapa-barrio.leaflet-grab {
+  cursor: crosshair;
+}
+.mapa-barrio.leaflet-dragging .leaflet-grab {
+  cursor: grabbing;
+}
+.pin-barrio span {
+  position: relative;
+  display: block;
+  width: 24px;
+  height: 24px;
+  border: 3px solid #fff;
+  border-radius: 50% 50% 50% 0;
+  background: var(--color-ink);
+  box-shadow: 0 3px 10px rgba(10, 10, 10, 0.35);
+  rotate: -45deg;
+}
+.pin-barrio span::after {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  background: #fff;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pin-barrio span {
+    animation: pin-cae 320ms cubic-bezier(0.2, 0.7, 0.2, 1.2) both;
+  }
+}
+@keyframes pin-cae {
+  from {
+    opacity: 0;
+    translate: 0 -14px;
+  }
+}
+
+/* Select del tema: la lista abierta muestra --sel-filas opciones (40 px cada una) y el resto con scroll. */
+.sel-contenido {
+  max-height: min(
+    calc(var(--sel-filas, 4) * 2.5rem + 0.5rem + 2px),
+    var(--radix-select-content-available-height, 100vh)
+  );
+}
+/* Radix oculta el scrollbar del viewport; aquí se muestra fino y con contraste 3:1 para que se note que hay más. */
+.sel-lista[data-radix-select-viewport] {
+  --scrollbar-thumb: var(--color-mute);
+  --scrollbar-track: var(--color-canvas-warm);
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  overscroll-behavior: contain;
+}
+@supports not (scrollbar-color: auto) {
+  .sel-lista[data-radix-select-viewport] {
+    scrollbar-width: auto;
+  }
+  .sel-lista[data-radix-select-viewport]::-webkit-scrollbar {
+    display: block;
+    width: 6px;
+  }
+  .sel-lista[data-radix-select-viewport]::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+  }
+  .sel-lista[data-radix-select-viewport]::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
   }
 }
 

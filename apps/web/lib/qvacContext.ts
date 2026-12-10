@@ -60,6 +60,40 @@ export interface Visita {
   notas: string;
 }
 
+export interface TurnoChat {
+  role: "user" | "assistant";
+  content: string;
+}
+
+const PATRON_CEDULA_TEXTO = /(?:c[eé]dula|c\.?\s*c\.?|documento|identificaci[oó]n)\s*(?:n[uú]mero|nro\.?|no\.?|#|:|-)?\s*\d[\d.\s-]{4,13}\d/gi;
+
+/** Limpia una pregunta libre del usuario y redacta menciones explícitas de cédula (Ley 1581). */
+export function limpiarPregunta(raw: unknown, maxLen = 400): string | null {
+  if (typeof raw !== "string") return null;
+  const sinControl = raw
+    .replace(/[\u0000-\u001f\u007f]+/g, " ")
+    .replace(PATRON_CEDULA_TEXTO, "[documento protegido]")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, maxLen);
+  return sinControl ? sinControl : null;
+}
+
+/** Acota el historial de conversación (máx. 6 turnos previos) sin permitir roles de sistema ni PII explícita. */
+export function limpiarHistorial(raw: unknown, maxTurnos = 6): TurnoChat[] {
+  if (!Array.isArray(raw)) return [];
+  const limpio: TurnoChat[] = [];
+  for (const item of raw) {
+    if (!item || typeof item !== "object") continue;
+    const t = item as Record<string, unknown>;
+    if (t.role !== "user" && t.role !== "assistant") continue;
+    const texto = limpiarPregunta(t.content, 700);
+    if (!texto) continue;
+    limpio.push({ role: t.role, content: texto });
+  }
+  return limpio.slice(-maxTurnos);
+}
+
 /** La visita la escribe una persona: se acota y se limpia antes de ir al modelo. */
 export function limpiarVisita(raw: unknown): Visita | null {
   if (!raw || typeof raw !== "object") return null;
@@ -187,6 +221,17 @@ export type Resultado =
   | { ok: true; context: Record<string, unknown>; fuentes: Record<string, unknown> }
   | { ok: false; status: 400 | 404; error: string };
 
+/**
+ * La medida de la zona es la más intensa que necesita alguna vivienda crítica, no la de cada familia. Se lo
+ * decimos al modelo junto a la medida, para que no le diga a toda la zona "el plan indica reubicarse".
+ */
+export function alcanceMedidaFamilias(medida: string): string {
+  const base = "Es lo que la autoridad prevé para la zona según las viviendas de mayor riesgo; no es una instrucción para cada familia.";
+  return medida === "reubicar"
+    ? `${base} La reubicación se evalúa vivienda por vivienda, solo para unas pocas de mayor riesgo, y la comunica la autoridad.`
+    : base;
+}
+
 export function construirContexto(actor: QvacActor, d: Datos, req: Peticion): Resultado {
   const inm = req.id_inmueble ? d.inmuebles.find((i) => i.id_inmueble === req.id_inmueble) : undefined;
   if (req.id_inmueble && (!ID_INMUEBLE.test(req.id_inmueble) || !inm)) {
@@ -256,7 +301,7 @@ export function construirContexto(actor: QvacActor, d: Datos, req: Peticion): Re
     ok: true, fuentes,
     context: {
       actor, zona: { id_zona: plan.id_zona, tipo_amenaza: plan.tipo_amenaza, barrios, riesgo_zona: riesgoZona(plan),
-                     medida_plan: plan.medida },
+                     medida_plan: plan.medida, medida_plan_alcance: alcanceMedidaFamilias(plan.medida) },
       senales: { lluvia: senalLluvia(d, plan.id_zona), incidentes: incidentesZona(d, plan.id_zona) },
       canales_verificados: canales,
       canales_nota: canales.length

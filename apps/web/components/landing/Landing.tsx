@@ -3,6 +3,7 @@ import { copMilMillones } from "@/lib/landingStats";
 import { LANDING_ROLE_CARDS } from "@/lib/landingData";
 import { Icon } from "../Icon";
 import { Button } from "@/components/ui/button";
+import { Logo } from "@/components/Logo";
 import { MapaZonas } from "./MapaZonas";
 import { HeroMapa3D } from "./HeroMapa3D";
 import { COLOR_CAUCE, COLOR_NIVEL } from "@/lib/mapa3d/datos";
@@ -30,14 +31,22 @@ function Titulo({ id, children, claro = false }: { id: string; children: React.R
 }
 
 function Nombre() {
-  return <span className="font-display text-lg tracking-tight text-ink">Territorio Previene</span>;
+  return (
+    <span className="flex items-center gap-2.5">
+      <Logo className="size-8 shrink-0 mix-blend-multiply" />
+      <span className="font-sans text-[17px] font-semibold leading-none tracking-[-0.025em] text-ink">Ceiba</span>
+      <span className="rounded-md border border-[#1d4ed8]/20 bg-[#eff6ff] px-1.5 py-0.5 font-mono text-[10px] font-medium leading-none tracking-[0.06em] text-[#1d4ed8]">
+        CIUDADANÍA
+      </span>
+    </span>
+  );
 }
 
 function Encabezado() {
   return (
-    <header className="lp-header sticky top-0 z-30">
+    <header className="lp-header sticky top-0 z-30 border-t-[3px] border-t-[#1d4ed8]">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-5 lg:h-16 lg:px-8">
-        <a href="#inicio" aria-label="Territorio Previene, ir al inicio">
+        <a href="#inicio" aria-label="Ceiba, ir al inicio">
           <Nombre />
         </a>
         <nav aria-label="Secciones" className="hidden items-center gap-7 text-sm text-body md:flex">
@@ -279,40 +288,93 @@ function ComoFunciona({ datos }: { datos: DatosLanding }) {
 }
 
 const PERFILES = [
-  { id: "ciudadania" as const, href: "#consulta", cta: "Consultar mi barrio" },
-  { id: "campo" as const, href: "/app", cta: "Acceso institucional" },
-  { id: "monitoreo" as const, href: "/app", cta: "Acceso institucional" },
+  {
+    id: "ciudadania" as const,
+    href: "#consulta",
+    cta: "Consultar mi barrio",
+    icono: "family_home",
+    acceso: "Sin registro",
+    texto: "El riesgo de tu barrio y qué hacer hoy.",
+  },
+  {
+    id: "campo" as const,
+    href: "/app",
+    cta: "Acceso institucional",
+    icono: "engineering",
+    acceso: "Con cuenta",
+    texto: "Visitas por prioridad y checklist sin señal.",
+  },
+  {
+    id: "monitoreo" as const,
+    href: "/app",
+    cta: "Acceso institucional",
+    icono: "monitoring",
+    acceso: "Con cuenta",
+    texto: "Plan, costos y alertas por zona.",
+  },
 ];
 
 function ParaQuien() {
   return (
     <Seccion id="para-quien" titulo="Una sola herramienta. Cada quien ve lo que le toca." tituloId="quien-titulo">
-      <div className="grid gap-x-10 gap-y-10 sm:grid-cols-3">
-        {PERFILES.map((p) => {
-          const card = LANDING_ROLE_CARDS[p.id];
+      <ul className="grid gap-3 sm:grid-cols-3">
+        {PERFILES.map((p, i) => {
+          // La tarjeta de familias va en negro: es la entrada pública y la única sin cuenta.
+          const destacada = i === 0;
           return (
-            <div key={p.id} className="flex flex-col">
-              <h3 className="font-display text-xl text-ink">{card.titulo}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-body">{card.quienEs}.</p>
-              <ul className="mt-4 space-y-1.5 text-sm text-body">
-                {card.incluye.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-              <a href={p.href} className="mt-auto pt-5 text-sm font-semibold text-ink underline underline-offset-4">
-                {p.cta}
+            <li key={p.id} className="flex">
+              <a
+                href={p.href}
+                className={`group flex w-full flex-col border p-5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${
+                  destacada
+                    ? "border-ink-deep bg-ink-deep text-white hover:bg-ink/90"
+                    : "border-hairline bg-canvas text-ink hover:border-ink"
+                }`}
+              >
+                <span className="flex items-start justify-between gap-2">
+                  <span
+                    className={`flex size-10 items-center justify-center transition-colors ${
+                      destacada ? "bg-white text-ink" : "bg-primary-pale text-ink group-hover:bg-ink group-hover:text-white"
+                    }`}
+                  >
+                    <Icon name={p.icono} size={22} />
+                  </span>
+                  <span
+                    className={`border px-1.5 py-0.5 text-[11px] font-medium ${
+                      destacada ? "border-white/25 text-white/75" : "border-hairline text-mute"
+                    }`}
+                  >
+                    {p.acceso}
+                  </span>
+                </span>
+                <span className="mt-8 font-display text-xl leading-tight">{LANDING_ROLE_CARDS[p.id].titulo}</span>
+                <span className={`mt-2 text-sm leading-relaxed ${destacada ? "text-white/75" : "text-body"}`}>
+                  {p.texto}
+                </span>
+                {/* La flecha va pegada a la última palabra para que nunca quede sola en otra línea. */}
+                <span className="mt-auto pt-6 text-sm font-semibold">
+                  {p.cta.split(" ").slice(0, -1).join(" ")}{" "}
+                  <span className="whitespace-nowrap">
+                    {p.cta.split(" ").at(-1)}
+                    <Icon
+                      name="arrow_forward"
+                      size={18}
+                      className="ml-1 inline-block align-[-4px] transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"
+                    />
+                  </span>
+                </span>
               </a>
-            </div>
+            </li>
           );
         })}
-      </div>
+      </ul>
     </Seccion>
   );
 }
 
 const COMPROMISOS = [
   ["Consulta anónima", "No pedimos nombre, dirección ni registro."],
-  ["Tu cédula no viaja", "Se revisa en tu navegador: no se envía ni se guarda."],
+  ["Tu cédula protegida", "Se valida por hash criptográfico: nunca se muestra ni se guarda en claro."],
   ["IA sin nube ajena", "QVAC corre en servidores propios."],
   ["Cada rol ve lo suyo", "Familias sin predios ni vecinos; brigadas sin costos."],
   ["Fotos sin rostros", "La evidencia de cada visita no incluye rostros ni documentos."],
@@ -416,7 +478,7 @@ export function Landing({ datos }: { datos: DatosLanding }) {
         <Costos datos={datos} />
         <ComoFunciona datos={datos} />
         <ParaQuien />
-        <ConsultaYChat planes={datos.planes} barrios={datos.barrios} />
+        <ConsultaYChat planes={datos.planes} barrios={datos.barrios} centros={datos.centrosBarrio} />
         <Privacidad />
         <Preguntas />
       </main>

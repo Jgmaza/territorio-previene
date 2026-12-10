@@ -39,7 +39,7 @@ git fetch origin
 git checkout -B release/demo origin/dev
 # si hace falta: bump docs / tag notes
 gh pr create --base main --head release/demo \
-  --title "release: demo Territorio Previene (dev → main)" \
+  --title "release: demo Ceiba (dev → main)" \
   --body "$(cat <<'EOF'
 ## Summary
 - Congela el MVP L1 de \`dev\` en \`main\` para demo/deploy.

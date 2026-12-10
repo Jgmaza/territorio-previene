@@ -1,4 +1,4 @@
--- Territorio Previene — RLS L1 (issue #62)
+-- Ceiba — RLS L1 (issue #62)
 -- Deny-by-default: RLS en todas las tablas y sin políticas para anon / authenticated.
 -- Solo service_role (backend /api/* y worker, en servidor) lee/escribe; se salta RLS.
 -- Políticas por app_rol (monitoreo / campo / ciudadania) llegan en L2: ver db/README.md.

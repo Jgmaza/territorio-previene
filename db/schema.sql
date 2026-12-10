@@ -1,4 +1,4 @@
--- Territorio Previene — schema L1
+-- Ceiba — schema L1
 -- Postgres 15+. PostGIS opcional (geometría en jsonb por defecto).
 -- Docs: docs/SCHEMA_BD.md
 

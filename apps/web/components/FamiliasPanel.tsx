@@ -18,11 +18,18 @@ const NIVEL_STYLE = {
 } as const;
 
 /** Vista ciudadana L3: alerta simple, 3 acciones de preparación y canales oficiales verificados (Ley 1581). */
-export function FamiliasPanel({ plan }: { plan: PlanZona }) {
+export function FamiliasPanel({
+  plan,
+  maxCanales,
+}: {
+  plan: PlanZona;
+  /** Recorta la lista de canales (la landing muestra solo las dos líneas de emergencia). */
+  maxCanales?: number;
+}) {
   const nivel = nivelZonaFamilias(plan);
   const style = NIVEL_STYLE[nivel];
   const acciones = accionesPreparacion(plan.tipo_amenaza);
-  const canales = canalesParaAmenaza(plan.tipo_amenaza);
+  const canales = canalesParaAmenaza(plan.tipo_amenaza).slice(0, maxCanales);
 
   return (
     <div className="space-y-5 text-sm">

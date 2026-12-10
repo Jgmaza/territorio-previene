@@ -13,7 +13,7 @@ Escritorio (1440). En móvil las dos columnas de cada bloque se apilan en el mis
 
 ```
 ┌──────────────────────────────────────────────────────────────────────────┐
-│ Territorio Previene                                 [Acceso institucional]│
+│ Ceiba                                 [Acceso institucional]│
 ├──────────────────────────────────────────────────────────────────────────┤
 │ Saber a tiempo que tu casa está        ┌──────────────────────────────┐   │
 │ en riesgo cambia lo que pasa           │  ▶  video 16:9               │   │
@@ -45,7 +45,7 @@ Escritorio (1440). En móvil las dos columnas de cada bloque se apilan en el mis
 
 | Bloque | Quién | Sistema |
 |--------|-------|---------|
-| Consulta (cédula dueño inmueble) → chat | Familias / ciudadanía | Sin auth; **loading gigante** → chat QVAC `familias` (interpreta riesgo + canales/entidades o prevenciones de zona). **Sin sidebar ni chrome de sesión** (#101 @Drave18) |
+| Consulta (cédula dueño inmueble) → `/qvac` | Familias / ciudadanía | Sin auth (`POST /api/ciudadano/validar`); resumen en landing + CTA **«Preguntar a QVAC sobre mi zona»** que abre la página ciudadana dedicada `/qvac` con **loading contundente**, chat QVAC `familias` multi-turno y canales verificados. **Sin sidebar ni chrome de sesión** (#101 @Drave18) |
 | Acceso institucional → login | Monitoreo y Campo | Auth / usuarios; luego shell #88 |
 
 ## Cifras: fuente y fórmula

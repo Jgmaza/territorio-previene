@@ -115,3 +115,32 @@ export function barriosPorZona(
     }))
     .sort((a, b) => a.barrio.localeCompare(b.barrio, "es"));
 }
+
+export interface CentroBarrio {
+  barrio: string;
+  lat: number;
+  lon: number;
+}
+
+/**
+ * Un punto por barrio (promedio de sus predios, redondeado a 3 decimales ≈ 100 m) para el mapa de la consulta.
+ * Es un agregado: nunca sale la ubicación de un predio.
+ */
+export function centrosBarrios(
+  inmuebles: { barrio: string; latitud: number; longitud: number }[],
+): CentroBarrio[] {
+  const suma = new Map<string, { lat: number; lon: number; n: number }>();
+  for (const i of inmuebles) {
+    const b = i.barrio?.trim();
+    if (!b || !Number.isFinite(i.latitud) || !Number.isFinite(i.longitud) || (!i.latitud && !i.longitud)) continue;
+    const s = suma.get(b) ?? { lat: 0, lon: 0, n: 0 };
+    s.lat += i.latitud;
+    s.lon += i.longitud;
+    s.n += 1;
+    suma.set(b, s);
+  }
+  const r3 = (n: number) => Math.round(n * 1000) / 1000;
+  return [...suma.entries()]
+    .map(([barrio, s]) => ({ barrio, lat: r3(s.lat / s.n), lon: r3(s.lon / s.n) }))
+    .sort((a, b) => a.barrio.localeCompare(b.barrio, "es"));
+}

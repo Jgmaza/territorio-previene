@@ -27,14 +27,46 @@ const ICONO_DESTINO: Record<Destino, string> = {
   campo: "assignment_turned_in",
 };
 
-/** Marca: el logo (techo sobre curvas de nivel) y el nombre en Manrope. */
-export function Marca({ compacta = false }: { compacta?: boolean }) {
+const SUPERFICIE_ESTILO: Record<
+  Destino,
+  { label: string; color: string; bg: string; border: string }
+> = {
+  ciudadano: { label: "CIUDADANÍA", color: "#1d4ed8", bg: "#eff6ff", border: "rgba(29, 78, 216, 0.18)" },
+  monitoreo: { label: "MONITOREO", color: "#5235a8", bg: "#f3f0ff", border: "rgba(82, 53, 168, 0.18)" },
+  campo: { label: "CAMPO", color: "#0e7490", bg: "#ecfeff", border: "rgba(14, 116, 144, 0.2)" },
+};
+
+/** Marca Ceiba: isotipo + wordmark en Inter + pill opcional de superficie en Geist Mono. */
+export function Marca({
+  compacta = false,
+  superficie,
+}: {
+  compacta?: boolean;
+  superficie?: Destino;
+}) {
+  const pill = superficie ? SUPERFICIE_ESTILO[superficie] : null;
   return (
     <span className="flex min-w-0 items-center gap-2.5">
-      <Logo className="size-8 shrink-0" />
+      <Logo className="size-9 shrink-0 mix-blend-multiply" />
       <span className="min-w-0">
-        <span className="block truncate font-display text-[15px] leading-tight text-ink">Territorio Previene</span>
-        {!compacta && <span className="block truncate text-xs text-mute">Barranquilla, Atlántico</span>}
+        <span className="flex items-center gap-2">
+          <span className="truncate font-sans text-[17px] font-semibold leading-none tracking-[-0.025em] text-ink">
+            Ceiba
+          </span>
+          {pill && (
+            <span
+              className="shrink-0 rounded-md border px-1.5 py-0.5 font-mono text-[10px] font-medium leading-none tracking-[0.06em]"
+              style={{ color: pill.color, backgroundColor: pill.bg, borderColor: pill.border }}
+            >
+              {pill.label}
+            </span>
+          )}
+        </span>
+        {!compacta && (
+          <span className="mt-1 block truncate font-sans text-[11.5px] font-normal leading-none tracking-[-0.005em] text-mute">
+            Barranquilla, Atlántico
+          </span>
+        )}
       </span>
     </span>
   );
@@ -52,11 +84,12 @@ function ListaDestinos({
   onIr: (d: Destino) => void;
   onCerrarSesion: () => void;
 }) {
+  const acento = SUPERFICIE_ESTILO[actual].color;
   return (
-    <div className="flex h-full flex-col">
+    <div className="flex h-full flex-col border-t-[3px]" style={{ borderTopColor: acento }}>
       <div className="px-4 pb-5 pt-5">
-        <Link href="/" aria-label="Territorio Previene, página principal" className="block">
-          <Marca />
+        <Link href="/" aria-label="Ceiba, página principal" className="block">
+          <Marca superficie={actual} />
         </Link>
       </div>
 

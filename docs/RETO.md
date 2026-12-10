@@ -1,10 +1,11 @@
-# Reto combinado — Territorio Previene + QVAC
+# Reto combinado — Ceiba (Territorio Previene) + QVAC
 
 **Hackatón:** Tether Caribe Hack 2026 / Territorios Inteligentes  
-**Producto:** Territorio Previene  
+**Reto oficial:** Territorio Previene (Prevención del Riesgo)  
+**Producto / marca:** Ceiba  
 **Estado:** MVP L1 demoable en `dev` (corte 2026-12-10). Pendiente: release/URL + pitch + doc integración. Capa 2 tras go de demo.
 
-## Enunciado base (Territorio Previene)
+## Enunciado base (reto Territorio Previene)
 
 ¿Cómo usar datos de amenaza, inmuebles y hogares para que el equipo de prevención construya un **plan por zona** que defina qué inmuebles intervenir, con qué medida (**mitigar, reubicar, vigilar o comunicar**) y en qué orden, **antes** del desastre?
 

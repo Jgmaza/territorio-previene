@@ -482,7 +482,7 @@ function construirHtmlPdf(planes: PlanZona[], incluirSinCriticos: boolean): stri
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<title>Plan de zonas · Territorio Previene</title>
+<title>Plan de zonas · Ceiba</title>
 <style>
   @page {
     size: A4 portrait;
@@ -618,7 +618,7 @@ function construirHtmlPdf(planes: PlanZona[], incluirSinCriticos: boolean): stri
 <body>
   <div class="page">
     <header class="doc-head">
-      <h1>Plan de zonas · Territorio Previene</h1>
+      <h1>Plan de zonas · Ceiba</h1>
       <p class="meta">${escHtml(alcanceTexto)} · ${escHtml(fecha)}</p>
     </header>
 

@@ -5,7 +5,7 @@
 **Skill:** [`.cursor/skills/territorio-mvp-flow/SKILL.md`](../.cursor/skills/territorio-mvp-flow/SKILL.md)  
 **APIs:** [`DATOS_ONLINE_API.md`](DATOS_ONLINE_API.md)
 
-![Flujo MVP Territorio Previene](ux/flujo-mvp-territorio-previene.jpg)
+![Flujo MVP Ceiba](ux/flujo-mvp-territorio-previene.jpg)
 
 ## Corrección de lectura
 
