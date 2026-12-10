@@ -97,3 +97,4 @@ Transcripción + skill: [`../FLUJO_MVP.md`](../FLUJO_MVP.md) · [`.cursor/skills
 - Los polígonos y flags de visita (`nunca_visitado`, `nueva_sin_visita`) provienen de `data/clean/`.
 - Los canales de la vista de familias siguen `prompts/familia_canales.md`.
 - Roles PWA en código: Monitoreo / Campo / Familias (`apps/web/lib/roles.ts`); QVAC = Fabric interpreta score + worker (`docs/QVAC_TOPOLOGY.md`).
+- **Spec producto por rol (aceptación UI):** [`../FUNCIONALIDADES_POR_ROL.md`](../FUNCIONALIDADES_POR_ROL.md) (#52).
