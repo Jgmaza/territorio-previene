@@ -5,6 +5,7 @@ import type { PlanZona, RiesgoInmueble, SelectionContext } from "@/lib/types";
 import { formatCop, levelLabel } from "@/lib/format";
 import { ROLES, type AppRole } from "@/lib/roles";
 import { checklistPara, visitaParaQvac, type VisitaLocal } from "@/lib/visitas";
+import type { FiltroCampo } from "@/lib/campoFiltros";
 import { VisitaCampo } from "./VisitaCampo";
 import { ColaVisitas } from "./ColaVisitas";
 
@@ -13,12 +14,16 @@ export function RiskPanel({
   selection,
   inmuebles = [],
   planByZona = {},
+  campoFiltro = "sin_visita",
+  onCampoFiltroChange,
   onSelect,
 }: {
   role: AppRole;
   selection: SelectionContext | null;
   inmuebles?: RiesgoInmueble[];
   planByZona?: Record<string, PlanZona>;
+  campoFiltro?: FiltroCampo;
+  onCampoFiltroChange?: (f: FiltroCampo) => void;
   onSelect?: (s: SelectionContext) => void;
 }) {
   const def = ROLES[role];
@@ -158,7 +163,13 @@ export function RiskPanel({
       )}
 
       {role === "campo" && !inm && onSelect && (
-        <ColaVisitas inmuebles={inmuebles} planByZona={planByZona} onSelect={onSelect} />
+        <ColaVisitas
+          inmuebles={inmuebles}
+          planByZona={planByZona}
+          filtro={campoFiltro}
+          onFiltroChange={onCampoFiltroChange}
+          onSelect={onSelect}
+        />
       )}
 
       <button

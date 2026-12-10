@@ -14,6 +14,8 @@ import type { Layer, PathOptions } from "leaflet";
 import type { Feature, FeatureCollection, Geometry } from "geojson";
 import "leaflet/dist/leaflet.css";
 import { ROLES, type AppRole } from "@/lib/roles";
+import { filtrarInmueblesCampo, type FiltroCampo } from "@/lib/campoFiltros";
+import { estadoGuardado, type EstadoVisita } from "@/lib/visitas";
 import type { PlanZona, RiesgoInmueble, SelectionContext } from "@/lib/types";
 import { formatCop, levelColor, levelLabel } from "@/lib/format";
 
@@ -44,26 +46,32 @@ export function MapView({
   geojson,
   inmuebles,
   planByZona,
+  campoFiltro = "todos",
   onSelect,
 }: {
   role: AppRole;
   geojson: FeatureCollection;
   inmuebles: RiesgoInmueble[];
   planByZona: Record<string, PlanZona>;
+  campoFiltro?: FiltroCampo;
   onSelect: (ctx: SelectionContext) => void;
 }) {
   const def = ROLES[role];
 
   const points = useMemo(() => {
     if (!def.canSeeInmuebles) return [];
-    return inmuebles.filter(
+    const validos = inmuebles.filter(
       (i) =>
         Number.isFinite(i.latitud) &&
         Number.isFinite(i.longitud) &&
         i.latitud > 0 &&
         i.longitud < 0,
     );
-  }, [inmuebles, def.canSeeInmuebles]);
+    if (role !== "campo" || campoFiltro === "todos") return validos;
+    const estados: Record<string, EstadoVisita> = {};
+    for (const i of validos) estados[i.id_inmueble] = estadoGuardado(i.id_inmueble);
+    return filtrarInmueblesCampo(validos, campoFiltro, estados);
+  }, [inmuebles, def.canSeeInmuebles, role, campoFiltro]);
 
   function onEachZona(feature: Feature<Geometry, Record<string, unknown>>, layer: Layer) {
     const id = String(feature.properties?.id_zona || "");

@@ -7,6 +7,7 @@ import { ModeSwitcher } from "./ModeSwitcher";
 import { RiskPanel } from "./RiskPanel";
 import { RoleGate } from "./RoleGate";
 import { loadPlanZonas, loadRiesgoInmuebles, loadZonasGeoJSON } from "@/lib/loadData";
+import type { FiltroCampo } from "@/lib/campoFiltros";
 import {
   clearStoredRole,
   loadStoredRole,
@@ -35,6 +36,7 @@ export function AppShell() {
   const [inmuebles, setInmuebles] = useState<RiesgoInmueble[]>([]);
   const [planes, setPlanes] = useState<PlanZona[]>([]);
   const [selection, setSelection] = useState<SelectionContext | null>(null);
+  const [campoFiltro, setCampoFiltro] = useState<FiltroCampo>("sin_visita");
   const [error, setError] = useState("");
   const [ready, setReady] = useState(false);
 
@@ -160,6 +162,7 @@ export function AppShell() {
               geojson={geojson}
               inmuebles={inmuebles}
               planByZona={planByZona}
+              campoFiltro={role === "campo" ? campoFiltro : "todos"}
               onSelect={setSelection}
             />
           ) : (
@@ -174,6 +177,8 @@ export function AppShell() {
             selection={selection}
             inmuebles={inmuebles}
             planByZona={planByZona}
+            campoFiltro={campoFiltro}
+            onCampoFiltroChange={setCampoFiltro}
             onSelect={setSelection}
           />
         </div>
