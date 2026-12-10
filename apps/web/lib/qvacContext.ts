@@ -6,6 +6,7 @@
  * aplica aquí, y un cliente manipulado no puede pedir datos de hogares como "familias".
  */
 import type { QvacActor } from "./roles";
+import { vistaPlan, type PlanesPorInmueble } from "./planInmueble.ts";
 
 export type Row = Record<string, string>;
 
@@ -22,6 +23,8 @@ export interface Datos {
   canales: Record<string, any> | null; // eslint-disable-line @typescript-eslint/no-explicit-any
   /** incidente_potencial vigentes (solo desde la BD; con archivos queda vacío) */
   incidentes?: Incidente[];
+  /** planes_inmueble.json del worker (o tabla plan_inmueble) */
+  planesInmueble?: PlanesPorInmueble | null;
   /** de dónde salieron los datos */
   origen?: "bd" | "archivos";
 }
@@ -200,6 +203,8 @@ export function construirContexto(actor: QvacActor, d: Datos, req: Peticion): Re
       context: {
         actor, modelo: d.meta?.model_version, zona: resumenPlan(plan, false),
         inmueble: inm ? ficha(inm) : null, visita: limpiarVisita(req.visita),
+        // Plan base del worker, sin costos y sin su narrativa (no se le pasa al LLM lo que ya escribió otro LLM).
+        plan_mejoramiento: inm && d.planesInmueble?.[inm.id_inmueble] ? vistaPlan(d.planesInmueble[inm.id_inmueble], false, false) : null,
         senales: { lluvia: senalLluvia(d, plan.id_zona), incidentes: incidentesZona(d, plan.id_zona) },
       },
     };

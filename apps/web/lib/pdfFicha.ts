@@ -105,12 +105,12 @@ export function armarFicha(
   const lluvia = filaLluvia(d, idZona);
   const pie = [`Generado el ${fecha} (hora de Colombia).`, ...pieComun(d)];
 
-  if (tipo === "inmueble") return { ok: true, ficha: fichaInmueble(inm!, plan, d, req.visita, lluvia, pie) };
+  if (tipo === "inmueble") return { ok: true, ficha: fichaInmueble(inm!, plan, d, req.visita, lluvia, pie, actor) };
   if (tipo === "zona") return { ok: true, ficha: fichaZona(plan, actor, d, lluvia, pie) };
   return { ok: true, ficha: fichaFamilia(plan, d, lluvia, pie) };
 }
 
-function fichaInmueble(i: Row, plan: Row, d: Datos, visitaRaw: unknown, lluvia: [string, string] | null, pie: string[]): Ficha {
+function fichaInmueble(i: Row, plan: Row, d: Datos, visitaRaw: unknown, lluvia: [string, string] | null, pie: string[], actor: QvacActor): Ficha {
   const f = ficha(i);
   const v = limpiarVisita(visitaRaw);
   const estado = (id: string) => {
@@ -142,6 +142,7 @@ function fichaInmueble(i: Row, plan: Row, d: Datos, visitaRaw: unknown, lluvia: 
         ["Críticos / altos en la zona", `${num(plan.n_criticos)} / ${num(plan.n_altos)} de ${num(plan.n_inmuebles)} inmuebles`],
         ...(lluvia ? [lluvia] : []),
       ] },
+      ...bloquePlan(d, f.id_inmueble, actor),
       { t: "checklist", titulo: `Checklist de visita${v ? ` · estado: ${v.estado.replace(/_/g, " ")}` : ""}`,
         items: checklistPara(plan.tipo_amenaza).map((c) => ({ label: c.label, estado: estado(c.id) })) },
       v?.notas
@@ -150,6 +151,19 @@ function fichaInmueble(i: Row, plan: Row, d: Datos, visitaRaw: unknown, lluvia: 
       { t: "firmas", etiquetas: ["Funcionario de campo", "Persona que atiende la visita"] },
     ],
   };
+}
+
+/** Plan de mejoramiento del worker, solo la base determinista (la narrativa del LLM nunca va al PDF). Costos solo para prevención. */
+function bloquePlan(d: Datos, id: string, actor: QvacActor): Bloque[] {
+  const p = d.planesInmueble?.[id];
+  if (!p?.acciones?.length) return [];
+  const conCostos = actor === "prevencion";
+  return [{
+    t: "tabla", titulo: `Plan de mejoramiento · prioridad ${p.prioridad ?? "—"}`,
+    cols: conCostos ? ["Acción", "Detalle", "Costo ref."] : ["Acción", "Detalle"],
+    anchos: conCostos ? [0.3, 0.52, 0.18] : [0.34, 0.66],
+    filas: p.acciones.map((a) => [a.titulo, a.detalle, ...(conCostos ? [a.costo_ref_cop ? cop(a.costo_ref_cop) : a.costo_nota ? "por metro/área" : "—"] : [])]),
+  }];
 }
 
 function fichaZona(p: Row, actor: QvacActor, d: Datos, lluvia: [string, string] | null, pie: string[]): Ficha {

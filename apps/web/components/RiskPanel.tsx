@@ -8,6 +8,7 @@ import { checklistPara, visitaParaQvac, type VisitaLocal } from "@/lib/visitas";
 import type { FiltroCampo } from "@/lib/campoFiltros";
 import { VisitaCampo } from "./VisitaCampo";
 import { ColaVisitas } from "./ColaVisitas";
+import { PlanInmuebleCard } from "./PlanInmuebleCard";
 import { FamiliasPanel } from "./FamiliasPanel";
 import { MonitoreoPanel } from "./MonitoreoPanel";
 import { descargarPdf } from "@/lib/descargarPdf";
@@ -187,6 +188,8 @@ export function RiskPanel({
       {role === "monitoreo" && !selection && onSelect && (
         <MonitoreoPanel planes={Object.values(planByZona)} onSelect={onSelect} />
       )}
+
+      {inm && def.canSeeInmuebles && <PlanInmuebleCard idInmueble={inm.id_inmueble} />}
 
       {role === "campo" && inm && (
         <VisitaCampo idInmueble={inm.id_inmueble} tipoAmenaza={inm.tipo_amenaza} onChange={setVisita} />
