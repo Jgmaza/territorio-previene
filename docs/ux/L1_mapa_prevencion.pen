@@ -65,7 +65,8 @@
                           "fill": "#6B7280",
                           "content": "Barranquilla · Sistema de prevención del riesgo",
                           "fontFamily": "Inter",
-                          "fontSize": 12
+                          "fontSize": 12,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -142,7 +143,8 @@
                               "fill": "#6B7280",
                               "content": "Campo",
                               "fontFamily": "Inter",
-                              "fontSize": 14
+                              "fontSize": 14,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "rectangle",
@@ -176,7 +178,8 @@
                               "fill": "#6B7280",
                               "content": "Alertas",
                               "fontFamily": "Inter",
-                              "fontSize": 14
+                              "fontSize": 14,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "rectangle",
@@ -206,7 +209,8 @@
                       "fill": "#6B7280",
                       "content": "910 predios · 39 críticos · $4.850M COP",
                       "fontFamily": "JetBrains Mono",
-                      "fontSize": 12
+                      "fontSize": 12,
+                      "fontWeight": "normal"
                     },
                     {
                       "type": "rectangle",
@@ -347,7 +351,8 @@
                               "fill": "#9CA3AF",
                               "content": "Buscar por zona, barrio o código...",
                               "fontFamily": "Inter",
-                              "fontSize": 13
+                              "fontSize": 13,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -400,7 +405,8 @@
                                   "fill": "#6B7280",
                                   "content": "Críticos (4)",
                                   "fontFamily": "Inter",
-                                  "fontSize": 13
+                                  "fontSize": 13,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             },
@@ -419,7 +425,8 @@
                                   "fill": "#6B7280",
                                   "content": "Mitigación (6)",
                                   "fontFamily": "Inter",
-                                  "fontSize": 13
+                                  "fontSize": 13,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             },
@@ -438,7 +445,8 @@
                                   "fill": "#6B7280",
                                   "content": "Vigilancia (4)",
                                   "fontFamily": "Inter",
-                                  "fontSize": 13
+                                  "fontSize": 13,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             }
@@ -637,7 +645,8 @@
                                   "fill": "#6B7280",
                                   "content": "La Esperanza",
                                   "fontFamily": "Inter",
-                                  "fontSize": 12
+                                  "fontSize": 12,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             },
@@ -654,7 +663,8 @@
                                   "fill": "#111827",
                                   "content": "Inundación",
                                   "fontFamily": "Inter",
-                                  "fontSize": 13
+                                  "fontSize": 13,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             },
@@ -708,7 +718,8 @@
                                   "fill": "#111827",
                                   "content": "-62% riesgo",
                                   "fontFamily": "JetBrains Mono",
-                                  "fontSize": 13
+                                  "fontSize": 13,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "frame",
@@ -818,7 +829,8 @@
                                   "fill": "#6B7280",
                                   "content": "Loma Verde",
                                   "fontFamily": "Inter",
-                                  "fontSize": 12
+                                  "fontSize": 12,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             },
@@ -835,7 +847,8 @@
                                   "fill": "#111827",
                                   "content": "Deslizamiento",
                                   "fontFamily": "Inter",
-                                  "fontSize": 13
+                                  "fontSize": 13,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             },
@@ -881,7 +894,8 @@
                                   "fill": "#111827",
                                   "content": "-78% riesgo",
                                   "fontFamily": "JetBrains Mono",
-                                  "fontSize": 13
+                                  "fontSize": 13,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "frame",
@@ -991,7 +1005,8 @@
                                   "fill": "#6B7280",
                                   "content": "Villa del Sol",
                                   "fontFamily": "Inter",
-                                  "fontSize": 12
+                                  "fontSize": 12,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             },
@@ -1008,7 +1023,8 @@
                                   "fill": "#111827",
                                   "content": "Inundación",
                                   "fontFamily": "Inter",
-                                  "fontSize": 13
+                                  "fontSize": 13,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             },
@@ -1054,7 +1070,8 @@
                                   "fill": "#111827",
                                   "content": "Inspección",
                                   "fontFamily": "Inter",
-                                  "fontSize": 13
+                                  "fontSize": 13,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             },
@@ -1144,7 +1161,8 @@
                                   "fill": "#6B7280",
                                   "content": "Alto Bonito",
                                   "fontFamily": "Inter",
-                                  "fontSize": 12
+                                  "fontSize": 12,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             },
@@ -1161,7 +1179,8 @@
                                   "fill": "#111827",
                                   "content": "Incendio",
                                   "fontFamily": "Inter",
-                                  "fontSize": 13
+                                  "fontSize": 13,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             },
@@ -1207,7 +1226,8 @@
                                   "fill": "#111827",
                                   "content": "Preparación",
                                   "fontFamily": "Inter",
-                                  "fontSize": 13
+                                  "fontSize": 13,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             },
@@ -1297,7 +1317,8 @@
                                   "fill": "#6B7280",
                                   "content": "El Ferry",
                                   "fontFamily": "Inter",
-                                  "fontSize": 12
+                                  "fontSize": 12,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             },
@@ -1314,7 +1335,8 @@
                                   "fill": "#111827",
                                   "content": "Inundación",
                                   "fontFamily": "Inter",
-                                  "fontSize": 13
+                                  "fontSize": 13,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             },
@@ -1360,7 +1382,8 @@
                                   "fill": "#111827",
                                   "content": "Inspección",
                                   "fontFamily": "Inter",
-                                  "fontSize": 13
+                                  "fontSize": 13,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             },
@@ -1450,7 +1473,8 @@
                                   "fill": "#6B7280",
                                   "content": "Las Flores",
                                   "fontFamily": "Inter",
-                                  "fontSize": 12
+                                  "fontSize": 12,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             },
@@ -1467,7 +1491,8 @@
                                   "fill": "#111827",
                                   "content": "Deslizamiento",
                                   "fontFamily": "Inter",
-                                  "fontSize": 13
+                                  "fontSize": 13,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             },
@@ -1513,7 +1538,8 @@
                                   "fill": "#111827",
                                   "content": "Preparación",
                                   "fontFamily": "Inter",
-                                  "fontSize": 13
+                                  "fontSize": 13,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             },
@@ -1603,7 +1629,8 @@
                                   "fill": "#6B7280",
                                   "content": "Rebolo",
                                   "fontFamily": "Inter",
-                                  "fontSize": 12
+                                  "fontSize": 12,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             },
@@ -1620,7 +1647,8 @@
                                   "fill": "#111827",
                                   "content": "Inundación",
                                   "fontFamily": "Inter",
-                                  "fontSize": 13
+                                  "fontSize": 13,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             },
@@ -1666,7 +1694,8 @@
                                   "fill": "#111827",
                                   "content": "Comunitario",
                                   "fontFamily": "Inter",
-                                  "fontSize": 13
+                                  "fontSize": 13,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             },
@@ -1756,7 +1785,8 @@
                                   "fill": "#6B7280",
                                   "content": "Siape",
                                   "fontFamily": "Inter",
-                                  "fontSize": 12
+                                  "fontSize": 12,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             },
@@ -1773,7 +1803,8 @@
                                   "fill": "#111827",
                                   "content": "Inundación",
                                   "fontFamily": "Inter",
-                                  "fontSize": 13
+                                  "fontSize": 13,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             },
@@ -1819,7 +1850,8 @@
                                   "fill": "#111827",
                                   "content": "Monitoreo",
                                   "fontFamily": "Inter",
-                                  "fontSize": 13
+                                  "fontSize": 13,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             },
@@ -1909,7 +1941,8 @@
                                   "fill": "#6B7280",
                                   "content": "Me Quejo",
                                   "fontFamily": "Inter",
-                                  "fontSize": 12
+                                  "fontSize": 12,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             },
@@ -1926,7 +1959,8 @@
                                   "fill": "#111827",
                                   "content": "Deslizamiento",
                                   "fontFamily": "Inter",
-                                  "fontSize": 13
+                                  "fontSize": 13,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             },
@@ -1972,7 +2006,8 @@
                                   "fill": "#111827",
                                   "content": "Inspección",
                                   "fontFamily": "Inter",
-                                  "fontSize": 13
+                                  "fontSize": 13,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             },
@@ -2033,7 +2068,8 @@
                       "fill": "#9CA3AF",
                       "content": "Mostrando 9 de 14 zonas · Última actualización: 18:12",
                       "fontFamily": "Inter",
-                      "fontSize": 12
+                      "fontSize": 12,
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -2209,7 +2245,8 @@
                           "fill": "#6B7280",
                           "content": "La Esperanza, zona ZI-01 · Inundación",
                           "fontFamily": "Inter",
-                          "fontSize": 13
+                          "fontSize": 13,
+                          "fontWeight": "normal"
                         },
                         {
                           "type": "frame",
@@ -2243,7 +2280,8 @@
                               "content": "/ 100",
                               "lineHeight": 1.3,
                               "fontFamily": "JetBrains Mono",
-                              "fontSize": 18
+                              "fontSize": 18,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -2313,7 +2351,8 @@
                               "fill": "#6B7280",
                               "content": "Amenaza",
                               "fontFamily": "Inter",
-                              "fontSize": 13
+                              "fontSize": 13,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -2342,7 +2381,8 @@
                               "fill": "#6B7280",
                               "content": "Vivienda",
                               "fontFamily": "Inter",
-                              "fontSize": 13
+                              "fontSize": 13,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -2371,7 +2411,8 @@
                               "fill": "#6B7280",
                               "content": "Hogar",
                               "fontFamily": "Inter",
-                              "fontSize": 13
+                              "fontSize": 13,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "text",
@@ -2457,7 +2498,8 @@
                               "fill": "#9CA3AF",
                               "content": "$118M Emergencia",
                               "fontFamily": "JetBrains Mono",
-                              "fontSize": 12
+                              "fontSize": 12,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -2468,7 +2510,8 @@
                           "fill": "#6B7280",
                           "content": "Ratio de ahorro: 4.2x",
                           "fontFamily": "Inter",
-                          "fontSize": 12
+                          "fontSize": 12,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -3707,7 +3750,8 @@
                           "fill": "#6B7280",
                           "content": "Barranquilla · Sistema de prevención del riesgo",
                           "fontFamily": "Inter",
-                          "fontSize": 12
+                          "fontSize": 12,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -3784,7 +3828,8 @@
                               "fill": "#6B7280",
                               "content": "Campo",
                               "fontFamily": "Inter",
-                              "fontSize": 14
+                              "fontSize": 14,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "rectangle",
@@ -3818,7 +3863,8 @@
                               "fill": "#6B7280",
                               "content": "Alertas",
                               "fontFamily": "Inter",
-                              "fontSize": 14
+                              "fontSize": 14,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "rectangle",
@@ -3848,7 +3894,8 @@
                       "fill": "#6B7280",
                       "content": "910 predios · 39 críticos · $4.850M COP",
                       "fontFamily": "JetBrains Mono",
-                      "fontSize": 12
+                      "fontSize": 12,
+                      "fontWeight": "normal"
                     },
                     {
                       "type": "rectangle",
@@ -3989,7 +4036,8 @@
                               "fill": "#9CA3AF",
                               "content": "Buscar por zona, barrio o código...",
                               "fontFamily": "Inter",
-                              "fontSize": 13
+                              "fontSize": 13,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -4042,7 +4090,8 @@
                                   "fill": "#6B7280",
                                   "content": "Críticos (4)",
                                   "fontFamily": "Inter",
-                                  "fontSize": 13
+                                  "fontSize": 13,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             },
@@ -4061,7 +4110,8 @@
                                   "fill": "#6B7280",
                                   "content": "Mitigación (6)",
                                   "fontFamily": "Inter",
-                                  "fontSize": 13
+                                  "fontSize": 13,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             },
@@ -4080,7 +4130,8 @@
                                   "fill": "#6B7280",
                                   "content": "Vigilancia (4)",
                                   "fontFamily": "Inter",
-                                  "fontSize": 13
+                                  "fontSize": 13,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             }
@@ -4279,7 +4330,8 @@
                                   "fill": "#6B7280",
                                   "content": "La Esperanza",
                                   "fontFamily": "Inter",
-                                  "fontSize": 12
+                                  "fontSize": 12,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             },
@@ -4296,7 +4348,8 @@
                                   "fill": "#111827",
                                   "content": "Inundación",
                                   "fontFamily": "Inter",
-                                  "fontSize": 13
+                                  "fontSize": 13,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             },
@@ -4350,7 +4403,8 @@
                                   "fill": "#111827",
                                   "content": "-62% riesgo",
                                   "fontFamily": "JetBrains Mono",
-                                  "fontSize": 13
+                                  "fontSize": 13,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "frame",
@@ -4460,7 +4514,8 @@
                                   "fill": "#6B7280",
                                   "content": "Loma Verde",
                                   "fontFamily": "Inter",
-                                  "fontSize": 12
+                                  "fontSize": 12,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             },
@@ -4477,7 +4532,8 @@
                                   "fill": "#111827",
                                   "content": "Deslizamiento",
                                   "fontFamily": "Inter",
-                                  "fontSize": 13
+                                  "fontSize": 13,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             },
@@ -4523,7 +4579,8 @@
                                   "fill": "#111827",
                                   "content": "-78% riesgo",
                                   "fontFamily": "JetBrains Mono",
-                                  "fontSize": 13
+                                  "fontSize": 13,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "frame",
@@ -4633,7 +4690,8 @@
                                   "fill": "#6B7280",
                                   "content": "Villa del Sol",
                                   "fontFamily": "Inter",
-                                  "fontSize": 12
+                                  "fontSize": 12,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             },
@@ -4650,7 +4708,8 @@
                                   "fill": "#111827",
                                   "content": "Inundación",
                                   "fontFamily": "Inter",
-                                  "fontSize": 13
+                                  "fontSize": 13,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             },
@@ -4696,7 +4755,8 @@
                                   "fill": "#111827",
                                   "content": "Inspección",
                                   "fontFamily": "Inter",
-                                  "fontSize": 13
+                                  "fontSize": 13,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             },
@@ -4786,7 +4846,8 @@
                                   "fill": "#6B7280",
                                   "content": "Alto Bonito",
                                   "fontFamily": "Inter",
-                                  "fontSize": 12
+                                  "fontSize": 12,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             },
@@ -4803,7 +4864,8 @@
                                   "fill": "#111827",
                                   "content": "Incendio",
                                   "fontFamily": "Inter",
-                                  "fontSize": 13
+                                  "fontSize": 13,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             },
@@ -4849,7 +4911,8 @@
                                   "fill": "#111827",
                                   "content": "Preparación",
                                   "fontFamily": "Inter",
-                                  "fontSize": 13
+                                  "fontSize": 13,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             },
@@ -4939,7 +5002,8 @@
                                   "fill": "#6B7280",
                                   "content": "El Ferry",
                                   "fontFamily": "Inter",
-                                  "fontSize": 12
+                                  "fontSize": 12,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             },
@@ -4956,7 +5020,8 @@
                                   "fill": "#111827",
                                   "content": "Inundación",
                                   "fontFamily": "Inter",
-                                  "fontSize": 13
+                                  "fontSize": 13,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             },
@@ -5002,7 +5067,8 @@
                                   "fill": "#111827",
                                   "content": "Inspección",
                                   "fontFamily": "Inter",
-                                  "fontSize": 13
+                                  "fontSize": 13,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             },
@@ -5092,7 +5158,8 @@
                                   "fill": "#6B7280",
                                   "content": "Las Flores",
                                   "fontFamily": "Inter",
-                                  "fontSize": 12
+                                  "fontSize": 12,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             },
@@ -5109,7 +5176,8 @@
                                   "fill": "#111827",
                                   "content": "Deslizamiento",
                                   "fontFamily": "Inter",
-                                  "fontSize": 13
+                                  "fontSize": 13,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             },
@@ -5155,7 +5223,8 @@
                                   "fill": "#111827",
                                   "content": "Preparación",
                                   "fontFamily": "Inter",
-                                  "fontSize": 13
+                                  "fontSize": 13,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             },
@@ -5245,7 +5314,8 @@
                                   "fill": "#6B7280",
                                   "content": "Rebolo",
                                   "fontFamily": "Inter",
-                                  "fontSize": 12
+                                  "fontSize": 12,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             },
@@ -5262,7 +5332,8 @@
                                   "fill": "#111827",
                                   "content": "Inundación",
                                   "fontFamily": "Inter",
-                                  "fontSize": 13
+                                  "fontSize": 13,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             },
@@ -5308,7 +5379,8 @@
                                   "fill": "#111827",
                                   "content": "Comunitario",
                                   "fontFamily": "Inter",
-                                  "fontSize": 13
+                                  "fontSize": 13,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             },
@@ -5398,7 +5470,8 @@
                                   "fill": "#6B7280",
                                   "content": "Siape",
                                   "fontFamily": "Inter",
-                                  "fontSize": 12
+                                  "fontSize": 12,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             },
@@ -5415,7 +5488,8 @@
                                   "fill": "#111827",
                                   "content": "Inundación",
                                   "fontFamily": "Inter",
-                                  "fontSize": 13
+                                  "fontSize": 13,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             },
@@ -5461,7 +5535,8 @@
                                   "fill": "#111827",
                                   "content": "Monitoreo",
                                   "fontFamily": "Inter",
-                                  "fontSize": 13
+                                  "fontSize": 13,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             },
@@ -5551,7 +5626,8 @@
                                   "fill": "#6B7280",
                                   "content": "Me Quejo",
                                   "fontFamily": "Inter",
-                                  "fontSize": 12
+                                  "fontSize": 12,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             },
@@ -5568,7 +5644,8 @@
                                   "fill": "#111827",
                                   "content": "Deslizamiento",
                                   "fontFamily": "Inter",
-                                  "fontSize": 13
+                                  "fontSize": 13,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             },
@@ -5614,7 +5691,8 @@
                                   "fill": "#111827",
                                   "content": "Inspección",
                                   "fontFamily": "Inter",
-                                  "fontSize": 13
+                                  "fontSize": 13,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             },
@@ -5675,7 +5753,8 @@
                       "fill": "#9CA3AF",
                       "content": "Mostrando 9 de 14 zonas · Última actualización: 18:12",
                       "fontFamily": "Inter",
-                      "fontSize": 12
+                      "fontSize": 12,
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -6242,7 +6321,8 @@
                           "fill": "#6B7280",
                           "content": "Barranquilla · Sistema de prevención del riesgo",
                           "fontFamily": "Inter",
-                          "fontSize": 12
+                          "fontSize": 12,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -6284,7 +6364,8 @@
                               "fill": "#6B7280",
                               "content": "Prevención",
                               "fontFamily": "Inter",
-                              "fontSize": 14
+                              "fontSize": 14,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -6353,7 +6434,8 @@
                               "fill": "#6B7280",
                               "content": "Alertas",
                               "fontFamily": "Inter",
-                              "fontSize": 14
+                              "fontSize": 14,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "rectangle",
@@ -6383,7 +6465,8 @@
                       "fill": "#6B7280",
                       "content": "910 predios · 39 críticos · $4.850M COP",
                       "fontFamily": "JetBrains Mono",
-                      "fontSize": 12
+                      "fontSize": 12,
+                      "fontWeight": "normal"
                     },
                     {
                       "type": "rectangle",
@@ -6571,7 +6654,8 @@
                                   "fill": "#6B7280",
                                   "content": "Sin visita (11)",
                                   "fontFamily": "Inter",
-                                  "fontSize": 13
+                                  "fontSize": 13,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             },
@@ -6590,7 +6674,8 @@
                                   "fill": "#6B7280",
                                   "content": "En ruta (6)",
                                   "fontFamily": "Inter",
-                                  "fontSize": 13
+                                  "fontSize": 13,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             },
@@ -6609,7 +6694,8 @@
                                   "fill": "#6B7280",
                                   "content": "Completadas (7)",
                                   "fontFamily": "Inter",
-                                  "fontSize": 13
+                                  "fontSize": 13,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             }
@@ -8502,7 +8588,8 @@
                           "fill": "#6B7280",
                           "content": "Barranquilla · Sistema de prevención del riesgo",
                           "fontFamily": "Inter",
-                          "fontSize": 12
+                          "fontSize": 12,
+                          "fontWeight": "normal"
                         }
                       ]
                     },
@@ -8544,7 +8631,8 @@
                               "fill": "#6B7280",
                               "content": "Prevención",
                               "fontFamily": "Inter",
-                              "fontSize": 14
+                              "fontSize": 14,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -8570,7 +8658,8 @@
                               "fill": "#6B7280",
                               "content": "Campo",
                               "fontFamily": "Inter",
-                              "fontSize": 14
+                              "fontSize": 14,
+                              "fontWeight": "normal"
                             },
                             {
                               "type": "rectangle",
@@ -8641,9 +8730,10 @@
                       "id": "FS2f5",
                       "name": "Summary Metrics",
                       "fill": "#6B7280",
-                      "content": "910 predios · 39 críticos · $4.850M COP",
+                      "content": "910 predios · 64 críticos · $7.246M COP (plan)",
                       "fontFamily": "JetBrains Mono",
-                      "fontSize": 12
+                      "fontSize": 12,
+                      "fontWeight": "normal"
                     },
                     {
                       "type": "rectangle",
@@ -8831,7 +8921,8 @@
                                   "fill": "#6B7280",
                                   "content": "Críticas (2)",
                                   "fontFamily": "Inter",
-                                  "fontSize": 13
+                                  "fontSize": 13,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             },
@@ -8850,7 +8941,8 @@
                                   "fill": "#6B7280",
                                   "content": "En seguimiento (3)",
                                   "fontFamily": "Inter",
-                                  "fontSize": 13
+                                  "fontSize": 13,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             },
@@ -8869,7 +8961,8 @@
                                   "fill": "#6B7280",
                                   "content": "Resueltas (14)",
                                   "fontFamily": "Inter",
-                                  "fontSize": 13
+                                  "fontSize": 13,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             }
@@ -8961,7 +9054,7 @@
                               "id": "xABan",
                               "name": "KPI Value",
                               "fill": "#111827",
-                              "content": "318 familias",
+                              "content": "992 hogares",
                               "fontFamily": "Inter",
                               "fontSize": 18,
                               "fontWeight": "600"
@@ -8971,7 +9064,7 @@
                               "id": "aWZCU",
                               "name": "KPI Sub",
                               "fill": "#6B7280",
-                              "content": "Portal PWA + SMS comunitario",
+                              "content": "Aceptan avisos · 1.220 registrados",
                               "fontFamily": "Inter",
                               "fontSize": 11,
                               "fontWeight": "normal"
@@ -8998,7 +9091,7 @@
                               "id": "ytv20",
                               "name": "KPI Label",
                               "fill": "#6B7280",
-                              "content": "UMBRAL IDEAM",
+                              "content": "UMBRAL ZI-01",
                               "fontFamily": "Inter",
                               "fontSize": 10,
                               "fontWeight": "600"
@@ -9008,7 +9101,7 @@
                               "id": "LVERp",
                               "name": "KPI Value",
                               "fill": "#2563EB",
-                              "content": "42 mm/h",
+                              "content": "25 mm/h",
                               "fontFamily": "Inter",
                               "fontSize": 18,
                               "fontWeight": "600"
@@ -9018,7 +9111,7 @@
                               "id": "pe5pC",
                               "name": "KPI Sub",
                               "fill": "#6B7280",
-                              "content": "Lluvia intensa · Cuenca Sur",
+                              "content": "Umbral de la zona ZI-01",
                               "fontFamily": "Inter",
                               "fontSize": 11,
                               "fontWeight": "normal"
@@ -9214,7 +9307,7 @@
                                   "id": "R3FYv",
                                   "name": "Zona",
                                   "fill": "#6B7280",
-                                  "content": "ZI-01 · La Luz Norte",
+                                  "content": "ZI-01 · San Isidro - La Esperanza",
                                   "fontFamily": "Inter",
                                   "fontSize": 12,
                                   "fontWeight": "normal"
@@ -9268,7 +9361,7 @@
                               "fill": "#374151",
                               "textGrowth": "fixed-width",
                               "width": 155,
-                              "content": "48 predios · 192 pers.",
+                              "content": "95 predios · 497 pers.",
                               "fontFamily": "Inter",
                               "fontSize": 13,
                               "fontWeight": "normal"
@@ -9343,7 +9436,7 @@
                                   "id": "ntMxr",
                                   "name": "Zona",
                                   "fill": "#6B7280",
-                                  "content": "ZD-02 · Nueva Colina",
+                                  "content": "ZD-02 · Ladera Loma Verde",
                                   "fontFamily": "Inter",
                                   "fontSize": 12,
                                   "fontWeight": "normal"
@@ -9397,7 +9490,7 @@
                               "fill": "#374151",
                               "textGrowth": "fixed-width",
                               "width": 155,
-                              "content": "26 predios · 94 pers.",
+                              "content": "75 predios · 342 pers.",
                               "fontFamily": "Inter",
                               "fontSize": 13,
                               "fontWeight": "normal"
@@ -9472,7 +9565,7 @@
                                   "id": "e93Bmy",
                                   "name": "Zona",
                                   "fill": "#6B7280",
-                                  "content": "ZI-03 · Villa del Sol",
+                                  "content": "ZI-03 · Santa Inés - San Rafael",
                                   "fontFamily": "Inter",
                                   "fontSize": 12,
                                   "fontWeight": "normal"
@@ -9526,7 +9619,7 @@
                               "fill": "#374151",
                               "textGrowth": "fixed-width",
                               "width": 155,
-                              "content": "19 predios · 72 pers.",
+                              "content": "50 predios · 265 pers.",
                               "fontFamily": "Inter",
                               "fontSize": 13,
                               "fontWeight": "normal"
@@ -9601,7 +9694,7 @@
                                   "id": "DtNA2",
                                   "name": "Zona",
                                   "fill": "#6B7280",
-                                  "content": "ZF-01 · Bosque Sur",
+                                  "content": "ZF-01 · Cobertura Villa Linda",
                                   "fontFamily": "Inter",
                                   "fontSize": 12,
                                   "fontWeight": "normal"
@@ -9655,7 +9748,7 @@
                               "fill": "#374151",
                               "textGrowth": "fixed-width",
                               "width": 155,
-                              "content": "11 predios · 38 pers.",
+                              "content": "50 predios · 231 pers.",
                               "fontFamily": "Inter",
                               "fontSize": 13,
                               "fontWeight": "normal"
@@ -9730,7 +9823,7 @@
                                   "id": "FTyzq",
                                   "name": "Zona",
                                   "fill": "#6B7280",
-                                  "content": "ZI-02 · El Ferry",
+                                  "content": "ZI-02 · El Carmen - El Centro",
                                   "fontFamily": "Inter",
                                   "fontSize": 12,
                                   "fontWeight": "normal"
@@ -9784,7 +9877,7 @@
                               "fill": "#374151",
                               "textGrowth": "fixed-width",
                               "width": 155,
-                              "content": "14 predios · 51 pers.",
+                              "content": "55 predios · 254 pers.",
                               "fontFamily": "Inter",
                               "fontSize": 13,
                               "fontWeight": "normal"
@@ -9859,7 +9952,7 @@
                                   "id": "u3QVXL",
                                   "name": "Zona",
                                   "fill": "#6B7280",
-                                  "content": "ZD-03 · Las Flores",
+                                  "content": "ZD-03 · Los Pinos - La Colina",
                                   "fontFamily": "Inter",
                                   "fontSize": 12,
                                   "fontWeight": "normal"
@@ -9913,7 +10006,7 @@
                               "fill": "#374151",
                               "textGrowth": "fixed-width",
                               "width": 155,
-                              "content": "8 predios · 29 pers.",
+                              "content": "80 predios · 369 pers.",
                               "fontFamily": "Inter",
                               "fontSize": 13,
                               "fontWeight": "normal"
@@ -9951,7 +10044,7 @@
                       "id": "vdHwN",
                       "name": "Table Footer Note",
                       "fill": "#9CA3AF",
-                      "content": "Mostrando 6 alertas activas · Fuentes: IDEAM, sensores de cauce y reportes verificados en campo",
+                      "content": "Mostrando 6 alertas activas · Datos sintéticos del sample del reto (lluvia sep 2026)",
                       "fontFamily": "Inter",
                       "fontSize": 12,
                       "fontWeight": "normal"
@@ -10039,7 +10132,7 @@
                           "id": "IdCte",
                           "name": "Alert Subtitle",
                           "fill": "#6B7280",
-                          "content": "ZI-01 · La Luz Norte · Inundación súbita",
+                          "content": "ZI-01 · San Isidro - La Esperanza · Inundación",
                           "fontFamily": "Inter",
                           "fontSize": 13,
                           "fontWeight": "normal"
@@ -10085,7 +10178,7 @@
                               "id": "nSPyu",
                               "name": "Meta Val",
                               "fill": "#111827",
-                              "content": "Lluvia 42 mm/h (umbral crítico: 35 mm/h)",
+                              "content": "Lluvia 42 mm/h (umbral ZI-01: 25 mm/h)",
                               "fontFamily": "Inter",
                               "fontSize": 13,
                               "fontWeight": "500"
@@ -10115,7 +10208,7 @@
                               "id": "Vtb4y",
                               "name": "Meta Val",
                               "fill": "#111827",
-                              "content": "48 predios críticos · ~192 personas",
+                              "content": "10 predios críticos · 19 menores de 5 en crítico",
                               "fontFamily": "Inter",
                               "fontSize": 13,
                               "fontWeight": "500"
@@ -10145,7 +10238,7 @@
                               "id": "fwJlO",
                               "name": "Meta Val",
                               "fill": "#111827",
-                              "content": "Próximas 2 h · Arroyo Don Juan",
+                              "content": "Próximas 2 h · Cauce ZI-01",
                               "fontFamily": "Inter",
                               "fontSize": 13,
                               "fontWeight": "500"
@@ -10194,7 +10287,7 @@
                           "fill": "#111827",
                           "textGrowth": "fixed-width",
                           "width": "fill_container",
-                          "content": "\"Alerta roja por creciente en Arroyo Don Juan. Evite cruzar vías inundadas, tenga lista su mochila con documentos y diríjase al punto de encuentro IED La Luz.\"",
+                          "content": "\"Alerta roja por creciente en ZI-01 San Isidro - La Esperanza. Evite cruzar vías inundadas, tenga lista su mochila con documentos y siga el punto de encuentro de su barrio.\"",
                           "lineHeight": 1.45,
                           "fontFamily": "Inter",
                           "fontSize": 13,
@@ -10345,7 +10438,7 @@
                                   "id": "dGyZG",
                                   "name": "Ch Name",
                                   "fill": "#111827",
-                                  "content": "Brigada Alpha en terreno",
+                                  "content": "Brigada en terreno",
                                   "fontFamily": "Inter",
                                   "fontSize": 12,
                                   "fontWeight": "500"
@@ -10499,7 +10592,8 @@
                               "fill": "#6B7280",
                               "content": "Barranquilla · Sistema de prevención del riesgo",
                               "fontFamily": "Inter",
-                              "fontSize": 12
+                              "fontSize": 12,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -10541,7 +10635,8 @@
                                   "fill": "#6B7280",
                                   "content": "Prevención",
                                   "fontFamily": "Inter",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             },
@@ -10567,7 +10662,8 @@
                                   "fill": "#6B7280",
                                   "content": "Campo",
                                   "fontFamily": "Inter",
-                                  "fontSize": 14
+                                  "fontSize": 14,
+                                  "fontWeight": "normal"
                                 },
                                 {
                                   "type": "rectangle",
@@ -10638,9 +10734,10 @@
                           "id": "f3xBL",
                           "name": "Summary Metrics",
                           "fill": "#6B7280",
-                          "content": "910 predios · 39 críticos · $4.850M COP",
+                          "content": "910 predios · 64 críticos · $7.246M COP (plan)",
                           "fontFamily": "JetBrains Mono",
-                          "fontSize": 12
+                          "fontSize": 12,
+                          "fontWeight": "normal"
                         },
                         {
                           "type": "rectangle",
@@ -10828,7 +10925,8 @@
                                       "fill": "#6B7280",
                                       "content": "Críticas (2)",
                                       "fontFamily": "Inter",
-                                      "fontSize": 13
+                                      "fontSize": 13,
+                                      "fontWeight": "normal"
                                     }
                                   ]
                                 },
@@ -10847,7 +10945,8 @@
                                       "fill": "#6B7280",
                                       "content": "En seguimiento (3)",
                                       "fontFamily": "Inter",
-                                      "fontSize": 13
+                                      "fontSize": 13,
+                                      "fontWeight": "normal"
                                     }
                                   ]
                                 },
@@ -10866,7 +10965,8 @@
                                       "fill": "#6B7280",
                                       "content": "Resueltas (14)",
                                       "fontFamily": "Inter",
-                                      "fontSize": 13
+                                      "fontSize": 13,
+                                      "fontWeight": "normal"
                                     }
                                   ]
                                 }
@@ -10958,7 +11058,7 @@
                                   "id": "O6XdHN",
                                   "name": "KPI Value",
                                   "fill": "#111827",
-                                  "content": "318 familias",
+                                  "content": "992 hogares",
                                   "fontFamily": "Inter",
                                   "fontSize": 18,
                                   "fontWeight": "600"
@@ -10968,7 +11068,7 @@
                                   "id": "XiQ5g",
                                   "name": "KPI Sub",
                                   "fill": "#6B7280",
-                                  "content": "Portal PWA + SMS comunitario",
+                                  "content": "Aceptan avisos · 1.220 registrados",
                                   "fontFamily": "Inter",
                                   "fontSize": 11,
                                   "fontWeight": "normal"
@@ -10995,7 +11095,7 @@
                                   "id": "h7etK",
                                   "name": "KPI Label",
                                   "fill": "#6B7280",
-                                  "content": "UMBRAL IDEAM",
+                                  "content": "UMBRAL ZI-01",
                                   "fontFamily": "Inter",
                                   "fontSize": 10,
                                   "fontWeight": "600"
@@ -11005,7 +11105,7 @@
                                   "id": "yYGao",
                                   "name": "KPI Value",
                                   "fill": "#2563EB",
-                                  "content": "42 mm/h",
+                                  "content": "25 mm/h",
                                   "fontFamily": "Inter",
                                   "fontSize": 18,
                                   "fontWeight": "600"
@@ -11015,7 +11115,7 @@
                                   "id": "buGmS",
                                   "name": "KPI Sub",
                                   "fill": "#6B7280",
-                                  "content": "Lluvia intensa · Cuenca Sur",
+                                  "content": "Umbral de la zona ZI-01",
                                   "fontFamily": "Inter",
                                   "fontSize": 11,
                                   "fontWeight": "normal"
@@ -11211,7 +11311,7 @@
                                       "id": "yeCJM",
                                       "name": "Zona",
                                       "fill": "#6B7280",
-                                      "content": "ZI-01 · La Luz Norte",
+                                      "content": "ZI-01 · San Isidro - La Esperanza",
                                       "fontFamily": "Inter",
                                       "fontSize": 12,
                                       "fontWeight": "normal"
@@ -11265,7 +11365,7 @@
                                   "fill": "#374151",
                                   "textGrowth": "fixed-width",
                                   "width": 155,
-                                  "content": "48 predios · 192 pers.",
+                                  "content": "95 predios · 497 pers.",
                                   "fontFamily": "Inter",
                                   "fontSize": 13,
                                   "fontWeight": "normal"
@@ -11340,7 +11440,7 @@
                                       "id": "U4l2GT",
                                       "name": "Zona",
                                       "fill": "#6B7280",
-                                      "content": "ZD-02 · Nueva Colina",
+                                      "content": "ZD-02 · Ladera Loma Verde",
                                       "fontFamily": "Inter",
                                       "fontSize": 12,
                                       "fontWeight": "normal"
@@ -11394,7 +11494,7 @@
                                   "fill": "#374151",
                                   "textGrowth": "fixed-width",
                                   "width": 155,
-                                  "content": "26 predios · 94 pers.",
+                                  "content": "75 predios · 342 pers.",
                                   "fontFamily": "Inter",
                                   "fontSize": 13,
                                   "fontWeight": "normal"
@@ -11469,7 +11569,7 @@
                                       "id": "Ntbgx",
                                       "name": "Zona",
                                       "fill": "#6B7280",
-                                      "content": "ZI-03 · Villa del Sol",
+                                      "content": "ZI-03 · Santa Inés - San Rafael",
                                       "fontFamily": "Inter",
                                       "fontSize": 12,
                                       "fontWeight": "normal"
@@ -11523,7 +11623,7 @@
                                   "fill": "#374151",
                                   "textGrowth": "fixed-width",
                                   "width": 155,
-                                  "content": "19 predios · 72 pers.",
+                                  "content": "50 predios · 265 pers.",
                                   "fontFamily": "Inter",
                                   "fontSize": 13,
                                   "fontWeight": "normal"
@@ -11598,7 +11698,7 @@
                                       "id": "I1Ibou",
                                       "name": "Zona",
                                       "fill": "#6B7280",
-                                      "content": "ZF-01 · Bosque Sur",
+                                      "content": "ZF-01 · Cobertura Villa Linda",
                                       "fontFamily": "Inter",
                                       "fontSize": 12,
                                       "fontWeight": "normal"
@@ -11652,7 +11752,7 @@
                                   "fill": "#374151",
                                   "textGrowth": "fixed-width",
                                   "width": 155,
-                                  "content": "11 predios · 38 pers.",
+                                  "content": "50 predios · 231 pers.",
                                   "fontFamily": "Inter",
                                   "fontSize": 13,
                                   "fontWeight": "normal"
@@ -11727,7 +11827,7 @@
                                       "id": "YejC9",
                                       "name": "Zona",
                                       "fill": "#6B7280",
-                                      "content": "ZI-02 · El Ferry",
+                                      "content": "ZI-02 · El Carmen - El Centro",
                                       "fontFamily": "Inter",
                                       "fontSize": 12,
                                       "fontWeight": "normal"
@@ -11781,7 +11881,7 @@
                                   "fill": "#374151",
                                   "textGrowth": "fixed-width",
                                   "width": 155,
-                                  "content": "14 predios · 51 pers.",
+                                  "content": "55 predios · 254 pers.",
                                   "fontFamily": "Inter",
                                   "fontSize": 13,
                                   "fontWeight": "normal"
@@ -11856,7 +11956,7 @@
                                       "id": "CGTwk",
                                       "name": "Zona",
                                       "fill": "#6B7280",
-                                      "content": "ZD-03 · Las Flores",
+                                      "content": "ZD-03 · Los Pinos - La Colina",
                                       "fontFamily": "Inter",
                                       "fontSize": 12,
                                       "fontWeight": "normal"
@@ -11910,7 +12010,7 @@
                                   "fill": "#374151",
                                   "textGrowth": "fixed-width",
                                   "width": 155,
-                                  "content": "8 predios · 29 pers.",
+                                  "content": "80 predios · 369 pers.",
                                   "fontFamily": "Inter",
                                   "fontSize": 13,
                                   "fontWeight": "normal"
@@ -11948,7 +12048,7 @@
                           "id": "EuPU2",
                           "name": "Table Footer Note",
                           "fill": "#9CA3AF",
-                          "content": "Mostrando 6 alertas activas · Fuentes: IDEAM, sensores de cauce y reportes verificados en campo",
+                          "content": "Mostrando 6 alertas activas · Datos sintéticos del sample del reto (lluvia sep 2026)",
                           "fontFamily": "Inter",
                           "fontSize": 12,
                           "fontWeight": "normal"
@@ -12036,7 +12136,7 @@
                               "id": "A4Ys3M",
                               "name": "Alert Subtitle",
                               "fill": "#6B7280",
-                              "content": "ZI-01 · La Luz Norte · Inundación súbita",
+                              "content": "ZI-01 · San Isidro - La Esperanza · Inundación",
                               "fontFamily": "Inter",
                               "fontSize": 13,
                               "fontWeight": "normal"
@@ -12082,7 +12182,7 @@
                                   "id": "RjXto",
                                   "name": "Meta Val",
                                   "fill": "#111827",
-                                  "content": "Lluvia 42 mm/h (umbral crítico: 35 mm/h)",
+                                  "content": "Lluvia 42 mm/h (umbral ZI-01: 25 mm/h)",
                                   "fontFamily": "Inter",
                                   "fontSize": 13,
                                   "fontWeight": "500"
@@ -12112,7 +12212,7 @@
                                   "id": "XxrTf",
                                   "name": "Meta Val",
                                   "fill": "#111827",
-                                  "content": "48 predios críticos · ~192 personas",
+                                  "content": "10 predios críticos · 19 menores de 5 en crítico",
                                   "fontFamily": "Inter",
                                   "fontSize": 13,
                                   "fontWeight": "500"
@@ -12142,7 +12242,7 @@
                                   "id": "vlW49",
                                   "name": "Meta Val",
                                   "fill": "#111827",
-                                  "content": "Próximas 2 h · Arroyo Don Juan",
+                                  "content": "Próximas 2 h · Cauce ZI-01",
                                   "fontFamily": "Inter",
                                   "fontSize": 13,
                                   "fontWeight": "500"
@@ -12191,7 +12291,7 @@
                               "fill": "#111827",
                               "textGrowth": "fixed-width",
                               "width": "fill_container",
-                              "content": "\"Alerta roja por creciente en Arroyo Don Juan. Evite cruzar vías inundadas, tenga lista su mochila con documentos y diríjase al punto de encuentro IED La Luz.\"",
+                              "content": "\"Alerta roja por creciente en ZI-01 San Isidro - La Esperanza. Evite cruzar vías inundadas, tenga lista su mochila con documentos y siga el punto de encuentro de su barrio.\"",
                               "lineHeight": 1.45,
                               "fontFamily": "Inter",
                               "fontSize": 13,
@@ -12342,7 +12442,7 @@
                                       "id": "byH5c",
                                       "name": "Ch Name",
                                       "fill": "#111827",
-                                      "content": "Brigada Alpha en terreno",
+                                      "content": "Brigada en terreno",
                                       "fontFamily": "Inter",
                                       "fontSize": 12,
                                       "fontWeight": "500"
@@ -12494,9 +12594,10 @@
                               "id": "nDZYe",
                               "name": "Modal Subtitle",
                               "fill": "#6B7280",
-                              "content": "Emisión multicanal para familias y brigadas en campo · Municipio de Tumaco",
+                              "content": "Emisión multicanal para familias y brigadas en campo · Barranquilla",
                               "fontFamily": "Inter",
-                              "fontSize": 13
+                              "fontSize": 13,
+                              "fontWeight": "normal"
                             }
                           ]
                         },
@@ -12591,7 +12692,7 @@
                                       "id": "rMn7d",
                                       "name": "Value · Zona",
                                       "fill": "#111827",
-                                      "content": "Z-04 · La Esmeralda (48 predios)",
+                                      "content": "ZI-01 · San Isidro - La Esperanza (95 predios)",
                                       "fontFamily": "Inter",
                                       "fontSize": 13,
                                       "fontWeight": "500"
@@ -12649,7 +12750,7 @@
                                       "id": "nRCPh",
                                       "name": "Value · Amenaza",
                                       "fill": "#111827",
-                                      "content": "Inundación súbita",
+                                      "content": "Inundación por desbordamiento",
                                       "fontFamily": "Inter",
                                       "fontSize": 13,
                                       "fontWeight": "500"
@@ -12815,7 +12916,7 @@
                                       "id": "NqRwB",
                                       "name": "QVAC Suggest Text",
                                       "fill": "#6D28D9",
-                                      "content": "✦ Sugerido por QVAC IA · 164 / 280",
+                                      "content": "✦ Sugerido por QVAC IA",
                                       "fontFamily": "Inter",
                                       "fontSize": 11,
                                       "fontWeight": "600"
@@ -12845,10 +12946,11 @@
                                   "fill": "#111827",
                                   "textGrowth": "fixed-width",
                                   "width": "fill_container",
-                                  "content": "Alerta crítica por inundación en Z-04 La Esmeralda. Evacúe de inmediato hacia el punto seguro Escuela San José siguiendo la ruta amarilla. Lleve documentos y botiquín.",
+                                  "content": "Alerta crítica por inundación en ZI-01 San Isidro - La Esperanza. Evacúe de inmediato siguiendo las vías no inundadas hacia el punto de encuentro de su barrio. Lleve documentos y botiquín.",
                                   "lineHeight": 1.5,
                                   "fontFamily": "Inter",
-                                  "fontSize": 13
+                                  "fontSize": 13,
+                                  "fontWeight": "normal"
                                 }
                               ]
                             }
@@ -12909,9 +13011,10 @@
                                       "id": "vahuc",
                                       "name": "Channel Sub · WhatsApp",
                                       "fill": "#475569",
-                                      "content": "184 contactos · Ruta + Mapa",
+                                      "content": "77 hogares · canal preferido",
                                       "fontFamily": "Inter",
-                                      "fontSize": 11
+                                      "fontSize": 11,
+                                      "fontWeight": "normal"
                                     }
                                   ]
                                 },
@@ -12945,9 +13048,10 @@
                                       "id": "j70fe",
                                       "name": "Channel Sub · SMS",
                                       "fill": "#475569",
-                                      "content": "Sin internet · 192 personas",
+                                      "content": "18 hogares · canal preferido",
                                       "fontFamily": "Inter",
-                                      "fontSize": 11
+                                      "fontSize": 11,
+                                      "fontWeight": "normal"
                                     }
                                   ]
                                 },
@@ -12971,7 +13075,7 @@
                                       "id": "w4i6c",
                                       "name": "Channel Title · Radio",
                                       "fill": "#1D4ED8",
-                                      "content": "✓ Radio VHF / Brigada",
+                                      "content": "✓ Llamada",
                                       "fontFamily": "Inter",
                                       "fontSize": 12,
                                       "fontWeight": "600"
@@ -12981,9 +13085,10 @@
                                       "id": "R7CdcG",
                                       "name": "Channel Sub · Radio",
                                       "fill": "#475569",
-                                      "content": "Canal 4 · Equipo en campo",
+                                      "content": "21 hogares · canal preferido",
                                       "fontFamily": "Inter",
-                                      "fontSize": 11
+                                      "fontSize": 11,
+                                      "fontWeight": "normal"
                                     }
                                   ]
                                 }
@@ -13011,7 +13116,7 @@
                               "id": "Vyl7d",
                               "name": "Impact Left",
                               "fill": "#334155",
-                              "content": "Alcance: 48 predios · 192 personas · 12 adultos mayores priorizados",
+                              "content": "Alcance ZI-01: 95 predios · 497 personas · 113 menores de 5",
                               "fontFamily": "Inter",
                               "fontSize": 12,
                               "fontWeight": "500"
@@ -13021,7 +13126,7 @@
                               "id": "d9mog7",
                               "name": "Impact Right",
                               "fill": "#059669",
-                              "content": "Entrega est. < 90 seg",
+                              "content": "106 de 131 hogares aceptan avisos",
                               "fontFamily": "Inter",
                               "fontSize": 12,
                               "fontWeight": "600"
@@ -13056,7 +13161,7 @@
                           "id": "q4Hbhb",
                           "name": "Footer Meta",
                           "fill": "#6B7280",
-                          "content": "Se registrará como ALT-2026-042",
+                          "content": "Se registrará como nueva alerta en ZI-01",
                           "fontFamily": "Inter",
                           "fontSize": 12,
                           "fontWeight": "500"
