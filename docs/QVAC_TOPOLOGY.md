@@ -25,20 +25,25 @@ P2P / túnel (p. ej. Holesail) = cómo **publicar** la opción 1 si el teléfono
 
 **Prohibido:** OpenAI, Anthropic, OpenRouter u otras nubes de inferencia cerradas → descalificación.
 
-## Decisión (viva — con contingencia 503)
+## Decisión (viva — evento + túnel Mac)
 
 - [x] **Primario:** forma **3** — Fabric del evento (`QVAC_MODE=fabric` + token)
-- [x] Fecha: 2026-12-09; revisada 2026-12-10 tras 503 intermitentes
-- [x] **Contingencia demo (obligatoria si el endpoint satura):**
-  1. Forma **1** — Fabric propio en laptop del equipo (o GPU alquilada **solo** para correr Fabric/QVAC, no ChatGPT API)
-  2. Forma **2** — SDK local como plan C / offline
-  3. Mientras tanto la PWA ya cae a **`fallback-local`** (plantillas) si Fabric falla — la demo no se rompe, pero hay que decir “respaldo sin LLM”
-- [x] Variables (secretos **solo** en `.env.local`):
+- [x] **Fallback automático:** forma **1** — Fabric en la **Mac de @Jgmaza** expuesto con **Cloudflare Tunnel** (`QVAC_API_URL_FALLBACK`)
+- [x] Fecha: 2026-12-09; revisada 2026-12-10 (503 + client retry/fallback)
+- [x] **Orden de fallo en runtime** (`apps/web/lib/qvacClient.ts`):
+  1. Llamada al endpoint del evento
+  2. Si `red` / `timeout` / `429` / `5xx` → **reintento ~800 ms** al mismo primario
+  3. Si sigue fallando y hay fallback → **túnel de José** (`source: qvac-fabric-fallback`)
+  4. Si ambos fallan → **`fallback-local`** (plantillas sin LLM; decirlo en demo)
+- [x] Variables (secretos **solo** en `.env.local` / Vercel; no en git):
   - `QVAC_MODE=fabric`
-  - `QVAC_API_URL=` evento **o** `http://localhost:…` / URL de vuestro Fabric
-  - `QVAC_API_TOKEN=` *(evento; opcional si URL es localhost)*
-  - `QVAC_MAX_TOKENS=2000` (el modelo “piensa” antes; tokens bajos → respuesta vacía)
-  - `QVAC_TIMEOUT_MS=30000` (+ reintento 5xx en cliente)
+  - `QVAC_API_URL=` `https://64.226.114.64/v1/chat/completions`
+  - `QVAC_API_TOKEN=` token del evento
+  - `QVAC_API_URL_FALLBACK=` `https://<tunel-jose>.trycloudflare.com/v1/chat/completions`
+  - `QVAC_API_TOKEN_FALLBACK=` *(vacío OK en trycloudflare / localhost)*
+  - `QVAC_MAX_TOKENS=2000` · `QVAC_TIMEOUT_MS=60000`
+
+**Cómo usar el túnel de José si el equipo aún no lo tenía:** guía [`ops/qvac-fabric/TUNNEL.md`](../ops/qvac-fabric/TUNNEL.md) · Fabric local [`QVAC_FABRIC_LOCAL.md`](QVAC_FABRIC_LOCAL.md). La URL `*.trycloudflare.com` **caduca** al reiniciar `cloudflared`; José regenera y actualiza `QVAC_API_URL_FALLBACK` en Vercel + avisa en #91.
 
 ### Diagnóstico 503 / degradación (2026-12-10)
 
@@ -52,8 +57,9 @@ A veces responde **200** pero con `content` vacío y solo `reasoning_content` (p
 
 | Síntoma en la PWA | Causa probable | Qué hacer |
 |-------------------|----------------|-----------|
-| `degraded: http_503` + `source: fallback-local` | **Capacidad del servidor del evento** (busy), no bug de contexto | Reintentar; en demo usar Fabric propio (forma 1) |
-| `degraded: timeout` / `red` | Latencia o red | Subir timeout; Fabric local |
+| `degraded: http_503` + `source: fallback-local` | Evento busy **y** sin fallback / Mac apagada | Arrancar Fabric+túnel José; set `QVAC_API_URL_FALLBACK` |
+| `source: qvac-fabric-fallback` | Primario falló; contestó el túnel Mac | OK para demo — mencionar “Fabric del equipo” |
+| `degraded: timeout` / `red` | Latencia o red | Subir timeout; verificar túnel |
 | `degraded: sin_tokens` / `respuesta_vacia` | `max_tokens` corto vs razonamiento | Mantener `QVAC_MAX_TOKENS≥2000` |
 | HTTP **503** en `/api/qvac` con “Datos del modelo no disponibles” | No hay `plan_zonas` (archivos/BD vacíos) | Distinto: arreglar datos, no Fabric |
 | Respuesta OK amarrada al plan | Context injection + tools L2 funcionando | Nada |

@@ -11,6 +11,8 @@ import type { AppRole } from "@/lib/roles";
 
 interface RoleGateProps {
   onSelect: (role: AppRole) => void;
+  /** Vuelve a la landing ciudadana (#87). */
+  onVolver?: () => void;
   zonasCount?: number;
   prediosCount?: number;
 }
@@ -73,7 +75,7 @@ function RoleIcon({ role }: { role: AppRole }) {
   );
 }
 
-export function RoleGate({ onSelect, zonasCount, prediosCount }: RoleGateProps) {
+export function RoleGate({ onSelect, onVolver, zonasCount, prediosCount }: RoleGateProps) {
   // Monitoreo y campo piden el código institucional (se valida en el servidor, lib/acceso.ts).
   const [abierto, setAbierto] = useState(false);
   const [pidiendo, setPidiendo] = useState<AppRole | null>(null);
@@ -157,13 +159,24 @@ export function RoleGate({ onSelect, zonasCount, prediosCount }: RoleGateProps) 
             </a>
           </nav>
 
-          <button
-            type="button"
-            onClick={() => entrar("ciudadania")}
-            className="rounded-lg bg-[#0f3d3a] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#0b2f2d]"
-          >
-            Entrar como familia
-          </button>
+          <div className="flex items-center gap-2">
+            {onVolver && (
+              <button
+                type="button"
+                onClick={onVolver}
+                className="rounded-lg border border-[#d6cfc3] bg-white px-3.5 py-2 text-xs font-semibold text-[#1c1917] transition hover:border-[#1c1917]"
+              >
+                Volver
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => entrar("ciudadania")}
+              className="rounded-lg bg-[#0f3d3a] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#0b2f2d]"
+            >
+              Entrar como familia
+            </button>
+          </div>
         </div>
       </header>
 

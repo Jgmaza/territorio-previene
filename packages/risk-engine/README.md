@@ -41,6 +41,20 @@ python packages/risk-engine/score.py --clean <dir> --out <dir> [--out <dir> ...]
 python packages/risk-engine/scripts/validar_score.py   # dirección de variables + sensibilidad ±20 % de pesos
 ```
 
+## Persistencia BD (`--bd`, issue #50)
+
+```bash
+python packages/risk-engine/score.py --bd           # CSV + publica el run en Supabase
+python packages/risk-engine/score.py --bd --forzar  # publica aunque no haya cambios
+python packages/risk-engine/tests/test_persistir_score.py
+```
+
+- Dual-write L1: los CSV siguen siendo la fuente y el fallback de la PWA; `persistir_score.py` carga en la BD **exactamente** lo que quedó en `data/derived`.
+- Escribe `model_run` (`score_meta` → `pesos`, `cortes`, `indicadores` en jsonb) + `riesgo_inmueble` + `plan_zona` y publica con la función `publicar_model_run` (desmarca el run anterior y marca el nuevo en una sola transacción). No toca `incidente_potencial` (worker, #64).
+- `source_note = "score.py sha256:<huella de los 3 archivos>"`: si el run actual ya tiene esa huella no se escribe nada, así un cron no acumula runs idénticos.
+- Si la BD falla: CSV conservados, se borra el run a medias, exit code 1.
+- Variables: `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` (ver [`db/README.md`](../../db/README.md)). Reusa el cliente `packages/worker/bd.py`.
+
 ## Pendiente
 
 - Contrato JSON de contexto para QVAC (con @danelmott)

@@ -4,6 +4,8 @@ import { useMemo, useState } from "react";
 import type { PlanZona, RiesgoInmueble } from "@/lib/types";
 import { levelColor } from "@/lib/format";
 import { CANALES_OFICIALES_VERIFICADOS } from "@/lib/familiasView";
+import type { EstadoLluvia } from "@/lib/lluviaView";
+import { LluviaBadge } from "./LluviaBadge";
 import {
   contarFiltros,
   copCorto,
@@ -14,6 +16,14 @@ import {
   type AlertaL1,
   type FiltroPlan,
 } from "@/lib/l1Ui";
+import {
+  detalleLluvia,
+  etiquetaSenal,
+  nivelSenal,
+  type NivelSenal,
+  type SenalZona,
+  type SenalesTerritorio,
+} from "@/lib/senales";
 
 /* ------------------------------------------------------------------ */
 /* Átomos                                                              */
@@ -33,6 +43,28 @@ export function NivelPill({ nivel }: { nivel: string }) {
     >
       <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: color }} />
       {nivel}
+    </span>
+  );
+}
+
+const TONO_SENAL: Record<NivelSenal, { fg: string; bg: string }> = {
+  alerta: { fg: "#B42318", bg: "#FEE4E2" },
+  vigilancia: { fg: "#B54708", bg: "#FEF0C7" },
+  normal: { fg: "#3F6212", bg: "#ECFCCB" },
+  sin_dato: { fg: "#6B7280", bg: "#F3F4F6" },
+};
+
+/** Badge del estado de señales (lluvia vs umbral, incidentes) de una zona. */
+export function SenalBadge({ senal }: { senal: SenalZona | undefined }) {
+  const t = TONO_SENAL[nivelSenal(senal)];
+  const detalle = detalleLluvia(senal);
+  return (
+    <span
+      className="inline-flex whitespace-nowrap rounded-md px-2 py-0.5 text-[11px] font-medium"
+      style={{ color: t.fg, backgroundColor: t.bg }}
+      title={detalle ?? undefined}
+    >
+      {etiquetaSenal(senal)}
     </span>
   );
 }
@@ -141,15 +173,22 @@ export function DetalleZona({
   inmuebles,
   asignada,
   tieneAlerta,
+  lluvia,
   onAsignar,
   onVerAlerta,
+  senal,
+  onPreguntarQvac,
 }: {
   plan: PlanZona;
   inmuebles: RiesgoInmueble[];
   asignada: boolean;
   tieneAlerta: boolean;
+  lluvia: EstadoLluvia;
   onAsignar: () => void;
   onVerAlerta: () => void;
+  senal?: SenalZona;
+  /** Abre QVAC (actor prevencion) con el contexto de esta zona. */
+  onPreguntarQvac?: () => void;
 }) {
   const c = costosZona(plan);
   const predios = useMemo(
@@ -165,9 +204,12 @@ export function DetalleZona({
   return (
     <div className="flex flex-col gap-5 p-5 lg:p-6">
       <div>
-        <p className="text-[11px] font-medium uppercase tracking-wide text-[#6B7280]">
-          Predio prioritario · {plan.id_zona}
-        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          <p className="text-[11px] font-medium uppercase tracking-wide text-[#6B7280]">
+            Predio prioritario · {plan.id_zona}
+          </p>
+          <LluviaBadge estado={lluvia} />
+        </div>
         <p className="mt-1 text-lg font-semibold text-[#111827]">
           {top?.id_inmueble ?? plan.id_zona}
         </p>
@@ -220,6 +262,15 @@ export function DetalleZona({
             {plan.meta_reduccion_criticos} críticos menos
           </dd>
         </div>
+        <div className="flex items-center justify-between gap-4 px-3 py-2">
+          <dt className="text-[#6B7280]">Señal</dt>
+          <dd className="text-right">
+            <SenalBadge senal={senal} />
+            {detalleLluvia(senal) && (
+              <p className="mt-0.5 text-[11px] text-[#6B7280]">{detalleLluvia(senal)}</p>
+            )}
+          </dd>
+        </div>
       </dl>
 
       <div className="space-y-2">
@@ -244,6 +295,17 @@ export function DetalleZona({
       <p className="text-[11px] leading-relaxed text-[#6B7280] line-clamp-3">
         {plan.justificacion}
       </p>
+
+      {onPreguntarQvac && (
+        <button
+          type="button"
+          onClick={onPreguntarQvac}
+          className="inline-flex h-[42px] items-center justify-center gap-2 rounded-md border border-[#111827] bg-white px-4 text-xs font-semibold text-[#111827] hover:bg-[#F9FAFB]"
+        >
+          <span className="h-1.5 w-1.5 rounded-full bg-[#22C55E]" />
+          Explicar esta zona con QVAC
+        </button>
+      )}
 
       <div className="flex flex-wrap gap-2">
         <button
@@ -281,11 +343,14 @@ export function L1PrevencionView({
   planes,
   selectedZonaId,
   asignadas,
+  senales,
   onSelect,
 }: {
   planes: PlanZona[];
   selectedZonaId?: string | null;
   asignadas: Set<string>;
+  /** Señales del worker por zona (/api/senales); null mientras cargan o si no hay. */
+  senales?: SenalesTerritorio | null;
   onSelect: (plan: PlanZona) => void;
 }) {
   const [filtro, setFiltro] = useState<FiltroPlan>("todos");
@@ -328,27 +393,34 @@ export function L1PrevencionView({
 
       {/* Tabla desktop/tablet */}
       <div className="hidden min-h-0 flex-1 overflow-x-auto md:block">
-        <table className="w-full min-w-[720px] border-collapse text-left text-xs">
+        <table className="w-full min-w-[760px] border-collapse text-left text-xs">
           <thead>
             <tr className="border-b border-[#E5E7EB] text-[11px] font-medium uppercase tracking-wide text-[#6B7280]">
-              <th className="px-6 py-2.5 font-medium">Zona</th>
-              <th className="px-3 py-2.5 font-medium">Amenaza</th>
-              <th className="px-3 py-2.5 text-right font-medium">Críticos</th>
-              <th className="px-3 py-2.5 text-right font-medium">Impacto</th>
-              <th className="px-3 py-2.5 text-right font-medium">Costo</th>
-              <th className="px-6 py-2.5 text-right font-medium">Ahorro</th>
+              <th className="py-2.5 pl-4 pr-1 text-right font-medium" title="Orden de intervención del plan">Orden</th>
+              <th className="px-2 py-2.5 font-medium">Zona</th>
+              <th className="px-2 py-2.5 font-medium" title="Nivel de la zona y puntaje promedio (ponderado-v1)">Nivel · score</th>
+              <th className="px-2 py-2.5 font-medium">Medida</th>
+              <th className="px-2 py-2.5 text-right font-medium" title="Reubicar + mitigar + visitas">Costo plan</th>
+              <th className="px-2 py-2.5 text-right font-medium" title="Críticos + altos × 135 M: techo, no predicción">No actuar</th>
+              <th className="px-4 py-2.5 font-medium">Señal</th>
             </tr>
           </thead>
           <tbody>
             {filas.map((p, i) => {
-              const c = costosZona(p);
               const activa = selectedZonaId === p.id_zona;
               return (
                 <tr
                   key={p.id_zona}
                   onClick={() => onSelect(p)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      onSelect(p);
+                    }
+                  }}
+                  tabIndex={0}
                   aria-selected={activa}
-                  className={`cursor-pointer border-b border-[#F3F4F6] align-middle transition min-h-[62px] ${
+                  className={`l1-fila cursor-pointer border-b border-[#F3F4F6] align-middle transition ${
                     activa
                       ? "bg-[#F3F4F6] shadow-[inset_3px_0_0_#111827]"
                       : i % 2 === 0
@@ -356,30 +428,31 @@ export function L1PrevencionView({
                         : "bg-white hover:bg-[#F9FAFB]"
                   }`}
                 >
-                  <td className="h-[62px] px-6 py-3">
+                  <td className="h-[58px] py-3 pl-4 pr-1 text-right text-sm font-semibold tabular-nums text-[#111827]">
+                    {p.orden}
+                  </td>
+                  <td className="px-2 py-3">
                     <p className="font-semibold text-[#111827]">{p.id_zona}</p>
                     <p className="text-[11px] text-[#6B7280]">
-                      {ETIQUETA_MEDIDA[p.medida]} · prioridad {p.orden}
+                      {p.tipo_amenaza.replace(/_/g, " ")}
+                      {asignadas.has(p.id_zona) && " · asignada a Campo"}
                     </p>
                   </td>
-                  <td className="px-3 py-3 text-[#374151]">
-                    <p>{p.tipo_amenaza}</p>
-                    {asignadas.has(p.id_zona) && (
-                      <p className="text-[11px] text-[#111827]">Asignada a Campo</p>
-                    )}
-                  </td>
-                  <td className="px-3 py-3 text-right">
+                  <td className="px-2 py-3">
                     <NivelPill nivel={nivelZona(p)} />
-                    <span className="ml-2 font-medium text-[#111827]">{p.n_criticos}</span>
+                    <p className="mt-0.5 text-[11px] tabular-nums text-[#6B7280]">
+                      {p.puntaje_promedio.toLocaleString("es-CO")} · {p.n_criticos} críticos
+                    </p>
                   </td>
-                  <td className="px-3 py-3 text-right text-[#374151]">
-                    {p.n_hogares} hogares
+                  <td className="px-2 py-3 font-medium text-[#111827]">{ETIQUETA_MEDIDA[p.medida]}</td>
+                  <td className="px-2 py-3 text-right font-medium tabular-nums text-[#111827]">
+                    {copCorto(p.costo_plan_cop ?? costosZona(p).prevencionCop)}
                   </td>
-                  <td className="px-3 py-3 text-right font-medium text-[#111827]">
-                    {copCorto(c.prevencionCop)}
+                  <td className="px-2 py-3 text-right font-medium tabular-nums text-[#B42318]">
+                    {p.costo_no_actuar_cop ? copCorto(p.costo_no_actuar_cop) : "—"}
                   </td>
-                  <td className="px-6 py-3 text-right font-semibold text-[#111827]">
-                    x{c.factor}
+                  <td className="px-4 py-3">
+                    {senales ? <SenalBadge senal={senales.zonas[p.id_zona]} /> : <span className="text-[#9CA3AF]">—</span>}
                   </td>
                 </tr>
               );
@@ -418,9 +491,15 @@ export function L1PrevencionView({
                   <NivelPill nivel={nivelZona(p)} />
                 </div>
                 <p className="mt-2 text-xs text-[#374151]">
-                  Prevención {copCorto(c.prevencionCop)} · Emergencia {copCorto(c.emergenciaCop)} ·
-                  ahorro x{c.factor}
+                  Orden {p.orden} · score {p.puntaje_promedio.toLocaleString("es-CO")} · plan{" "}
+                  {copCorto(p.costo_plan_cop ?? c.prevencionCop)} · no actuar{" "}
+                  {p.costo_no_actuar_cop ? copCorto(p.costo_no_actuar_cop) : "—"}
                 </p>
+                {senales && (
+                  <div className="mt-1.5">
+                    <SenalBadge senal={senales.zonas[p.id_zona]} />
+                  </div>
+                )}
                 <p className="mt-1 text-[11px] text-[#6B7280]">
                   {p.n_criticos} críticos · {p.n_hogares} hogares · {p.n_personas} personas
                 </p>
@@ -437,6 +516,11 @@ export function L1PrevencionView({
 
       <p className="mt-auto border-t border-[#F3F4F6] px-4 py-3 text-[11px] text-[#6B7280] lg:px-6">
         Mostrando {filas.length} de {planes.length} zonas · ordenado por prioridad del plan
+        {senales?.generado_en && (
+          <>
+            {" "}· lluvia IDEAM {senales.tiempo_real ? "en tiempo real" : `con ${Math.round(senales.retraso_horas ?? 0)} h de retraso`}
+          </>
+        )}
       </p>
     </div>
   );

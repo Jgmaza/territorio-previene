@@ -108,11 +108,27 @@ Eso es el corazón del **plan integral**: prevención continua = dato fresco + m
 
 ## Definition of done — demo L1
 
-- [ ] Datos limpios cargados
-- [ ] Mapa PWA con polígonos y popups útiles
-- [ ] Tres recomendaciones IA demoables (riesgo / campo / familia-canales)
-- [ ] Un job documentado (aunque sea dry-run) que “consulta → limpia → rescore”
-- [ ] README: cómo correr PWA + cómo disparar el pipeline
+- [x] Datos limpios cargados (`data/clean` → `data/derived` / `apps/web/public/data`, `ponderado-v1`)
+- [x] Mapa PWA con polígonos y popups útiles (3 roles · RoleGate / códigos)
+- [x] Tres recomendaciones IA demoables (prevencion / campo / familias vía `/api/qvac` + Fabric)
+- [x] Un job documentado que “consulta → limpia → rescore” (`packages/worker` + `packages/risk-engine/score.py`)
+- [x] README: cómo correr PWA + pipeline (`apps/web/README.md`, `packages/*/README.md`)
+
+### Corte 2026-12-10 (antes de demo)
+
+**Hecho además del DoD:** contexto QVAC con score descompuesto (`componentesScore` + `score_meta`); worker IDEAM/UNGRD → `data/raw/ingest/`; PDF; visitas campo; Markdown en respuestas del chat; Fabric local en Mac (`ops/qvac-fabric`, modelo 0.6B OK latencia / calidad justa).
+
+**Pendiente para pasar a capa 2 (prioridad mañana):**
+
+| # | Qué | Quién |
+|---|-----|-------|
+| 1 | Smoke demo: PWA + Fabric propio (+ túnel si hace falta) sin 503 del evento | Ops / José + Danel |
+| 2 | Release usable: `dev` → `main` y/o URL Vercel (#80) | Equipo |
+| 3 | **Pitch 5+5** ensayado (`GUION_DEMO.md` + `PITCH_PROMESA.md`) | **@Jgmaza** |
+| 4 | **Doc integración ≤3 pág.** listo para entrega (`INTEGRACION.md`) | **@Jgmaza** |
+| 5 | (Opcional) Modelo 7B+ si el 0.6B no convence en vivo | Ops |
+
+**No bloquea L1 / es L2:** auth cédula + push (#68), worker→BD (#62/#64), SDK voz/visor, pixel-perfect Turriago (#53).
 
 ## Cómo aporta cada quien al MVP
 

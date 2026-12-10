@@ -57,28 +57,48 @@ No mergear a `main` sin revisión explícita del equipo.
 
 ## 3. Deploy PWA (Vercel)
 
-Vercel MCP del workspace puede requerir auth la primera vez.
+**Proyecto:** `jose-mazas-projects/territorio-previene`  
+**URL prod (CLI, 2026-12-10):** https://territorio-previene.vercel.app  
+**Root del build:** `apps/web` (link local + `apps/web/vercel.json`).
 
-1. Importar repo `Jgmaza/territorio-previene`  
-2. **Root directory:** `apps/web`  
-3. **Build:** `pnpm install && pnpm build` (o defaults Next)  
-4. **Production branch:** `main`  
-5. Preview opcional desde `dev`  
+### CI / CD
 
-### Variables de entorno (Production)
+| Pieza | Estado |
+|-------|--------|
+| **CI** | GitHub Actions [`.github/workflows/ci-web.yml`](../.github/workflows/ci-web.yml) — test QVAC + `pnpm build` en PR/push `dev`/`main` |
+| **CD** | Conectar el repo en Vercel → Production branch **`main`** → cada merge a `main` redeploy. Si Git no está conectado aún: Dashboard → Project → Settings → Git → Connect `Jgmaza/territorio-previene`, **Root Directory = `apps/web`**. Mientras tanto: `cd apps/web && npx vercel deploy --prod` |
+
+### LLM momentáneo (evento + túnel Mac de José)
+
+**Si no tenías el túnel configurado:** José arranca Fabric + `cloudflared` y reparte la URL `*.trycloudflare.com` → ponerla en `QVAC_API_URL_FALLBACK` (Vercel + `.env.local`). Pasos: [`ops/qvac-fabric/TUNNEL.md`](../ops/qvac-fabric/TUNNEL.md). Topología/reintentos: [`QVAC_TOPOLOGY.md`](QVAC_TOPOLOGY.md). Owner smoke: **#91** (@danelmott).
+
+| Variable | Valor demo |
+|----------|------------|
+| `QVAC_API_URL` | Endpoint evento `64.226.114.64` |
+| `QVAC_API_TOKEN` | Token del evento |
+| `QVAC_API_URL_FALLBACK` | Túnel Cloudflare → Fabric en la Mac de José |
+| `QVAC_API_TOKEN_FALLBACK` | vacío (túnel / localhost) |
+
+Smoke prod: `POST /api/qvac` → `source: qvac-fabric` (primario). Si el evento da 5xx → `qvac-fabric-fallback`.
+
+Fabric local + costeo: [`ops/qvac-fabric/BENCH.md`](../ops/qvac-fabric/BENCH.md).
+
+### Variables de entorno (Production / Preview) — ya cargadas en Vercel
 
 | Variable | Obligatoria | Notas |
 |----------|-------------|-------|
 | `QVAC_MODE` | sí | `fabric` |
-| `QVAC_API_URL` | sí | URL Fabric **propio** (túnel/GPU) o evento solo si no hay plan B |
-| `QVAC_API_TOKEN` | si no es localhost | Token evento **o** token/basic que pongan delante de su Fabric |
+| `QVAC_API_URL` | sí | Primario: endpoint del evento |
+| `QVAC_API_TOKEN` | sí (evento) | Token del hack |
+| `QVAC_API_URL_FALLBACK` | sí (demo) | Túnel → Mac |
+| `QVAC_API_TOKEN_FALLBACK` | no | vacío en trycloudflare |
 | `QVAC_MAX_TOKENS` | recomendado | `2000` |
 | `QVAC_TIMEOUT_MS` | recomendado | `60000` |
 | `QVAC_TOOLS` | opcional | `off` si el Fabric propio no soporta tools aún |
-| `ACCESO_CODIGO_MONITOREO` / `ACCESO_CODIGO_CAMPO` | sí en demo pública | Stopgap #75 |
-| `SESSION_SECRET` (o el nombre que use `lib/acceso.ts`) | sí | Firmar cookies |
-| `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` | opcional | Si quieren lectura BD; si no, CSV en `public/data` |
-| `NEXT_PUBLIC_APP_URL` | recomendado | URL canónica del deploy |
+| `ACCESO_CODIGO_MONITOREO` / `ACCESO_CODIGO_CAMPO` | sí en demo pública | Stopgap #75 — ver 1Password / equipo (también en `.env.local` local) |
+| `SESION_SECRETO` | sí | Firmar cookies (≥16 chars) |
+| `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` / `SUPABASE_ANON_KEY` | opcional | Fallback a CSV en `public/data` si falla BD |
+| `NEXT_PUBLIC_APP_URL` | recomendado | `https://territorio-previene.vercel.app` |
 
 **Nunca** `NEXT_PUBLIC_` para service role ni token QVAC.
 
@@ -135,10 +155,14 @@ curl -sS "$QVAC_API_URL" -H "Content-Type: application/json" \
 2. O apuntar `QVAC_API_URL` otra vez al evento (solo si está sano) / a otro Fabric  
 3. Revert PR en `main` solo con acuerdo del equipo  
 
-## 7. Orden sugerido esta semana
+## 7. Orden — demo MVP (corte 2026-12-10 → mañana)
 
-1. Documentar y probar Fabric en Mac de José (esta guía + `QVAC_FABRIC_LOCAL.md`)  
-2. Túnel de prueba + `pnpm dev` local apuntando al Fabric local  
-3. Auth Vercel + project + env (sin merge aún)  
-4. Cuando el equipo diga “release”: PR `dev` → `main` + deploy production  
-5. (Opcional) Migrar Fabric de Mac → GPU si la demo necesita 24/7 o 27B  
+**Estado:** DoD L1 en `MVP_L1.md` marcado. Fabric local probado (`ops/qvac-fabric`). PWA en `dev` (`pnpm dev` → :3000). José: **pitch + `INTEGRACION.md`**. Capa 2 solo si el smoke MVP pasa.
+
+1. [x] Fabric en Mac + docs (`QVAC_FABRIC_LOCAL.md`, bench/costeo 1 día)  
+2. [x] Túnel Cloudflare + `QVAC_API_URL_FALLBACK` (evento primario → Mac si 5xx/red)  
+3. [ ] Smoke: 3 roles → QVAC `qvac-fabric` o `qvac-fabric-fallback` + Markdown legible  
+4. [ ] Release: PR `dev` → `main` y/o URL demo (#80)  
+5. [ ] Pitch ensayado + integración ≤3 pág. (José)  
+6. [ ] (Opcional) GPU/7B solo si hace falta calidad en el pitch (~$2–7 / pocas horas)  
+7. Go/no-go **capa 2** (cédula/push/SDK) después del MVP en vivo
