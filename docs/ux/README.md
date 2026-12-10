@@ -6,6 +6,12 @@
 
 Este documento describe **quién usa cada interfaz, qué información ve y cómo interactúa**. La información técnica (datos, modelo, integración) vive en los issues de datos y de la PWA.
 
+## Referencia gráfica (MediAgent)
+
+Theme de producto claro (canvas sage + CTA lime + hairlines) traído de MediAgent para actualizar la PWA sin tocar la semántica de riesgo/mapa:
+
+→ [`referencia-mediagent/README.md`](referencia-mediagent/README.md)
+
 ## Flujo MVP (producto)
 
 1. Foto cuaderno (origen): ![cuaderno](flujo-mvp-jose.jpg)

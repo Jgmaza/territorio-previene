@@ -53,4 +53,5 @@ Fuentes binarias (referencia): `.docx` y `.pdf` en esta carpeta.
 |-----|-----------|
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Flujo Git / PRs |
 | [`PLANES/`](PLANES/) | Planes por persona |
-| [`ux/README.md`](ux/README.md) | UX |
+| [`ux/README.md`](ux/README.md) | UX (flujos por rol) |
+| [`ux/referencia-mediagent/`](ux/referencia-mediagent/) | Theme MediAgent como referencia UX/UI para refresh gráfico |
