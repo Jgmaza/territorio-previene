@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Inter, Source_Sans_3 } from "next/font/google";
+import "material-symbols/rounded.css";
 import "./globals.css";
 
 const display = Fraunces({
