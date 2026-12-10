@@ -92,6 +92,8 @@ async function llamar(cfg: QvacConfig, cuerpo: Record<string, unknown>, timeoutM
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), timeoutMs);
   try {
+    // Fabric propio (Mac/túnel) exige `model`; el del evento usa el default del servidor si se omite.
+    const model = cfg.model || (esFabricPropio(cfg.url) ? "territorio" : undefined);
     const res = await fetch(cfg.url, {
       method: "POST",
       signal: ctl.signal,
@@ -99,7 +101,7 @@ async function llamar(cfg: QvacConfig, cuerpo: Record<string, unknown>, timeoutM
         "Content-Type": "application/json",
         ...(cfg.token ? { Authorization: `Bearer ${cfg.token}` } : {}),
       },
-      body: JSON.stringify({ ...(cfg.model ? { model: cfg.model } : {}), temperature: 0.3, max_tokens: cfg.maxTokens, ...cuerpo }),
+      body: JSON.stringify({ ...(model ? { model } : {}), temperature: 0.3, max_tokens: cfg.maxTokens, ...cuerpo }),
     });
     if (!res.ok) return { ok: false, reason: `http_${res.status}` };
     return { ok: true, data: await res.json() };
