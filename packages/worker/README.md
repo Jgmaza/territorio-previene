@@ -26,6 +26,22 @@ Si una fuente falla, el comando termina con exit code 1, avisa por stderr y **co
 
 No hay datos personales: lluvia por estación y eventos por municipio. Del UNGRD se descartan los campos de texto libre (`comentarios`).
 
+## Persistir en Supabase (`--bd`, issue #64)
+
+```bash
+export SUPABASE_URL=https://<proyecto>.supabase.co
+export SUPABASE_SERVICE_ROLE_KEY=...        # secreto de servidor: no va al repo, al navegador ni a los logs
+python packages/worker/ingest.py all --bd   # escribe los JSON y además carga la BD
+```
+
+Requiere que `db/schema.sql` esté aplicado y las zonas sembradas (#62, de @Jgmaza/@Drave18): `lluvia_zona.id_zona` es llave foránea a `zona`.
+Cliente en `bd.py` (PostgREST por HTTPS, solo stdlib). Pruebas: `python3 packages/worker/tests/test_persistir.py` (servidor falso, no toca ninguna BD).
+
+- Los JSON de `data/raw/ingest/` siguen siendo la fuente y el fallback: si la BD falla no se borran y el comando termina con exit 1; se reintenta con `--bd`.
+- Cada corrida entra a `ingest_run` con `ok=false` y pasa a `ok=true` solo cuando sus filas hijas quedaron completas, así `v_lluvia_zona_actual` nunca lee una corrida a medias.
+- `incidente_potencial`: cada corrida de lluvia da por superadas las alertas vigentes anteriores (`vigente=false`) y crea una por zona en `vigilancia` o `sobre_umbral` (el título dice cuántas horas de retraso trae el dato). Los eventos UNGRD solo generan incidente si son de los últimos 30 días; los históricos quedan en `ungrd_evento`.
+- La hora de IDEAM llega sin zona horaria; se guarda como hora de Colombia (`-05:00`), la misma con la que el worker calcula `retraso_horas`.
+
 ## Lo que hay que saber de las fuentes
 
 - **IDEAM lluvia (`s54a-sgyg`) no es tiempo real.** Mide cada 10 min, pero el portal lo publica en lote diario y con ~1 día de retraso (frecuencia declarada: *Diaria*). El worker ancla la ventana a la última observación del dataset (no al reloj) y reporta `retraso_horas`; `tiempo_real` es `true` solo si el retraso es ≤ 3 h. Consultarlo cada 15–60 min no trae datos nuevos. Para la demo de alerta por lluvia se usa `lluvia_horaria_sep2026.csv` del sample.
