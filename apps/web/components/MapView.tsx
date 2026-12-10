@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   MapContainer,
-  TileLayer,
   GeoJSON,
   CircleMarker,
   Marker,
@@ -23,6 +22,7 @@ import { formatCop, levelColor, levelLabel } from "@/lib/format";
 import { badgeZona, type SenalesTerritorio } from "@/lib/senales";
 import { COLOR_NIVEL, suavizarLineas, suavizarPoligonos } from "@/lib/mapa3d/datos";
 import { nivelZonaFamilias } from "@/lib/familiasView";
+import { BaseTileLayer } from "./BaseTileLayer";
 
 /** Centro de cada zona (unión de sus polígonos), para anclar los badges de alerta. */
 function centrosZona(geojson: FeatureCollection): Record<string, [number, number]> {
@@ -214,11 +214,7 @@ export function MapView({
       className="h-full w-full"
       scrollWheelZoom
     >
-      <TileLayer
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a>'
-        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-        className="mapa-teselas"
-      />
+      <BaseTileLayer />
       <FitBounds geojson={geojson} />
       <GeoJSON
         key={`zonas-${role}-${selectedZonaId ?? ""}-${Object.keys(planByZona).length}`}
