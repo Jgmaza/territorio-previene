@@ -62,6 +62,18 @@ Modo **campo**: cola de "Siguientes visitas" (críticos y altos por orden de zon
 
 Token solo server-side.
 
+## PDF (plantillas, sin IA)
+
+`POST /api/pdf` con `{ "tipo": "inmueble"|"zona"|"familia", "actor", "id_zona"?, "id_inmueble"?, "visita"? }` devuelve un PDF A4. **El LLM no redacta ni rellena nada**: `lib/pdfFicha.ts` arma el contenido con las filas de `plan_zonas.csv` / `riesgo_inmuebles.csv`, la señal de lluvia y textos fijos; `lib/pdfRender.ts` lo dibuja con `pdf-lib`. El botón «Descargar PDF» del panel usa la plantilla que corresponde al rol.
+
+| Plantilla | Quién | Contenido |
+|---|---|---|
+| `inmueble` | monitoreo, campo | Puntaje, nivel, factores, medida, ocupantes registrados, zona, lluvia, **checklist de visita** (casillas; marca cumple/problema si se envía la `visita` guardada) y espacio para notas y firmas. Sin coordenadas ni costos |
+| `zona` | monitoreo (con costos y críticos por prioridad), campo (sin costos) | Resumen, cobertura por medida, meta, justificación |
+| `familia` | cualquier rol | Solo agregados de la zona: nivel, barrios, qué hacer (texto fijo por amenaza) y canales oficiales verificados. Sin inmuebles, hogares ni costos |
+
+El pie de cada PDF indica la versión del modelo, de dónde salieron los datos y el retraso de la lluvia (IDEAM no es tiempo real). Pruebas: `node --test apps/web/tests/pdf.test.mjs`.
+
 ## PWA
 
 `/manifest.webmanifest` — en móvil: añadir a pantalla de inicio.

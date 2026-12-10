@@ -74,7 +74,7 @@ export function limpiarVisita(raw: unknown): Visita | null {
   return { estado, checklist, notas };
 }
 
-function senalLluvia(d: Datos, idZona: string) {
+export function senalLluvia(d: Datos, idZona: string) {
   const l = d.lluviaZonas;
   const z = l?.zonas?.find((x: Row) => x.id_zona === idZona);
   if (!l || !z) return null;
@@ -105,7 +105,7 @@ function historicoUngrd(d: Datos, tipo: string) {
   };
 }
 
-function resumenPlan(p: Row, conCostos: boolean) {
+export function resumenPlan(p: Row, conCostos: boolean) {
   const base = {
     id_zona: p.id_zona, tipo_amenaza: p.tipo_amenaza, medida: p.medida, orden: n(p.orden),
     n_inmuebles: n(p.n_inmuebles), n_personas: n(p.n_personas),
