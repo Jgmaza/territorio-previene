@@ -152,3 +152,15 @@ def persistir(out: Path, fuente: str, db: Supabase | None = None) -> tuple[dict,
         except Exception as e:  # noqa: BLE001
             fallos.append(f"bd {nombre}: {e}")
     return resumen, fallos
+
+
+def persistir_planes(db: Supabase, ruta: Path) -> int:
+    """planes_inmueble.json -> tabla `plan_inmueble` (propuesta en docs/WORKER_COLA.md). Upsert por (id_inmueble, model_version)."""
+    doc = json.loads(ruta.read_text(encoding="utf-8"))
+    filas = [{
+        "id_inmueble": p["id_inmueble"], "id_zona": p["id_zona"], "model_version": p["model_version"], "prioridad": p["prioridad"],
+        "medida": p["medida"], "nivel": p["nivel"], "puntaje": p["puntaje"], "puntaje_despues": p.get("puntaje_despues"),
+        "acciones": p["acciones"], "costo_estimado_cop": p["costo_estimado_cop"], "por_que": p["por_que"],
+        "narrativa": p["narrativa"], "narrativa_origen": p["narrativa_origen"], "generado_en": p["generado_en"],
+    } for p in doc["planes"].values()]
+    return db.insertar("plan_inmueble", filas, on_conflict="id_inmueble,model_version") if filas else 0

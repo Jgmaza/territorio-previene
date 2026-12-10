@@ -16,12 +16,22 @@ Cron equivalente (1× día basta, ver abajo): `0 9 * * * cd /ruta/repo && python
 Opcional: `SODA_APP_TOKEN` en el entorno sube el límite de peticiones de datos.gov.co.
 Si una fuente falla, el comando termina con exit code 1, avisa por stderr y **conserva el archivo anterior** (escritura atómica); la otra fuente se procesa igual.
 
+## Worker completo: plan de mejoramiento con cola
+
+`worker.py` envuelve este ingest y además genera, con una **cola** (SQLite), el plan de mejoramiento de cada inmueble: plan base determinista + narrativa de QVAC Fabric para críticos y altos. Detalle, reglas y tabla propuesta en [`docs/WORKER_COLA.md`](../../docs/WORKER_COLA.md).
+
+```bash
+python3 packages/worker/worker.py ciclo --sin-fetch --sin-llm   # plan base de los 910 inmuebles, sin red
+python3 packages/worker/worker.py ciclo --bd                    # fetch + cola + plan + Supabase
+```
+
 ## Salidas (`data/raw/ingest/`)
 
 | Archivo | Contenido |
 |---|---|
 | `lluvia_ideam.json` | 3 estaciones IDEAM de Barranquilla: mm en 1 h / 3 h / 24 h, máximo de 1 h móvil y la serie de 10 min. Incluye `retraso_horas` y `tiempo_real` |
 | `lluvia_zonas.json` | Cruce con las 14 zonas: estación más cercana, umbral de la zona (mm/h) y `estado` |
+| `planes_inmueble.json` | Plan de mejoramiento por inmueble (`worker.py`): acciones, medida, puntaje esperado y narrativa |
 | `ungrd_atlantico.json` | Emergencias UNGRD de Atlántico normalizadas (128 eventos) y agregados por evento, año y amenaza del reto |
 
 No hay datos personales: lluvia por estación y eventos por municipio. Del UNGRD se descartan los campos de texto libre (`comentarios`).
