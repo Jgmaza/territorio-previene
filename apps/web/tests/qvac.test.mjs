@@ -28,6 +28,17 @@ test("familias: solo agregados de la zona (sin inmuebles, costos ni vulnerables)
   assert.ok(["alto", "medio", "bajo"].includes(r.context.zona.riesgo_zona));
 });
 
+test("familias: la medida de la zona se explica como acción de la autoridad, no como orden para cada familia", () => {
+  const reubicar = datos.planes.find((p) => p.medida === "reubicar");
+  const z = ok(construirContexto("familias", datos, { id_zona: reubicar.id_zona })).context.zona;
+  assert.equal(z.medida_plan, "reubicar");
+  assert.match(z.medida_plan_alcance, /no es una instrucción para cada familia/);
+  assert.match(z.medida_plan_alcance, /vivienda por vivienda/);
+  const otra = datos.planes.find((p) => p.medida !== "reubicar");
+  const zo = ok(construirContexto("familias", datos, { id_zona: otra.id_zona })).context.zona;
+  assert.doesNotMatch(zo.medida_plan_alcance, /reubicaci/);
+});
+
 test("familias: solo canales verificados y filtrados por amenaza", () => {
   const incendio = datos.planes.find((p) => p.tipo_amenaza === "incendio_forestal");
   const c = ok(construirContexto("familias", datos, { id_zona: incendio.id_zona })).context.canales_verificados;

@@ -29,8 +29,9 @@ jobs:
           cache-dependency-path: apps/web/pnpm-lock.yaml
       - name: Install
         run: pnpm install --frozen-lockfile
-      - name: Unit tests (QVAC context / client)
-        run: node --test tests/qvac.test.mjs tests/qvacTools.test.mjs tests/landing.test.mjs tests/ciudadano.test.mjs tests/navegacion.test.mjs tests/monitoreo_senales.test.mjs tests/cola_campo.test.mjs tests/mapa3d.test.mjs tests/push.test.mjs
+      # Todas las pruebas de tests/: una prueba nueva entra al CI sin tocar este archivo.
+      - name: Unit tests
+        run: node --test tests/*.test.mjs
       - name: Build
         run: pnpm build
         env:
