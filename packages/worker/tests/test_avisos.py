@@ -12,7 +12,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from avisos import AvisosError, despachar  # noqa: E402
 
-SECRETO = "secreto-de-despacho-1234567890"
+SECRETO = "s" * 24  # valores de prueba, no credenciales
 
 
 class Web(BaseHTTPRequestHandler):
@@ -59,10 +59,10 @@ class Pruebas(unittest.TestCase):
 
     def test_secreto_malo_da_error_con_pista_y_sin_secreto(self):
         with self.assertRaises(AvisosError) as e:
-            despachar({"PUSH_DESPACHO_URL": self.url, "PUSH_DESPACHO_SECRETO": "otro-secreto-que-no-es-1234"})
+            despachar({"PUSH_DESPACHO_URL": self.url, "PUSH_DESPACHO_SECRETO": "x" * 24})
         self.assertIn("401", str(e.exception))
         self.assertIn("PUSH_DESPACHO_SECRETO", str(e.exception))
-        self.assertNotIn("otro-secreto", str(e.exception))
+        self.assertNotIn("x" * 24, str(e.exception))
 
     def test_http_remoto_rechazado(self):
         with self.assertRaises(AvisosError):
@@ -75,7 +75,7 @@ class Pruebas(unittest.TestCase):
         with mock.patch.dict("os.environ", {"PUSH_DESPACHO_URL": "", "PUSH_DESPACHO_SECRETO": ""}):
             ingest._avisar(fallos)
         self.assertEqual(fallos, [])
-        with mock.patch.dict("os.environ", {"PUSH_DESPACHO_URL": self.url, "PUSH_DESPACHO_SECRETO": "malo-malo-malo-malo"}):
+        with mock.patch.dict("os.environ", {"PUSH_DESPACHO_URL": self.url, "PUSH_DESPACHO_SECRETO": "x" * 24}):
             ingest._avisar(fallos)
         self.assertEqual(len(fallos), 1)
         self.assertTrue(fallos[0].startswith("push: "))
