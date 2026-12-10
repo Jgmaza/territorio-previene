@@ -3,7 +3,7 @@
 El envío real (cifrado Web Push + VAPID) lo hace la web en POST /api/push/despachar: aquí solo se le avisa que
 hay alertas nuevas. Repetir la llamada no duplica avisos (la web deduplica por zona, severidad y día).
 
-    PUSH_DESPACHO_URL       https://territorio-previene.vercel.app/api/push/despachar
+    PUSH_DESPACHO_URL       https://ceiba-hack.vercel.app/api/push/despachar
     PUSH_DESPACHO_SECRETO   el mismo valor que en la web (≥ 16 caracteres). Secreto: no va al repo ni a los logs.
 
 Sin estas dos variables el push está apagado y `despachar` devuelve None (no es un error).

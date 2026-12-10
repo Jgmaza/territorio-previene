@@ -6,4 +6,4 @@ La fuente de verdad del storyboard es código:
 - UI Canva (scroll horizontal): [`/pitch`](../../apps/web/app/pitch/page.tsx)
 - Guion: [`../GUION_DEMO.md`](../GUION_DEMO.md)
 
-Abrir: http://localhost:3000/pitch · prod: https://territorio-previene.vercel.app/pitch
+Abrir: http://localhost:3000/pitch · prod: https://ceiba-hack.vercel.app/pitch
