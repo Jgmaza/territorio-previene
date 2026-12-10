@@ -1,10 +1,28 @@
 // Ejecutar: node --test apps/web/tests/acceso.test.mjs   (Node >= 22)
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { codigoValido, crearLimitador, crearToken, leerAcceso, leerToken, puedeActuar, resolverRolPorCodigo, rolDeSesion } from "../lib/acceso.ts";
+import {
+  crearLimitador,
+  crearToken,
+  hashPassword,
+  leerAcceso,
+  leerToken,
+  normalizarUsuario,
+  parseCredencialLogin,
+  puedeActuar,
+  resolverRolDemoLocal,
+  rolDeSesion,
+  rolInstitucional,
+  verifyPassword,
+} from "../lib/acceso.ts";
 
 const SEC = "secreto-de-prueba-largo-123";
-const env = { ACCESO_CODIGO_MONITOREO: "mon-1", ACCESO_CODIGO_CAMPO: "campo-1", SESION_SECRETO: SEC, NODE_ENV: "production" };
+const envBd = {
+  SUPABASE_URL: "https://x.supabase.co",
+  SUPABASE_SERVICE_ROLE_KEY: "k",
+  SESION_SECRETO: SEC,
+  NODE_ENV: "production",
+};
 
 test("token: ida y vuelta, firma alterada, secreto ajeno y vencimiento", () => {
   const t = crearToken("campo", SEC, 1_000_000, 60);
@@ -29,41 +47,48 @@ test("matriz de permisos: familias público, campo ve campo, prevención solo mo
   assert.equal(puedeActuar("monitoreo", "campo"), true);
 });
 
-test("códigos: correcto, incorrecto, vacío y rol sin código", () => {
-  const cfg = leerAcceso(env);
-  assert.equal(codigoValido(cfg, "monitoreo", "mon-1"), true);
-  assert.equal(codigoValido(cfg, "monitoreo", "campo-1"), false, "el código de campo no abre monitoreo");
-  assert.equal(codigoValido(cfg, "campo", ""), false);
-  assert.equal(codigoValido(cfg, "campo", 123), false);
-  assert.equal(codigoValido(leerAcceso({ ...env, ACCESO_CODIGO_CAMPO: undefined }), "campo", "campo-1"), false);
+test("password scrypt: hash y verify", () => {
+  const h = hashPassword("admin");
+  assert.ok(h.startsWith("scrypt$"));
+  assert.equal(verifyPassword("admin", h), true);
+  assert.equal(verifyPassword("otro", h), false);
+  assert.equal(verifyPassword("admin", "basura"), false);
 });
 
-test("login unificado (#112): el código resuelve el rol sin pedir cuál es", () => {
-  const cfg = leerAcceso(env);
-  assert.equal(resolverRolPorCodigo(cfg, "mon-1"), "monitoreo");
-  assert.equal(resolverRolPorCodigo(cfg, "campo-1"), "campo");
-  assert.equal(resolverRolPorCodigo(cfg, "otro"), null);
-  assert.equal(resolverRolPorCodigo(cfg, ""), null);
-  // Si el mismo string estuviera en ambos, gana monitoreo
-  const mismo = leerAcceso({ ...env, ACCESO_CODIGO_MONITOREO: "x", ACCESO_CODIGO_CAMPO: "x" });
-  assert.equal(resolverRolPorCodigo(mismo, "x"), "monitoreo");
+test("credencial login en cedula_hash", () => {
+  const h = hashPassword("campo");
+  const packed = `login:campo:${h}`;
+  const cred = parseCredencialLogin(packed);
+  assert.deepEqual(cred, { login: "campo", passwordHash: h });
+  assert.equal(verifyPassword("campo", cred.passwordHash), true);
+  assert.equal(parseCredencialLogin("af2bc97c"), null);
+  assert.equal(parseCredencialLogin("login:x:plain"), null);
 });
 
-test("modo abierto solo en desarrollo y sin códigos; en producción se niega", () => {
+test("usuarios demo: admin→monitoreo, campo→campo", () => {
+  assert.equal(resolverRolDemoLocal("admin", "admin"), "monitoreo");
+  assert.equal(resolverRolDemoLocal("campo", "campo"), "campo");
+  assert.equal(resolverRolDemoLocal("admin", "x"), null);
+  assert.equal(normalizarUsuario("  Admin "), "admin");
+  assert.equal(rolInstitucional("monitoreo"), "monitoreo");
+  assert.equal(rolInstitucional("ciudadania"), null);
+});
+
+test("modo abierto solo en desarrollo y sin BD; con BD nunca abierto", () => {
   const dev = leerAcceso({ NODE_ENV: "development" });
   assert.equal(dev.abierto, true);
   assert.equal(rolDeSesion(undefined, dev), "monitoreo");
   const prod = leerAcceso({ NODE_ENV: "production" });
   assert.equal(prod.abierto, false);
   assert.equal(rolDeSesion(undefined, prod), null);
-  assert.equal(leerAcceso({ ...env, NODE_ENV: "development" }).abierto, false, "con códigos configurados nunca queda abierto");
+  assert.equal(leerAcceso({ ...envBd, NODE_ENV: "development" }).abierto, false, "con BD nunca queda abierto");
 });
 
 test("sesión: sin cookie no hay rol; con cookie válida sí; secreto corto no sirve", () => {
-  const cfg = leerAcceso(env);
+  const cfg = leerAcceso(envBd);
   assert.equal(rolDeSesion(undefined, cfg), null);
   assert.equal(rolDeSesion(crearToken("monitoreo", SEC), cfg), "monitoreo");
-  assert.equal(leerAcceso({ ...env, SESION_SECRETO: "corto" }).secreto, null);
+  assert.equal(leerAcceso({ ...envBd, SESION_SECRETO: "corto" }).secreto, null);
 });
 
 test("limitador: bloquea tras N fallos, libera con la ventana y con éxito", () => {
@@ -72,7 +97,9 @@ test("limitador: bloquea tras N fallos, libera con la ventana y con éxito", () 
   assert.equal(l.bloqueado("ip", 500), true);
   assert.equal(l.bloqueado("otra", 500), false);
   assert.equal(l.bloqueado("ip", 1500), false, "la ventana vence");
-  l.falla("x", 0); l.falla("x", 0); l.falla("x", 0);
+  l.falla("x", 0);
+  l.falla("x", 0);
+  l.falla("x", 0);
   l.ok("x");
   assert.equal(l.bloqueado("x", 1), false);
 });

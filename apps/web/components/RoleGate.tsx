@@ -1,11 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
 import type { RolAcceso } from "@/lib/acceso";
 import { Icon } from "./Icon";
 import { Logo } from "./Logo";
-import { FormCodigo } from "./FormCodigo";
+import { FormLogin } from "./FormLogin";
 import { Button } from "@/components/ui/button";
 
 interface RoleGateProps {
@@ -13,19 +12,9 @@ interface RoleGateProps {
 }
 
 /**
- * Acceso institucional unificado (#112).
- * Misma piel que la landing: canvas, hairlines, Manrope display, CTA negro.
+ * Acceso institucional: layout de 2 columnas + login usuario/contraseña.
  */
 export function RoleGate({ onSelect }: RoleGateProps) {
-  const [abierto, setAbierto] = useState(false);
-
-  useEffect(() => {
-    fetch("/api/acceso")
-      .then((r) => r.json())
-      .then((s) => setAbierto(!!s.abierto))
-      .catch(() => {});
-  }, []);
-
   return (
     <div className="tema-bn flex min-h-dvh flex-col bg-canvas-soft text-ink">
       <header className="lp-header sticky top-0 z-30">
@@ -56,7 +45,7 @@ export function RoleGate({ onSelect }: RoleGateProps) {
               Entrar al equipo.
             </h1>
             <p className="mt-6 max-w-md text-base leading-relaxed text-body sm:text-lg">
-              Un código. Según tu rol abres Monitoreo (gestión y costos) o Campo (brigada y visitas).
+              Usuario y contraseña. Según tu cuenta abres Monitoreo (gestión y costos) o Campo (brigada y visitas).
             </p>
             <ul className="mt-8 max-w-md space-y-3 border-y border-hairline py-5 text-sm text-body">
               <li className="flex gap-3">
@@ -84,36 +73,11 @@ export function RoleGate({ onSelect }: RoleGateProps) {
 
           <section className="flex items-center border-t border-hairline bg-canvas px-5 py-12 lg:border-l lg:border-t-0 lg:px-10 lg:py-20">
             <div className="lp-entrada w-full max-w-md">
-              <h2 className="font-display text-2xl tracking-[-0.02em] text-ink sm:text-3xl">Código de acceso</h2>
-              <p className="mt-2 text-sm leading-relaxed text-body">
-                El que te dio tu entidad.
-                {abierto ? " En esta prueba local el acceso está abierto." : ""}
-              </p>
-
-              {abierto ? (
-                <div className="mt-8 flex flex-col gap-3">
-                  <Button type="button" size="lg" onClick={() => onSelect("monitoreo")} className="w-full justify-between">
-                    Entrar a Monitoreo
-                    <Icon name="arrow_forward" size={18} />
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="lg"
-                    onClick={() => onSelect("campo")}
-                    className="w-full justify-between"
-                  >
-                    Entrar a Campo
-                    <Icon name="arrow_forward" size={18} />
-                  </Button>
-                  <p className="text-xs text-mute">Visible solo sin códigos en el entorno (desarrollo).</p>
-                </div>
-              ) : (
-                <div className="mt-8">
-                  <FormCodigo onValidado={onSelect} submitLabel="Entrar" size="lg" />
-                </div>
-              )}
-
+              <h2 className="font-display text-2xl tracking-[-0.02em] text-ink sm:text-3xl">Iniciar sesión</h2>
+              <p className="mt-2 text-sm leading-relaxed text-body">Usuario y contraseña de tu entidad.</p>
+              <div className="mt-8">
+                <FormLogin onValidado={onSelect} />
+              </div>
               <p className="mt-10 text-xs leading-relaxed text-mute">
                 Solo personal de gestión del riesgo y brigadas. Ley 1581 de 2012.
               </p>

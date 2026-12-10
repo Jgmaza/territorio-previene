@@ -5,7 +5,7 @@ import { flushSync } from "react-dom";
 import type { FeatureCollection } from "geojson";
 import { RoleGate } from "./RoleGate";
 import { L1Shell } from "./L1Shell";
-import { DialogoCodigo, NavDrawer, NavLateral } from "./NavPrincipal";
+import { DialogoLogin, NavDrawer, NavLateral } from "./NavPrincipal";
 import { CampoShell } from "./CampoShell";
 import { getTerritorioDataSource } from "@/lib/dataSource";
 import { clearStoredRole, loadStoredRole, storeRole, type AppRole } from "@/lib/roles";
@@ -58,7 +58,7 @@ export function AppShell() {
   const [sesion, setSesion] = useState<SesionAcceso>(SIN_SESION);
   const [hydrated, setHydrated] = useState(false);
   const [menuAbierto, setMenuAbierto] = useState(false);
-  const [pidiendoCodigo, setPidiendoCodigo] = useState(false);
+  const [pidiendoLogin, setPidiendoLogin] = useState(false);
   const [geojson, setGeojson] = useState<FeatureCollection | null>(null);
   const [inmuebles, setInmuebles] = useState<RiesgoInmueble[]>([]);
   const [planes, setPlanes] = useState<PlanZona[]>([]);
@@ -81,7 +81,7 @@ export function AppShell() {
         if (puedeEntrar(pedida, s)) {
           storeRole(pedida);
           setVista(pedida);
-        } else setPidiendoCodigo(true);
+        } else setPidiendoLogin(true);
       } else if (guardada === "monitoreo" || guardada === "campo") {
         if (puedeEntrar(guardada, s)) setVista(guardada);
         else clearStoredRole();
@@ -127,13 +127,12 @@ export function AppShell() {
     });
   }
 
-  /** Tras validar: el código (o elección en modo abierto) decide monitoreo | campo. */
+  /** Tras validar usuario/contraseña: el rol sale de la sesión (BD). */
   async function entrarValidado(rol: "monitoreo" | "campo") {
     const s = await leerSesion();
     setSesion(s);
-    setPidiendoCodigo(false);
-    // En modo abierto no hay cookie de rol: se respeta lo que eligió el usuario.
-    const destino = s.abierto ? rol : (s.rol ?? rol);
+    setPidiendoLogin(false);
+    const destino = s.rol ?? rol;
     if (puedeEntrar(destino, s)) abrirVista(destino);
   }
 
@@ -143,7 +142,7 @@ export function AppShell() {
       return;
     }
     if (puedeEntrar(destino, sesion)) return abrirVista(destino);
-    setPidiendoCodigo(true);
+    setPidiendoLogin(true);
   }
 
   function cerrarSesion() {
@@ -155,7 +154,7 @@ export function AppShell() {
 
   const abrirMenu = useCallback(() => setMenuAbierto(true), []);
   const cerrarMenu = useCallback(() => setMenuAbierto(false), []);
-  const cancelarCodigo = useCallback(() => setPidiendoCodigo(false), []);
+  const cancelarLogin = useCallback(() => setPidiendoLogin(false), []);
   const destinoActual: Destino = vista === "monitoreo" || vista === "campo" ? vista : "ciudadano";
 
   function envolver(superficie: React.ReactNode) {
@@ -171,8 +170,8 @@ export function AppShell() {
           onIr={irA}
           onCerrarSesion={cerrarSesion}
         />
-        {pidiendoCodigo && (
-          <DialogoCodigo onValidado={(r) => entrarValidado(r)} onCancelar={cancelarCodigo} />
+        {pidiendoLogin && (
+          <DialogoLogin onValidado={(r) => entrarValidado(r)} onCancelar={cancelarLogin} />
         )}
       </div>
     );

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { FormCodigo } from "./FormCodigo";
+import { FormLogin } from "./FormLogin";
 import { Icon } from "./Icon";
 import { Logo } from "./Logo";
 import { Button } from "@/components/ui/button";
@@ -87,9 +87,9 @@ function ListaDestinos({
                   <span className="flex items-center gap-1.5 text-sm font-semibold">
                     {d.label}
                     {bloqueado && (
-                      <span className="inline-flex text-mute-soft" title="Requiere código institucional">
+                      <span className="inline-flex text-mute-soft" title="Requiere inicio de sesión">
                         <Icon name="lock" size={14} />
-                        <span className="sr-only">(requiere código institucional)</span>
+                        <span className="sr-only">(requiere inicio de sesión)</span>
                       </span>
                     )}
                   </span>
@@ -185,8 +185,8 @@ export function BotonMenu({ onClick }: { onClick: () => void }) {
   );
 }
 
-/** Diálogo de login institucional único (#112): el código decide monitoreo | campo. */
-export function DialogoCodigo({
+/** Diálogo de login institucional: usuario + contraseña. */
+export function DialogoLogin({
   onValidado,
   onCancelar,
 }: {
@@ -195,16 +195,13 @@ export function DialogoCodigo({
 }) {
   return (
     <Dialog open onOpenChange={(v) => !v && onCancelar()}>
-      <DialogContent className="tema-bn max-w-md gap-0 border-hairline p-0 sm:rounded-none">
-        <DialogHeader className="space-y-2 border-b border-hairline px-6 py-5 text-left">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-mute">Equipo institucional</p>
-          <DialogTitle className="font-display text-2xl tracking-[-0.02em] text-ink">Código de acceso</DialogTitle>
-          <DialogDescription className="text-sm leading-relaxed text-body">
-            Un código. Según tu rol entras a Monitoreo o a Campo.
-          </DialogDescription>
+      <DialogContent className="tema-bn max-w-sm gap-0 border-hairline p-0 sm:rounded-none">
+        <DialogHeader className="space-y-1 border-b border-hairline px-6 py-5 text-left">
+          <DialogTitle className="font-display text-xl tracking-tight text-ink">Acceso institucional</DialogTitle>
+          <DialogDescription className="text-sm text-body">Usuario y contraseña</DialogDescription>
         </DialogHeader>
         <div className="px-6 py-5">
-          <FormCodigo onValidado={onValidado} onCancelar={onCancelar} submitLabel="Entrar" />
+          <FormLogin onValidado={onValidado} onCancelar={onCancelar} />
         </div>
       </DialogContent>
     </Dialog>

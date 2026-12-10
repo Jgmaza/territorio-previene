@@ -4,28 +4,49 @@ import {
   crearLimitador,
   crearToken,
   leerAcceso,
-  resolverRolPorCodigo,
+  normalizarUsuario,
+  parseCredencialLogin,
+  resolverRolDemoLocal,
   rolDeSesion,
+  rolInstitucional,
+  verifyPassword,
   type RolAcceso,
 } from "@/lib/acceso";
+import { getDb } from "@/lib/db";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const limite = crearLimitador();
-const limiteGlobal = crearLimitador(30); // si rotan IPs (x-forwarded-for es falsificable), igual se frena el total
+const limiteGlobal = crearLimitador(30);
 const ip = (req: NextRequest) => req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "local";
 
-/** GET: ¿qué rol tiene esta sesión? `abierto` = desarrollo sin códigos configurados. */
+/** GET: rol de sesión. `abierto` = desarrollo sin BD. */
 export async function GET(req: NextRequest) {
   const cfg = leerAcceso();
   return NextResponse.json({ rol: rolDeSesion(req.cookies.get(COOKIE)?.value, cfg), abierto: cfg.abierto });
 }
 
+async function autenticarEnBd(usuario: string, password: string): Promise<RolAcceso | null> {
+  const db = getDb();
+  if (!db) return null;
+  const { data, error } = await db
+    .from("usuario")
+    .select("app_rol,cedula_hash,activo")
+    .eq("activo", true)
+    .like("cedula_hash", `login:${usuario}:%`)
+    .limit(1)
+    .maybeSingle();
+  if (error || !data) return null;
+  const cred = parseCredencialLogin(data.cedula_hash);
+  if (!cred || cred.login !== usuario) return null;
+  if (!verifyPassword(password, cred.passwordHash)) return null;
+  return rolInstitucional(data.app_rol);
+}
+
 /**
- * POST { codigo }: un solo login institucional (#112).
- * El código determina `app_rol` (monitoreo | campo). `rol` en el body es opcional/legacy y se ignora:
- * la sesión siempre sale del código.
+ * POST { usuario, password }: login institucional.
+ * admin → monitoreo; campo → campo (filas en `usuario`).
  */
 export async function POST(req: NextRequest) {
   let body: Record<string, unknown>;
@@ -36,16 +57,14 @@ export async function POST(req: NextRequest) {
   }
 
   const cfg = leerAcceso();
-  if (cfg.abierto) {
-    // Dev sin códigos: permite entrar; si mandan rol legacy válido se respeta, si no → monitoreo.
-    const rol: RolAcceso = body.rol === "campo" ? "campo" : "monitoreo";
-    return NextResponse.json({ rol, abierto: true });
+  const usuario = normalizarUsuario(body.usuario);
+  const password = typeof body.password === "string" ? body.password : "";
+  if (!usuario || !password) {
+    return NextResponse.json({ error: "Usuario y contraseña requeridos" }, { status: 400 });
   }
+
   if (!cfg.secreto) {
     return NextResponse.json({ error: "Acceso no configurado en el servidor (SESION_SECRETO)" }, { status: 503 });
-  }
-  if (!cfg.codigos.monitoreo && !cfg.codigos.campo) {
-    return NextResponse.json({ error: "No hay códigos institucionales configurados" }, { status: 503 });
   }
 
   const clave = ip(req);
@@ -53,11 +72,15 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Demasiados intentos; espera unos minutos" }, { status: 429 });
   }
 
-  const rol = resolverRolPorCodigo(cfg, body.codigo);
+  let rol: RolAcceso | null = await autenticarEnBd(usuario, password);
+  if (!rol && cfg.abierto) {
+    rol = resolverRolDemoLocal(usuario, password);
+  }
+
   if (!rol) {
     limite.falla(clave);
     limiteGlobal.falla("*");
-    return NextResponse.json({ error: "Código incorrecto" }, { status: 401 });
+    return NextResponse.json({ error: "Usuario o contraseña incorrectos" }, { status: 401 });
   }
   limite.ok(clave);
 

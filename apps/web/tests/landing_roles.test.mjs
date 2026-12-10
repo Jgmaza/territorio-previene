@@ -11,7 +11,7 @@ test("LANDING_ROLE_ORDER incluye los 3 roles y prioriza ciudadania primero", () 
   assert.deepEqual(LANDING_ROLE_ORDER, ["ciudadania", "campo", "monitoreo"]);
 });
 
-test("ciudadania es libre y anónimo; campo y monitoreo requieren código institucional", () => {
+test("ciudadania es libre y anónimo; campo y monitoreo requieren login institucional", () => {
   assert.equal(LANDING_ROLE_CARDS.ciudadania.requiereCodigo, false);
   assert.equal(LANDING_ROLE_CARDS.campo.requiereCodigo, true);
   assert.equal(LANDING_ROLE_CARDS.monitoreo.requiereCodigo, true);

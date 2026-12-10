@@ -1,40 +1,41 @@
 /**
- * Acceso institucional mínimo (stopgap hasta el login por cédula, #68).
+ * Acceso institucional: usuario + contraseña contra `usuario` en BD.
  *
- * Monitoreo y campo se desbloquean con un código institucional que se compara en el SERVIDOR; el servidor
- * emite una cookie httpOnly firmada con HMAC y desde ahí decide qué actor puede usar `/api/qvac` y `/api/pdf`.
- * El `actor` que manda el navegador ya no basta: solo `familias` es público.
+ * Convención L1 (hasta columnas `login` / `password_hash`):
+ *   cedula_hash = `login:<usuario>:<scrypt$salt$hash>`
+ * Demo: admin/admin → monitoreo; campo/campo → campo.
  *
- * Variables: ACCESO_CODIGO_MONITOREO, ACCESO_CODIGO_CAMPO, SESION_SECRETO (≥ 16 caracteres).
- * Sin ningún código configurado: en desarrollo queda abierto (para trabajar sin fricción); en producción
- * (`NODE_ENV=production`) se niega todo lo que no sea familias. Un rol sin código nunca se puede desbloquear.
+ * Cookie httpOnly firmada (HMAC). `familias` sigue público sin sesión.
+ * Variables: SUPABASE_* (BD), SESION_SECRETO (≥ 16). Sin BD y fuera de producción: modo abierto
+ * (acepta los mismos usuarios demo en memoria).
  */
-import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import { createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 
 export type RolAcceso = "monitoreo" | "campo";
 export type ActorAcceso = "prevencion" | "campo" | "familias";
 
 export const COOKIE = "tp_sesion";
 const TTL_S = 12 * 60 * 60;
+const SCRYPT = { N: 16384, r: 8, p: 1, keylen: 32 } as const;
 
 export interface ConfigAcceso {
-  codigos: Partial<Record<RolAcceso, string>>;
-  secreto: string | null;
-  /** sin códigos y fuera de producción: todo permitido */
+  /** sin BD y fuera de producción: permite login demo local */
   abierto: boolean;
+  secreto: string | null;
   ttlS: number;
 }
 
 let secretoEfimero: string | null = null;
 
+function tieneDb(env: Record<string, string | undefined>): boolean {
+  return !!(env.SUPABASE_URL?.trim() && env.SUPABASE_SERVICE_ROLE_KEY?.trim());
+}
+
 export function leerAcceso(env: Record<string, string | undefined> = process.env): ConfigAcceso {
-  const codigos: ConfigAcceso["codigos"] = {};
-  if (env.ACCESO_CODIGO_MONITOREO) codigos.monitoreo = env.ACCESO_CODIGO_MONITOREO;
-  if (env.ACCESO_CODIGO_CAMPO) codigos.campo = env.ACCESO_CODIGO_CAMPO;
-  const abierto = !codigos.monitoreo && !codigos.campo && env.NODE_ENV !== "production";
+  const abierto = !tieneDb(env) && env.NODE_ENV !== "production";
   let secreto: string | null = env.SESION_SECRETO && env.SESION_SECRETO.length >= 16 ? env.SESION_SECRETO : null;
-  if (!secreto && abierto) secreto = secretoEfimero ??= randomBytes(32).toString("hex"); // dev: las sesiones mueren al reiniciar
-  return { codigos, secreto, abierto, ttlS: TTL_S };
+  if (!secreto && abierto) secreto = secretoEfimero ??= randomBytes(32).toString("hex");
+  return { abierto, secreto, ttlS: TTL_S };
 }
 
 const b64 = (b: Buffer | string) => Buffer.from(b).toString("base64url");
@@ -66,28 +67,60 @@ export function leerToken(token: string | undefined, secreto: string | null, aho
   }
 }
 
-/** Comparación en tiempo constante (se comparan los HMAC de ambos, así no importa el largo). */
-export function codigoValido(cfg: ConfigAcceso, rol: RolAcceso, codigo: unknown): boolean {
-  const real = cfg.codigos[rol];
-  if (!real || typeof codigo !== "string" || !codigo) return false;
-  const k = "comparar";
-  return timingSafeEqual(firma(real, k), firma(codigo, k));
+export function hashPassword(password: string): string {
+  const salt = randomBytes(16);
+  const h = scryptSync(password, salt, SCRYPT.keylen, { N: SCRYPT.N, r: SCRYPT.r, p: SCRYPT.p });
+  return `scrypt$${salt.toString("base64url")}$${h.toString("base64url")}`;
 }
 
-/**
- * Un solo login institucional (#112): el código decide el rol.
- * Si el mismo string estuviera configurado en ambos roles, gana monitoreo.
- */
-export function resolverRolPorCodigo(cfg: ConfigAcceso, codigo: unknown): RolAcceso | null {
-  if (typeof codigo !== "string" || !codigo) return null;
-  if (codigoValido(cfg, "monitoreo", codigo)) return "monitoreo";
-  if (codigoValido(cfg, "campo", codigo)) return "campo";
+export function verifyPassword(password: string, stored: string): boolean {
+  const [kind, s, h] = String(stored).split("$");
+  if (kind !== "scrypt" || !s || !h) return false;
+  let salt: Buffer;
+  let expect: Buffer;
+  try {
+    salt = Buffer.from(s, "base64url");
+    expect = Buffer.from(h, "base64url");
+  } catch {
+    return false;
+  }
+  const got = scryptSync(password, salt, SCRYPT.keylen, { N: SCRYPT.N, r: SCRYPT.r, p: SCRYPT.p });
+  return got.length === expect.length && timingSafeEqual(got, expect);
+}
+
+/** `cedula_hash` con prefijo login:usuario:scrypt$… */
+export function parseCredencialLogin(cedulaHash: string): { login: string; passwordHash: string } | null {
+  if (typeof cedulaHash !== "string" || !cedulaHash.startsWith("login:")) return null;
+  const rest = cedulaHash.slice("login:".length);
+  const i = rest.indexOf(":");
+  if (i <= 0) return null;
+  const login = rest.slice(0, i);
+  const passwordHash = rest.slice(i + 1);
+  if (!login || !passwordHash.startsWith("scrypt$")) return null;
+  return { login, passwordHash };
+}
+
+export function normalizarUsuario(u: unknown): string | null {
+  if (typeof u !== "string") return null;
+  const t = u.trim().toLowerCase();
+  return t || null;
+}
+
+/** Demo local sin BD: mismos usuarios que en producción. */
+export function resolverRolDemoLocal(usuario: string, password: string): RolAcceso | null {
+  if (usuario === "admin" && password === "admin") return "monitoreo";
+  if (usuario === "campo" && password === "campo") return "campo";
   return null;
 }
 
-/** Rol de la sesión actual. En modo abierto (dev sin códigos) equivale a monitoreo: todo permitido. */
+export function rolInstitucional(appRol: string | null | undefined): RolAcceso | null {
+  if (appRol === "monitoreo" || appRol === "campo") return appRol;
+  return null;
+}
+
+/** Rol de la sesión. En modo abierto (dev sin BD) equivale a monitoreo si no hay cookie. */
 export function rolDeSesion(token: string | undefined, cfg = leerAcceso()): RolAcceso | null {
-  if (cfg.abierto) return "monitoreo";
+  if (cfg.abierto && !token) return "monitoreo";
   return leerToken(token, cfg.secreto);
 }
 
@@ -98,7 +131,7 @@ export function puedeActuar(rol: RolAcceso | null, actor: ActorAcceso): boolean 
   return rol === "monitoreo";
 }
 
-/** Límite de intentos fallidos por clave (IP) en memoria: frena la fuerza bruta sobre el código. */
+/** Límite de intentos fallidos por clave (IP) en memoria. */
 export function crearLimitador(max = 5, ventanaMs = 5 * 60_000) {
   const fallos = new Map<string, number[]>();
   const vigentes = (k: string, ahora: number) => {
@@ -109,7 +142,11 @@ export function crearLimitador(max = 5, ventanaMs = 5 * 60_000) {
   };
   return {
     bloqueado: (k: string, ahora = Date.now()) => vigentes(k, ahora).length >= max,
-    falla: (k: string, ahora = Date.now()) => { fallos.set(k, [...vigentes(k, ahora), ahora]); },
-    ok: (k: string) => { fallos.delete(k); },
+    falla: (k: string, ahora = Date.now()) => {
+      fallos.set(k, [...vigentes(k, ahora), ahora]);
+    },
+    ok: (k: string) => {
+      fallos.delete(k);
+    },
   };
 }

@@ -9,9 +9,9 @@ Alineado a [`PITCH_PROMESA.md`](PITCH_PROMESA.md), acceso unificado **#112** y l
 
 ```text
 Landing (/)  →  ciudadanía consulta aquí (#consulta)
-     └─ Acceso institucional → /app  →  UN login
-            ├─ código monitoreo → UI gestión
-            └─ código campo     → UI brigada
+     └─ Acceso institucional → /app  →  usuario + contraseña (BD)
+            ├─ admin / admin → Monitoreo (gestión de riesgo)
+            └─ campo / campo → Campo (brigada)
 ```
 
 No hay selector de 3 roles. Familias **nunca** parecen “logueadas”.
@@ -26,7 +26,7 @@ No hay selector de 3 roles. Familias **nunca** parecen “logueadas”.
 
 ## 0:50–2:10 — Monitoreo (un login)
 
-1. **Acceso institucional** → `/app` → un solo código (o “Entrar como Monitoreo” si el entorno está abierto).
+1. **Acceso institucional** → `/app` → usuario `admin` / contraseña `admin`.
 2. Feedback: estás en **gestión / monitoreo**.
 3. Mapa + polígono → medida, orden, **costo de no actuar**.
 4. Punto crítico → factores del score.
@@ -35,9 +35,9 @@ No hay selector de 3 roles. Familias **nunca** parecen “logueadas”.
 
 Botón **¿Qué prevenir en esta zona?** → leer respuesta (Fabric o fallback).
 
-## 3:20–4:20 — Campo (mismo login, otro rol)
+## 3:20–4:20 — Campo (mismo formulario, otro usuario)
 
-1. Cerrar sesión **o** entrar con código de campo (mismo formulario).
+1. Cerrar sesión → entrar con `campo` / `campo`.
 2. UI brigada: cola / visita → **¿Qué actuar en esta visita?**
 3. Sin costos COP de alcaldía.
 
