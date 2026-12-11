@@ -5,7 +5,8 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 function urlServicioVoz(): string | null {
-  const custom = process.env.QVAC_VOICE_URL?.trim();
+  // QVAC_VOICE_URL es el nombre canónico; QVAC_LOCAL_URL quedó en docs/#109 y .env viejos.
+  const custom = (process.env.QVAC_VOICE_URL || process.env.QVAC_LOCAL_URL)?.trim();
   if (custom) return custom.replace(/\/+$/, "");
   if (process.env.NODE_ENV !== "production") return "http://127.0.0.1:11436";
   return null;
