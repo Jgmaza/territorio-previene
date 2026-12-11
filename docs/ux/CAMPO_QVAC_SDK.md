@@ -7,8 +7,8 @@ Guía corta para encender la asistencia local con **@qvac/sdk** (voz + foto) jun
 | Capacidad | Motor | Endpoint Next.js | Si no está encendido |
 | --- | --- | --- | --- |
 | **«Qué actuar» (asistencia textual por inmueble)** | QVAC Fabric (`QVAC_FABRIC_URL`, actor `campo`) | `POST /api/qvac` | Responde con guía determinista local sin inventar datos (`respaldoLocal`). |
-| **Dictado de notas (STT español)** | `@qvac/sdk` — `PARAKEET_TRANSCRIBEPSY_250M_Q8_0` | `POST /api/dictado` → `QVAC_LOCAL_URL/transcribe` | Muestra aviso honesto (HTTP 503) y permite escribir notas manualmente. |
-| **Análisis de daño en foto (Visor)** | `@qvac/sdk` — `VISIONPSY_NANO_460M_MULTIMODAL_FLASH_Q4_K_M` | `POST /api/visor` → `QVAC_LOCAL_URL/analyze-image` | Muestra aviso honesto (HTTP 503) sin bloquear el cierre de la visita. |
+| **Dictado de notas (STT español)** | `@qvac/sdk` — `PARAKEET_TRANSCRIBEPSY_250M_Q8_0` | `POST /api/dictado` → `QVAC_VOICE_URL/transcribir` (alias `QVAC_LOCAL_URL`) | Muestra aviso honesto (HTTP 503) y permite escribir notas manualmente. |
+| **Análisis de daño en foto (Visor)** | `@qvac/sdk` — `VISIONPSY_NANO_460M_MULTIMODAL_FLASH_Q4_K_M` | `POST /api/visor` → servicio local de visión | Muestra aviso honesto (HTTP 503) sin bloquear el cierre de la visita. |
 
 Toda la inferencia corre **100 % local** (sin cloud). Las notas de visita no deben incluir PII (Ley 1581).
 
@@ -35,7 +35,7 @@ npm start
 curl http://127.0.0.1:11436/health
 ```
 
-> Si necesitas otro puerto o host, define `QVAC_LOCAL_URL` en `apps/web/.env.local` (por defecto `http://127.0.0.1:11436`).
+> Si necesitas otro puerto o host, define `QVAC_VOICE_URL` en `apps/web/.env.local` (alias `QVAC_LOCAL_URL`; por defecto `http://127.0.0.1:11436`). En Vercel hace falta una URL pública (túnel) — `127.0.0.1` no alcanza desde la nube.
 
 ## Flujo en campo (`/campo`)
 
